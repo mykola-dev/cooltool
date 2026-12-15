@@ -1,0 +1,19 @@
+<resources>
+    <string name="reset_named_default">Скинути «%1$s» до типового</string>
+    <string name="reset_named_to">Скинути «%1$s» до %2$s</string>
+    <string name="reset_to">Скинути до %1$s</string>
+    <string name="clear_named">Очистити «%1$s»</string>
+    <string name="choose_preset_for">Вибрати пресет для «%1$s»</string>
+    <string name="none">Немає</string>
+    <string name="no_icon">Без значка</string>
+    <string name="move_left">Перемістити ліворуч</string>
+    <string name="move_right">Перемістити праворуч</string>
+    <string name="move_up">Перемістити вгору</string>
+    <string name="move_down">Перемістити вниз</string>
+    <string name="loading">Завантаження</string>
+    <string name="expanded">Розгорнуто</string>
+    <string name="collapsed">Згорнуто</string>
+    <string name="show_name">Показати назву</string>
+    <string name="increase">Збільшити</string>
+    <string name="decrease">Зменшити</string>
+</resources>

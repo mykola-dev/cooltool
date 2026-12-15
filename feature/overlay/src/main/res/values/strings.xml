@@ -1,0 +1,5 @@
+<resources>
+    <string name="panel_channel">Live panel</string>
+    <string name="panel_running">Cool Tool 2 panel running</string>
+    <string name="panel_stop">Stop panel</string>
+</resources>

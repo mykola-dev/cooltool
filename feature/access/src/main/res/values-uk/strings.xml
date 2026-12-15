@@ -1,0 +1,33 @@
+<resources>
+    <string name="allowed">Дозволено</string>
+    <string name="not_allowed">Не дозволено</string>
+    <string name="allow">Дозволити</string>
+    <string name="open_settings">Відкрити налаштування</string>
+    <string name="set_up">Налаштувати</string>
+    <string name="overlay">Показ поверх інших застосунків</string>
+    <string name="overlay_needed">Потрібен показ поверх інших застосунків</string>
+    <string name="overlay_explanation">Потрібно, щоб показувати панель</string>
+    <string name="notifications">Показ сповіщень</string>
+    <string name="notifications_needed">Потрібен показ сповіщень</string>
+    <string name="notifications_explanation">Показує в сповіщеннях дію «Зупинити» для панелі та код сполучення Shell Link.</string>
+    <string name="location">Геолокація</string>
+    <string name="location_needed">Потрібна геолокація</string>
+    <string name="location_explanation">Дозвольте точну геолокацію, щоб читати стан супутників GNSS. Ваше місцезнаходження ніколи не зберігається.</string>
+    <string name="phone">Телефон</string>
+    <string name="phone_needed">Потрібен дозвіл «Телефон»</string>
+    <string name="phone_explanation">Читає поділки сигналу основної SIM-картки.</string>
+    <string name="microphone">Мікрофон</string>
+    <string name="microphone_needed">Потрібен мікрофон</string>
+    <string name="microphone_explanation">Потрібен еквалайзеру для відтворення й мікрофона. Нічого не записується й не зберігається.</string>
+    <string name="usage">Доступ до даних про використання</string>
+    <string name="usage_needed">Потрібен доступ до даних про використання</string>
+    <string name="usage_explanation">Дозволяє CoolTool бачити, скільки даних використав телефон. Дані застосунків не читаються.</string>
+    <string name="listener">Читання сповіщень</string>
+    <string name="listener_needed">Потрібне читання сповіщень</string>
+    <string name="listener_explanation">Дозволяє CoolTool рахувати сповіщення. Їхній вміст ніколи не читається й не зберігається.</string>
+    <string name="not_available">Недоступно на цьому пристрої</string>
+    <string name="shell_link_needed">Потрібен Shell Link</string>
+    <string name="shell_link_explanation">Дає CoolTool доступ на читання рівня ADB на цьому телефоні, без root.</string>
+    <string name="settings_page_unavailable">Системна сторінка налаштувань недоступна</string>
+    <string name="shell_link_title">Shell Link</string>
+</resources>

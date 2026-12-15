@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12+ Auto Backup and device-to-device transfer: profiles, the custom sensor library and the
+  app settings travel; device-bound state does not. home_assistant holds the access token,
+  shell_link the pairing and helper session, data_usage this device's counting start.
+  Keep the excludes equal to backup_rules.xml (Android 11 and older).
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="file" path="datastore/home_assistant.preferences_pb" />
+        <exclude domain="file" path="datastore/shell_link.preferences_pb" />
+        <exclude domain="file" path="datastore/data_usage.preferences_pb" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="file" path="datastore/home_assistant.preferences_pb" />
+        <exclude domain="file" path="datastore/shell_link.preferences_pb" />
+        <exclude domain="file" path="datastore/data_usage.preferences_pb" />
+    </device-transfer>
+</data-extraction-rules>

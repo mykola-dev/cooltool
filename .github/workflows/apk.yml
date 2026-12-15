@@ -1,0 +1,117 @@
+name: ARM release APKs
+
+# A `v<versionName>` tag builds both ARM APKs and publishes them as a GitHub Release, which
+# release builds offer as an update (docs/self-update.md). Manual runs only upload artifacts.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arm-apks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Release ${{ matrix.abi }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [armeabi-v7a, arm64-v8a]
+    env:
+      COOLTOOL_STORE_PASSWORD: ${{ secrets.COOLTOOL_STORE_PASSWORD }}
+      COOLTOOL_KEY_ALIAS: ${{ secrets.COOLTOOL_KEY_ALIAS }}
+      COOLTOOL_KEY_PASSWORD: ${{ secrets.COOLTOOL_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          log-accepted-android-sdk-licenses: 'false'
+          packages: platform-tools
+      - name: Install Android SDK components
+        run: sdkmanager --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Restore signing key
+        env:
+          COOLTOOL_KEYSTORE_FILE: ${{ runner.temp }}/cooltool-release.keystore
+          KEYSTORE_BASE64: ${{ secrets.COOLTOOL_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE_BASE64" && test -n "$COOLTOOL_STORE_PASSWORD" &&
+            test -n "$COOLTOOL_KEY_ALIAS" && test -n "$COOLTOOL_KEY_PASSWORD" || {
+              echo 'Missing release signing secrets.' >&2
+              exit 1
+            }
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$COOLTOOL_KEYSTORE_FILE"
+          printf 'COOLTOOL_KEYSTORE_FILE=%s\n' "$COOLTOOL_KEYSTORE_FILE" >> "$GITHUB_ENV"
+      - name: Check and build optimized APK
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          bash ./gradlew :check :app:lintRelease :app:assembleRelease -PreleaseAbi=${{ matrix.abi }} \
+            ${RELEASE_TAG:+-PreleaseTag=$RELEASE_TAG} --console=plain
+      - name: Verify signer and ARM contents
+        env:
+          EXPECTED_ABI: ${{ matrix.abi }}
+        run: |
+          apk=app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$apk" |
+            tee app/build/release-signer.txt
+          grep -Fq '4824b3f5b8f2630e4c9168536e2c95ffc651738afdc1c1c2acbc886e7ce6adc6' app/build/release-signer.txt
+          abis=$(unzip -Z1 "$apk" | awk -F/ '/^lib\/.*\.so$/ { print $2 }' | sort -u)
+          test "$abis" = "$EXPECTED_ABI"
+          mkdir -p dist
+          cp "$apk" "dist/cooltool-${EXPECTED_ABI}.apk"
+          cp app/build/outputs/mapping/release/mapping.txt "dist/mapping-${EXPECTED_ABI}.txt"
+          cp app/build/release-signer.txt "dist/signer-${EXPECTED_ABI}.txt"
+          printf 'Commit: %s\nABI: %s\n' "$GITHUB_SHA" "$EXPECTED_ABI" > "dist/build-${EXPECTED_ABI}.txt"
+          (cd dist && sha256sum ./*.apk > "SHA256SUMS-${EXPECTED_ABI}")
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: cooltool-release-${{ matrix.abi }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove signing key
+        if: always()
+        run: rm -f -- "$RUNNER_TEMP/cooltool-release.keystore"
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: apk
+    name: Publish GitHub Release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: cooltool-release-*
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=${TAG#v}
+          # This version's CHANGELOG.md section is the release text the update dialog shows.
+          awk -v v="$version" '/^## / { on = ($2 == v); next } on' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "CHANGELOG.md has no ## $version section." >&2; exit 1; }
+          cat dist/SHA256SUMS-* > dist/SHA256SUMS
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "CoolTool2 v$version" --notes-file notes.md \
+            dist/cooltool-arm64-v8a.apk dist/cooltool-armeabi-v7a.apk dist/SHA256SUMS

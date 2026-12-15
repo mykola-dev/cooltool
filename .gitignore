@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+.idea/
+**/build/
+local.properties
+*.iml
+*.jks
+*.keystore
+signing/
+assets/
+
+# Home Assistant long-lived token for local API exploration
+.ha-token
+
+# Local Perfetto CLI
+/trace_processor

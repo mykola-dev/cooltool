@@ -1,0 +1,4546 @@
+{
+    "schemaVersion": 39,
+    "activeId": "cooltool",
+    "customSensors": [
+        {
+            "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+            "title": "Top process",
+            "shortLabel": "TP",
+            "unit": "Text",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Process",
+                "instructions": "",
+                "pattern": "(?m)^(?:\\s*(?:top|toybox)[ \\t]+[0-9.]+\\s*\\n)*\\s*(\\S+)[ \\t]+[0-9.]+",
+                "replacement": "$1",
+                "valueKind": "Text",
+                "formula": "",
+                "suffix": "",
+                "decimals": 0,
+                "steps": [
+                    {
+                        "pattern": "^\\[([^\\]/:]+)",
+                        "with": "$1"
+                    },
+                    {
+                        "pattern": "[^.]+$",
+                        "with": "$0"
+                    }
+                ]
+            },
+            "preset": "top-process",
+            "binding": {
+                "kind": "Process",
+                "location": "top -b -n 1 -m 5 -o NAME,%CPU -s 2 -q"
+            }
+        },
+        {
+            "id": "custom_2211439454d24060b2e669d9332bb728",
+            "title": "Battery cycles",
+            "shortLabel": "BY",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Process",
+                "instructions": "",
+                "pattern": "(?i)cycle count:\\s*(\\d+)",
+                "valueKind": "Number",
+                "formula": "",
+                "suffix": "",
+                "decimals": 0
+            },
+            "preset": "battery-cycles",
+            "binding": {
+                "kind": "Process",
+                "location": "dumpsys battery"
+            }
+        },
+        {
+            "id": "custom_0a5af1998086434194ac7242bf451134",
+            "title": "Kyiv temperature",
+            "shortLabel": "KT",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Http",
+                "instructions": "",
+                "pattern": "\"current\":\\{[^}]*\"temperature_2m\":(-?[0-9.]+)",
+                "valueKind": "Number",
+                "formula": "",
+                "suffix": "°C",
+                "decimals": 1
+            },
+            "preset": "kyiv-temperature",
+            "binding": {
+                "kind": "Http",
+                "location": "https://api.open-meteo.com/v1/forecast?latitude=50.45&longitude=30.52&current=temperature_2m"
+            }
+        },
+        {
+            "id": "custom_8b4d588335d74319abe2a69517501774",
+            "title": "Refresh rate",
+            "shortLabel": "FR",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Process",
+                "instructions": "",
+                "pattern": "renderRate=([0-9.]+)",
+                "valueKind": "Number",
+                "formula": "",
+                "suffix": "Hz",
+                "decimals": 0
+            },
+            "preset": "display-refresh-rate",
+            "binding": {
+                "kind": "Process",
+                "location": "dumpsys SurfaceFlinger --displays"
+            }
+        },
+        {
+            "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+            "title": "Foreground app",
+            "shortLabel": "FA",
+            "unit": "Text",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Process",
+                "instructions": "",
+                "pattern": "mCurrentFocus=Window\\{\\S+ u\\d+ ([^/}\\s]+)",
+                "replacement": "$1",
+                "valueKind": "Text",
+                "formula": "",
+                "suffix": "",
+                "decimals": 0,
+                "steps": [
+                    {
+                        "pattern": "[^.]+$",
+                        "with": "$0"
+                    }
+                ]
+            },
+            "preset": "foreground-app",
+            "binding": {
+                "kind": "Process",
+                "location": "dumpsys window displays"
+            }
+        },
+        {
+            "id": "custom_60a876b90e714165ab20b1883136834a",
+            "title": "Battery charge",
+            "shortLabel": "BQ",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Process",
+                "instructions": "",
+                "pattern": "Charge counter:\\s*(\\d+)",
+                "valueKind": "Number",
+                "formula": "x/1000",
+                "suffix": "mAh",
+                "decimals": 0
+            },
+            "preset": "battery-charge",
+            "binding": {
+                "kind": "Process",
+                "location": "dumpsys battery"
+            }
+        },
+        {
+            "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+            "title": "Thermal zone 0",
+            "shortLabel": "TZ",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Attribute",
+                "instructions": "",
+                "pattern": "(-?\\d+)",
+                "valueKind": "Number",
+                "formula": "x/1000",
+                "suffix": "°C",
+                "decimals": 1
+            },
+            "preset": "thermal-zone0",
+            "binding": {
+                "kind": "Attribute",
+                "location": "/sys/class/thermal/thermal_zone0/temp"
+            }
+        },
+        {
+            "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+            "title": "Load average",
+            "shortLabel": "LA",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Process",
+                "instructions": "",
+                "pattern": "load average:\\s*([0-9.]+)",
+                "valueKind": "Number",
+                "formula": "",
+                "suffix": "",
+                "decimals": 2
+            },
+            "preset": "load-average",
+            "binding": {
+                "kind": "Process",
+                "location": "uptime"
+            }
+        },
+        {
+            "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+            "title": "Free swap",
+            "shortLabel": "SW",
+            "unit": "Scalar",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Attribute",
+                "instructions": "",
+                "pattern": "(?m)^SwapFree:\\s+(\\d+) kB",
+                "valueKind": "Number",
+                "formula": "x/1024",
+                "suffix": "MiB",
+                "decimals": 0
+            },
+            "preset": "swap-free",
+            "binding": {
+                "kind": "Attribute",
+                "location": "/proc/meminfo"
+            }
+        },
+        {
+            "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+            "title": "Bitcoin price",
+            "shortLabel": "BI",
+            "unit": "Text",
+            "recipe": {
+                "version": 1,
+                "engine": "re2j-1",
+                "sourceKind": "Http",
+                "instructions": "",
+                "pattern": "(?s)\"XXBTZUSD\"\\s*:\\s*\\{[^}]*\"c\"\\s*:\\s*\\[\\s*\"([0-9]+)(?:\\.[0-9]+)?\"\\s*,",
+                "valueKind": "Text",
+                "formula": "",
+                "suffix": "",
+                "decimals": 0,
+                "steps": [
+                    {
+                        "pattern": "^([0-9]+)[0-9]{3}$",
+                        "with": "$1k"
+                    },
+                    {
+                        "pattern": "^[0-9]{1,3}$",
+                        "with": "0k"
+                    }
+                ]
+            },
+            "preset": "bitcoin-usd",
+            "binding": {
+                "kind": "Http",
+                "location": "https://api.kraken.com/0/public/Ticker?pair=XBTUSD"
+            }
+        }
+    ],
+    "profiles": [
+        {
+            "id": "cooltool",
+            "revision": 0,
+            "name": "😎 Cool Tool",
+            "appearance": {
+                "palette": {
+                    "text": 4294967295,
+                    "background": 436207616,
+                    "chart": 3422597375,
+                    "sensors": {
+                        "cpu_system": {
+                            "text": 4278235391
+                        },
+                        "battery_current": {
+                            "text": 4291398911,
+                            "alert": 4287405311
+                        },
+                        "battery_voltage": {
+                            "text": 4279828479
+                        },
+                        "cell_signal": {
+                            "text": 4290214399
+                        },
+                        "network_rx": {
+                            "text": 4290379660
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4294934699
+                        },
+                        "gnss_satellites": {
+                            "text": 4290554532
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "storage_available": {
+                            "text": 4285988611
+                        },
+                        "cpu_temperature": {
+                            "text": 4285434879
+                        },
+                        "disk_read": {
+                            "text": 4286755327
+                        },
+                        "disk_write": {
+                            "text": 4294929984
+                        },
+                        "battery_temperature": {
+                            "text": 4278249078
+                        },
+                        "battery_plugged": {
+                            "text": 4294962943
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294967040
+                        },
+                        "skin_temperature": {
+                            "text": 4294929984
+                        },
+                        "cpu_process": {
+                            "text": 4287423231
+                        },
+                        "gpu_temperature": {
+                            "text": 4285132974
+                        },
+                        "memory": {
+                            "text": 4294934699
+                        },
+                        "wifi_signal": {
+                            "text": 4294945600
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430601
+                        },
+                        "notifications": {
+                            "alert": 4294911599
+                        },
+                        "battery": {
+                            "text": 4294951564
+                        },
+                        "network_transport": {
+                            "text": 4280732159
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4280745882
+                        },
+                        "data_usage": {
+                            "text": 4294911599
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4291611852
+                        }
+                    }
+                },
+                "textSp": 8,
+                "gaugeCaption": "Icon",
+                "textSpacingDp": 0,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Left",
+                "gaugeOrientation": "Vertical",
+                "font": "chakra_petch",
+                "cornerRadiusDp": 1.5,
+                "textBlockVerticalPaddingDp": 0,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 0.4,
+                "textOutlineColor": 4278190080,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 1,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": true,
+                "widthDp": 0,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": 6,
+                "chart": "cpu_system",
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Microphone",
+                "equalizerFftSize": 2048,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 100,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": false,
+                "chartMillis": 2000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    48,
+                    24,
+                    28,
+                    92,
+                    56,
+                    72
+                ],
+                "gaugeRows": [
+                    [
+                        "wifi_signal",
+                        "cell_signal",
+                        "network_rx",
+                        "network_tx"
+                    ]
+                ],
+                "labelRows": [
+                    [
+                        "clock",
+                        "battery_current",
+                        "cpu_temperature",
+                        "storage_available",
+                        "custom_0a5af1998086434194ac7242bf451134"
+                    ],
+                    [
+                        "battery",
+                        "notifications",
+                        "network_transport",
+                        "gpu_temperature",
+                        "cpu_process",
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83"
+                    ],
+                    [
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                        "memory"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": false,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": true,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "battery",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{icon} {value}{units}",
+                    "unit": "gib"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "labelSpaces": 1,
+                    "icon": "Battery",
+                    "alert": {
+                        "above": 0.0
+                    },
+                    "range": {
+                        "min": -5000.0,
+                        "max": 5000.0
+                    }
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_system",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "labelSpaces": 1,
+                    "alert": {
+                        "above": 50.0
+                    }
+                },
+                {
+                    "id": "cpu_process",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "gaugeWidthDp": 4
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "gaugeWidthDp": 4
+                },
+                {
+                    "id": "network_transport",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "states": {
+                        "Wi-Fi": "W",
+                        "Cellular": "C",
+                        "Ethernet": "E",
+                        "Bluetooth": "BT",
+                        "Other transport": "Other",
+                        "No default network": "N/A"
+                    }
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "unit": "gib"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 30000
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "unit": "percent",
+                    "range": {
+                        "min": 0.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "unit": "mibps"
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "unit": "mibps"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 5000,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "data_usage",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 60000,
+                    "icon": "Chart"
+                },
+                {
+                    "id": "notifications",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "alert": {
+                        "above": 1.0
+                    }
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "labelSpaces": 2,
+                    "icon": "Cpu"
+                }
+            ]
+        },
+        {
+            "id": "classic",
+            "revision": 0,
+            "name": "📱 Classic",
+            "appearance": {
+                "palette": {
+                    "background": 4278190080,
+                    "chart": 4279736610,
+                    "sensors": {
+                        "memory": {
+                            "text": 4294962316
+                        },
+                        "battery": {
+                            "text": 4280716287
+                        },
+                        "cpu_system": {
+                            "text": 4280409649
+                        },
+                        "memory_total": {
+                            "text": 4280716287
+                        },
+                        "battery_current": {
+                            "text": 4294937740
+                        },
+                        "battery_voltage": {
+                            "text": 4280745882
+                        },
+                        "battery_temperature": {
+                            "text": 4280697855
+                        },
+                        "battery_plugged": {
+                            "text": 4294951564
+                        },
+                        "battery_status": {
+                            "text": 4280745965
+                        },
+                        "wifi_signal": {
+                            "text": 4288292607
+                        },
+                        "cell_signal": {
+                            "text": 4294962316
+                        },
+                        "network_rx": {
+                            "text": 4278190080
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "data_usage": {
+                            "text": 4294311820
+                        },
+                        "network_transport": {
+                            "text": 4294967295
+                        },
+                        "storage_available": {
+                            "text": 4294911599
+                        },
+                        "storage_total": {
+                            "text": 4292214668
+                        },
+                        "clock": {
+                            "text": 4287423231
+                        },
+                        "cpu_temperature": {
+                            "text": 4294911526
+                        },
+                        "gpu_temperature": {
+                            "text": 4287430550
+                        },
+                        "skin_temperature": {
+                            "text": 4287415039
+                        },
+                        "ambient_temperature": {
+                            "text": 4294937382
+                        },
+                        "disk_read": {
+                            "text": 4287430601
+                        },
+                        "disk_write": {
+                            "text": 4287405311
+                        },
+                        "cpu_frequency": {
+                            "text": 4294957862
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430645
+                        },
+                        "gnss_satellites": {
+                            "text": 4291398911
+                        },
+                        "cpu_process": {
+                            "text": 4293787430
+                        },
+                        "notifications": {
+                            "text": 4292927712
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4294937826
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4289789734
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4280732159
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4294937779
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4280745784
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4280716287
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4280745882
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4294951564
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4288292607
+                        }
+                    }
+                },
+                "textSp": 10,
+                "gaugeCaption": "Text",
+                "textSpacingDp": 0,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Left",
+                "gaugeOrientation": "Vertical",
+                "font": "system",
+                "cornerRadiusDp": 0,
+                "textBlockVerticalPaddingDp": 6,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 1.0,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 1,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": false,
+                "widthDp": 0,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": null,
+                "chart": "network_rx",
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Playback",
+                "equalizerFftSize": 2048,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 20,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    80,
+                    80
+                ],
+                "gaugeRows": [],
+                "labelRows": [
+                    [
+                        "memory",
+                        "battery"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": true,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.0,
+                    "y": 0.0969218312897255
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "cpu_system",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "CPU"
+                },
+                {
+                    "id": "memory",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "Mem",
+                    "unit": "gib"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}"
+                },
+                {
+                    "id": "battery_current",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "data_usage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_process",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "notifications",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Chart"
+                }
+            ]
+        },
+        {
+            "id": "slim-bar",
+            "revision": 0,
+            "name": "🚥 Slim Bar",
+            "appearance": {
+                "palette": {
+                    "sensors": {
+                        "memory": {
+                            "text": 4280732159
+                        },
+                        "battery": {
+                            "text": 4294937779
+                        },
+                        "cpu_system": {
+                            "text": 4280745784
+                        },
+                        "memory_total": {
+                            "text": 4280716287
+                        },
+                        "battery_current": {
+                            "text": 4294937740
+                        },
+                        "battery_voltage": {
+                            "text": 4280745882
+                        },
+                        "battery_temperature": {
+                            "text": 4280697855
+                        },
+                        "battery_plugged": {
+                            "text": 4294951564
+                        },
+                        "battery_status": {
+                            "text": 4280745965
+                        },
+                        "wifi_signal": {
+                            "text": 4288292607
+                        },
+                        "cell_signal": {
+                            "text": 4294962316
+                        },
+                        "network_rx": {
+                            "text": 4278190080
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "data_usage": {
+                            "text": 4294311820
+                        },
+                        "network_transport": {
+                            "text": 4294967295
+                        },
+                        "storage_available": {
+                            "text": 4294911599
+                        },
+                        "storage_total": {
+                            "text": 4292214668
+                        },
+                        "clock": {
+                            "text": 4287423231
+                        },
+                        "cpu_temperature": {
+                            "text": 4294911526
+                        },
+                        "gpu_temperature": {
+                            "text": 4287430550
+                        },
+                        "skin_temperature": {
+                            "text": 4287415039
+                        },
+                        "ambient_temperature": {
+                            "text": 4294937382
+                        },
+                        "disk_read": {
+                            "text": 4287430601
+                        },
+                        "disk_write": {
+                            "text": 4287405311
+                        },
+                        "cpu_frequency": {
+                            "text": 4294957862
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430645
+                        },
+                        "gnss_satellites": {
+                            "text": 4291398911
+                        },
+                        "cpu_process": {
+                            "text": 4293787430
+                        },
+                        "notifications": {
+                            "text": 4292927712
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4294937826
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4289789734
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4280732159
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4294937779
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4280745784
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4280716287
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4280745882
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4294951564
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4288292607
+                        }
+                    }
+                },
+                "textSp": 12,
+                "gaugeCaption": "Icon",
+                "textSpacingDp": 6,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Left",
+                "gaugeOrientation": "Horizontal",
+                "gaugeLengthDp": 100,
+                "font": "system",
+                "cornerRadiusDp": 0,
+                "textBlockVerticalPaddingDp": 4,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 0.0,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 0,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": true,
+                "widthDp": 0,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": 7,
+                "chart": null,
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Playback",
+                "equalizerFftSize": 2048,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 20,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    80,
+                    80
+                ],
+                "gaugeRows": [
+                    [
+                        "battery"
+                    ],
+                    [
+                        "cpu_system"
+                    ],
+                    [
+                        "notifications"
+                    ]
+                ],
+                "labelRows": [],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": true,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.5,
+                    "y": 0.0
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "cpu_system",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "data_usage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_process",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "notifications",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Chart"
+                }
+            ]
+        },
+        {
+            "id": "equalizer",
+            "revision": 0,
+            "name": "🎵 Eq",
+            "appearance": {
+                "palette": {
+                    "background": 1275068416,
+                    "sensors": {
+                        "memory": {
+                            "text": 4280732159
+                        },
+                        "battery": {
+                            "text": 4294937779
+                        },
+                        "cpu_system": {
+                            "text": 4280745784
+                        },
+                        "memory_total": {
+                            "text": 4280716287
+                        },
+                        "battery_current": {
+                            "text": 4294937740
+                        },
+                        "battery_voltage": {
+                            "text": 4280745882
+                        },
+                        "battery_temperature": {
+                            "text": 4280697855
+                        },
+                        "battery_plugged": {
+                            "text": 4294951564
+                        },
+                        "battery_status": {
+                            "text": 4280745965
+                        },
+                        "wifi_signal": {
+                            "text": 4288292607
+                        },
+                        "cell_signal": {
+                            "text": 4294962316
+                        },
+                        "network_rx": {
+                            "text": 4278190080
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "data_usage": {
+                            "text": 4294311820
+                        },
+                        "network_transport": {
+                            "text": 4294967295
+                        },
+                        "storage_available": {
+                            "text": 4294911599
+                        },
+                        "storage_total": {
+                            "text": 4292214668
+                        },
+                        "clock": {
+                            "text": 4287423231
+                        },
+                        "cpu_temperature": {
+                            "text": 4294911526
+                        },
+                        "gpu_temperature": {
+                            "text": 4287430550
+                        },
+                        "skin_temperature": {
+                            "text": 4287415039
+                        },
+                        "ambient_temperature": {
+                            "text": 4294937382
+                        },
+                        "disk_read": {
+                            "text": 4287430601
+                        },
+                        "disk_write": {
+                            "text": 4287405311
+                        },
+                        "cpu_frequency": {
+                            "text": 4294957862
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430645
+                        },
+                        "gnss_satellites": {
+                            "text": 4291398911
+                        },
+                        "cpu_process": {
+                            "text": 4293787430
+                        },
+                        "notifications": {
+                            "text": 4292927712
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4294937826
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4289789734
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4280732159
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4294937779
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4280745784
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4280716287
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4280745882
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4294951564
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4288292607
+                        }
+                    }
+                },
+                "textSp": 12,
+                "gaugeCaption": "Text",
+                "textSpacingDp": 6,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Left",
+                "gaugeOrientation": "Vertical",
+                "font": "system",
+                "cornerRadiusDp": 0,
+                "textBlockVerticalPaddingDp": 4,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 0.0,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 1,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": false,
+                "widthDp": 400,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": null,
+                "chart": null,
+                "chartBarWidthDp": 2,
+                "equalizer": true,
+                "equalizerSource": "Microphone",
+                "equalizerFftSize": 4096,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 63,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    80,
+                    80
+                ],
+                "gaugeRows": [],
+                "labelRows": [
+                    [
+                        "memory",
+                        "battery"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": true,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.4785279919734698,
+                    "y": 0.0
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "cpu_system",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "data_usage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_process",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "notifications",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Chart"
+                }
+            ]
+        },
+        {
+            "id": "bottom-gauges",
+            "revision": 0,
+            "name": "📊 Bottom Gauges",
+            "appearance": {
+                "palette": {
+                    "sensors": {
+                        "memory": {
+                            "text": 4280732159
+                        },
+                        "battery": {
+                            "text": 4294937779
+                        },
+                        "cpu_system": {
+                            "text": 4280745784
+                        },
+                        "memory_total": {
+                            "text": 4280716287
+                        },
+                        "battery_current": {
+                            "text": 4294937740
+                        },
+                        "battery_voltage": {
+                            "text": 4280745882
+                        },
+                        "battery_temperature": {
+                            "text": 4280697855
+                        },
+                        "battery_plugged": {
+                            "text": 4294951564
+                        },
+                        "battery_status": {
+                            "text": 4280745965
+                        },
+                        "wifi_signal": {
+                            "text": 4288292607
+                        },
+                        "cell_signal": {
+                            "text": 4294962316
+                        },
+                        "network_rx": {
+                            "text": 4278190080
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "data_usage": {
+                            "text": 4294311820
+                        },
+                        "network_transport": {
+                            "text": 4294967295
+                        },
+                        "storage_available": {
+                            "text": 4294911599
+                        },
+                        "storage_total": {
+                            "text": 4292214668
+                        },
+                        "clock": {
+                            "text": 4287423231
+                        },
+                        "cpu_temperature": {
+                            "text": 4294911526
+                        },
+                        "gpu_temperature": {
+                            "text": 4287430550
+                        },
+                        "skin_temperature": {
+                            "text": 4287415039
+                        },
+                        "ambient_temperature": {
+                            "text": 4294937382
+                        },
+                        "disk_read": {
+                            "text": 4287430601
+                        },
+                        "disk_write": {
+                            "text": 4287405311
+                        },
+                        "cpu_frequency": {
+                            "text": 4294957862
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430645
+                        },
+                        "gnss_satellites": {
+                            "text": 4291398911
+                        },
+                        "cpu_process": {
+                            "text": 4293787430
+                        },
+                        "notifications": {
+                            "text": 4292927712
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4294937826
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4289789734
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4280732159
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4294937779
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4280745784
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4280716287
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4280745882
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4294951564
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4288292607
+                        }
+                    }
+                },
+                "textSp": 12,
+                "gaugeCaption": "Text",
+                "textSpacingDp": 6,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Left",
+                "gaugeOrientation": "Vertical",
+                "gaugeLengthDp": 17,
+                "font": "system",
+                "cornerRadiusDp": 0,
+                "textBlockVerticalPaddingDp": 4,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 0.0,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 1,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": false,
+                "widthDp": 0,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": 12,
+                "chart": null,
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Playback",
+                "equalizerFftSize": 2048,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 20,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    80,
+                    80
+                ],
+                "gaugeRows": [],
+                "labelRows": [
+                    [
+                        "memory",
+                        "battery"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": true,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.07560754101211646,
+                    "y": 0.9997720866453995
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "cpu_system",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "data_usage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_process",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "notifications",
+                    "label": false,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Chart"
+                }
+            ]
+        },
+        {
+            "id": "fomo",
+            "revision": 0,
+            "name": "💲FOMO",
+            "appearance": {
+                "palette": {
+                    "background": 0,
+                    "sensors": {
+                        "memory": {
+                            "text": 4280732159
+                        },
+                        "battery": {
+                            "text": 4294937779
+                        },
+                        "cpu_system": {
+                            "text": 4280745784
+                        },
+                        "memory_total": {
+                            "text": 4280716287
+                        },
+                        "battery_current": {
+                            "text": 4294937740
+                        },
+                        "battery_voltage": {
+                            "text": 4280745882
+                        },
+                        "battery_temperature": {
+                            "text": 4280697855
+                        },
+                        "battery_plugged": {
+                            "text": 4294951564
+                        },
+                        "battery_status": {
+                            "text": 4280745965
+                        },
+                        "wifi_signal": {
+                            "text": 4288292607
+                        },
+                        "cell_signal": {
+                            "text": 4294962316
+                        },
+                        "network_rx": {
+                            "text": 4278190080
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "data_usage": {
+                            "text": 4294311820
+                        },
+                        "network_transport": {
+                            "text": 4294967295
+                        },
+                        "storage_available": {
+                            "text": 4294911599
+                        },
+                        "storage_total": {
+                            "text": 4292214668
+                        },
+                        "clock": {
+                            "text": 4287423231
+                        },
+                        "cpu_temperature": {
+                            "text": 4294911526
+                        },
+                        "gpu_temperature": {
+                            "text": 4287430550
+                        },
+                        "skin_temperature": {
+                            "text": 4287415039
+                        },
+                        "ambient_temperature": {
+                            "text": 4294937382
+                        },
+                        "disk_read": {
+                            "text": 4287430601
+                        },
+                        "disk_write": {
+                            "text": 4287405311
+                        },
+                        "cpu_frequency": {
+                            "text": 4294957862
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430645
+                        },
+                        "gnss_satellites": {
+                            "text": 4291398911
+                        },
+                        "cpu_process": {
+                            "text": 4293787430
+                        },
+                        "notifications": {
+                            "text": 4292927712
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4294937826
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4289789734
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4280732159
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4294937779
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4280745784
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4280716287
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4280745882
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4294951564
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4288292607
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294962316
+                        }
+                    }
+                },
+                "textSp": 20,
+                "gaugeCaption": "Text",
+                "textSpacingDp": 6,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Left",
+                "gaugeOrientation": "Vertical",
+                "font": "jetbrains_mono",
+                "cornerRadiusDp": 0,
+                "textBlockVerticalPaddingDp": 4,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 2.0,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 1,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": false,
+                "widthDp": 0,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": null,
+                "chart": null,
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Playback",
+                "equalizerFftSize": 2048,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 20,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    157,
+                    80
+                ],
+                "gaugeRows": [],
+                "labelRows": [
+                    [
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": true,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 1.0,
+                    "y": 0.0
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "cpu_system",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "data_usage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_process",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "notifications",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 60000,
+                    "readingTemplate": "BTC: {value}",
+                    "icon": "Chart"
+                }
+            ]
+        },
+        {
+            "id": "temperatures",
+            "revision": 0,
+            "name": "🌡️Temperatures",
+            "appearance": {
+                "palette": {
+                    "background": 4278190080,
+                    "sensors": {
+                        "memory": {
+                            "text": 4280732159
+                        },
+                        "battery": {
+                            "text": 4294937779
+                        },
+                        "cpu_system": {
+                            "text": 4280745784
+                        },
+                        "memory_total": {
+                            "text": 4280716287
+                        },
+                        "battery_current": {
+                            "text": 4294937740
+                        },
+                        "battery_voltage": {
+                            "text": 4280745882
+                        },
+                        "battery_temperature": {
+                            "text": 4280697855
+                        },
+                        "battery_plugged": {
+                            "text": 4294951564
+                        },
+                        "battery_status": {
+                            "text": 4280745965
+                        },
+                        "wifi_signal": {
+                            "text": 4288292607
+                        },
+                        "cell_signal": {
+                            "text": 4294962316
+                        },
+                        "network_rx": {
+                            "text": 4278190080
+                        },
+                        "network_tx": {
+                            "text": 4294911689
+                        },
+                        "data_usage": {
+                            "text": 4294311820
+                        },
+                        "network_transport": {
+                            "text": 4294967295
+                        },
+                        "storage_available": {
+                            "text": 4294911599
+                        },
+                        "storage_total": {
+                            "text": 4292214668
+                        },
+                        "clock": {
+                            "text": 4287423231
+                        },
+                        "cpu_temperature": {
+                            "text": 4294911526
+                        },
+                        "gpu_temperature": {
+                            "text": 4287430550
+                        },
+                        "skin_temperature": {
+                            "text": 4287415039
+                        },
+                        "ambient_temperature": {
+                            "text": 4294937382
+                        },
+                        "disk_read": {
+                            "text": 4287430601
+                        },
+                        "disk_write": {
+                            "text": 4287405311
+                        },
+                        "cpu_frequency": {
+                            "text": 4294957862
+                        },
+                        "cpu_headroom": {
+                            "text": 4287430645
+                        },
+                        "gnss_satellites": {
+                            "text": 4291398911
+                        },
+                        "cpu_process": {
+                            "text": 4293787430
+                        },
+                        "notifications": {
+                            "text": 4292927712
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4294937826
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4289789734
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4280732159
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4294937779
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4280745784
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4280716287
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4280745882
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4280697855
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4294951564
+                        }
+                    }
+                },
+                "textSp": 12,
+                "gaugeCaption": "Text",
+                "textSpacingDp": 0,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Top",
+                "gaugeOrientation": "Vertical",
+                "gaugeLengthDp": 48,
+                "font": "system",
+                "cornerRadiusDp": 0,
+                "textBlockVerticalPaddingDp": 4,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 0.0,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 1,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": false,
+                "widthDp": 0,
+                "gaugeHeightDp": 48,
+                "gaugeWidthDp": 16,
+                "chart": null,
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Playback",
+                "equalizerFftSize": 2048,
+                "equalizerMillis": 100,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 20,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 1000,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Top",
+                "labelHorizontalPaddingDp": 0,
+                "labelVerticalPaddingDp": 0,
+                "labelColumnWidthsDp": [
+                    80,
+                    92
+                ],
+                "gaugeRows": [
+                    [
+                        "battery_temperature",
+                        "cpu_temperature",
+                        "gpu_temperature",
+                        "skin_temperature",
+                        "ambient_temperature",
+                        "custom_0a5af1998086434194ac7242bf451134",
+                        "custom_de7912f4dac74d4dae49699d1f12a727"
+                    ]
+                ],
+                "labelRows": [
+                    [
+                        "battery_temperature",
+                        "gpu_temperature",
+                        "ambient_temperature",
+                        "custom_0a5af1998086434194ac7242bf451134"
+                    ],
+                    [
+                        "cpu_temperature",
+                        "skin_temperature",
+                        "custom_de7912f4dac74d4dae49699d1f12a727"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy0",
+                "cpuMethod": "kernel_time",
+                "cpuShowRaw": true,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.0,
+                    "y": 0.05762739597479228
+                },
+                "landscape": {
+                    "x": 0.5,
+                    "y": 1.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "cpu_system",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "B"
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cell_signal",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_rx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_tx",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "data_usage",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "storage_available",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "show": "used"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "CPU"
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "GPU"
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "Skn"
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "gaugeLabel": "Amb"
+                },
+                {
+                    "id": "disk_read",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "disk_write",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_process",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "notifications",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null,
+                    "icon": "Chart"
+                }
+            ]
+        },
+        {
+            "id": "shitload",
+            "revision": 0,
+            "name": "💩 Shitload",
+            "appearance": {
+                "palette": {
+                    "text": 4294967295,
+                    "alert": 4294916642,
+                    "background": 3120562176,
+                    "chart": 2164260863,
+                    "sensors": {
+                        "memory_total": {
+                            "text": 4279150576
+                        },
+                        "battery_current": {
+                            "text": 4285988611
+                        },
+                        "battery_plugged": {
+                            "text": 4285132974
+                        },
+                        "cpu_process": {
+                            "text": 4287168349
+                        },
+                        "cpu_headroom": {
+                            "text": 4294963323
+                        },
+                        "cpu_frequency": {
+                            "text": 4293945293
+                        },
+                        "network_rx": {
+                            "text": 4293486953
+                        },
+                        "cpu_system": {
+                            "text": 4279150576
+                        },
+                        "gnss_satellites": {
+                            "text": 4285329496
+                        },
+                        "storage_total": {
+                            "text": 4283251440
+                        },
+                        "clock": {
+                            "text": 4293945293
+                        },
+                        "ambient_temperature": {
+                            "text": 4293578224
+                        },
+                        "battery_voltage": {
+                            "text": 4290379660
+                        },
+                        "memory": {
+                            "text": 4294930610
+                        },
+                        "battery_temperature": {
+                            "text": 4284065279
+                        },
+                        "disk_write": {
+                            "text": 4288576511
+                        },
+                        "disk_read": {
+                            "text": 4294922834
+                        },
+                        "skin_temperature": {
+                            "text": 4285132974
+                        },
+                        "gpu_temperature": {
+                            "text": 4285132974
+                        },
+                        "cpu_temperature": {
+                            "text": 4282682111
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4294945600
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4285132974
+                        },
+                        "storage_available": {
+                            "text": 4290379660
+                        },
+                        "cell_signal": {
+                            "text": 4280150454
+                        },
+                        "wifi_signal": {
+                            "text": 4289956095
+                        },
+                        "network_transport": {
+                            "text": 4294956864
+                        },
+                        "network_tx": {
+                            "text": 4294956864
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4288933218
+                        },
+                        "data_usage": {
+                            "text": 4294911599
+                        },
+                        "notifications": {
+                            "text": 4288292607
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4294937382
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4287405311
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4280745965
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4294911526
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4294311820
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4287415039
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4292214668
+                        },
+                        "battery": {
+                            "text": 4288405853
+                        }
+                    }
+                },
+                "textSp": 10,
+                "gaugeCaption": "Icon",
+                "textSpacingDp": 2,
+                "iconSpacingPercent": 25,
+                "gaugePlacement": "Top",
+                "gaugeOrientation": "Vertical",
+                "font": "rajdhani",
+                "cornerRadiusDp": 2,
+                "textBlockVerticalPaddingDp": 4,
+                "fontBold": true,
+                "fontItalic": false,
+                "textOutlineDp": 0.6,
+                "minimumHeightDp": 0,
+                "opacityPercent": 100,
+                "gaugeSpacingDp": 2,
+                "textBlockPaddingDp": 4,
+                "colorGaugeCaptions": true,
+                "widthDp": 0,
+                "gaugeHeightDp": 32,
+                "gaugeWidthDp": 8,
+                "chart": "cpu_system",
+                "chartBarWidthDp": 2,
+                "equalizer": false,
+                "equalizerSource": "Microphone",
+                "equalizerFftSize": 8192,
+                "equalizerMillis": 16,
+                "equalizerPlaybackFftSize": 4096,
+                "equalizerMinimumHz": 20,
+                "equalizerMaximumHz": 20000,
+                "equalizerSlopeTenthsDb": 30,
+                "equalizerDecayMillis": 0,
+                "bypassTouches": true,
+                "chartMillis": 1000,
+                "labelHorizontalAlignment": "Left",
+                "labelVerticalAlignment": "Center",
+                "labelHorizontalPaddingDp": 4,
+                "labelVerticalPaddingDp": 4,
+                "labelColumnWidthsDp": [
+                    74,
+                    60,
+                    74,
+                    63,
+                    53,
+                    80,
+                    80,
+                    80,
+                    80,
+                    80
+                ],
+                "gaugeRows": [
+                    [
+                        "cpu_system",
+                        "battery",
+                        "memory",
+                        "battery_current",
+                        "battery_voltage",
+                        "battery_temperature",
+                        "cpu_process",
+                        "cpu_headroom",
+                        "cpu_frequency",
+                        "network_rx",
+                        "network_tx",
+                        "wifi_signal",
+                        "cell_signal",
+                        "gnss_satellites",
+                        "storage_available",
+                        "ambient_temperature",
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                        "custom_de7912f4dac74d4dae49699d1f12a727",
+                        "cpu_temperature",
+                        "gpu_temperature",
+                        "skin_temperature",
+                        "disk_read",
+                        "disk_write",
+                        "custom_2211439454d24060b2e669d9332bb728",
+                        "custom_60a876b90e714165ab20b1883136834a",
+                        "custom_375472a001cb4a4cbe46d5f182138f38",
+                        "custom_8b4d588335d74319abe2a69517501774",
+                        "custom_0a5af1998086434194ac7242bf451134",
+                        "data_usage",
+                        "notifications"
+                    ]
+                ],
+                "labelRows": [
+                    [
+                        "cpu_system",
+                        "battery",
+                        "battery_plugged",
+                        "storage_available",
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368"
+                    ],
+                    [
+                        "memory",
+                        "battery_status",
+                        "battery_current",
+                        "battery_voltage",
+                        "custom_2211439454d24060b2e669d9332bb728",
+                        "data_usage"
+                    ],
+                    [
+                        "battery_temperature",
+                        "cpu_process",
+                        "cpu_headroom",
+                        "wifi_signal",
+                        "custom_60a876b90e714165ab20b1883136834a",
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83"
+                    ],
+                    [
+                        "clock",
+                        "gnss_satellites",
+                        "cpu_frequency",
+                        "network_transport",
+                        "notifications"
+                    ],
+                    [
+                        "ambient_temperature",
+                        "network_rx",
+                        "network_tx",
+                        "cell_signal",
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a"
+                    ],
+                    [
+                        "disk_write",
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                        "disk_read",
+                        "custom_de7912f4dac74d4dae49699d1f12a727",
+                        "custom_375472a001cb4a4cbe46d5f182138f38"
+                    ],
+                    [
+                        "skin_temperature",
+                        "cpu_temperature",
+                        "gpu_temperature",
+                        "custom_8b4d588335d74319abe2a69517501774",
+                        "custom_0a5af1998086434194ac7242bf451134"
+                    ]
+                ],
+                "cpuRanges": {}
+            },
+            "sampling": {
+                "globalMillis": 2000,
+                "processMillis": 10000,
+                "cpuPolicy": "policy7",
+                "cpuMethod": "load_average",
+                "cpuShowRaw": false,
+                "memoryMethod": "android_memoryinfo",
+                "diskMethod": "vmstat",
+                "storageVolume": "internal",
+                "clockPattern": "HH:mm:ss",
+                "network": {
+                    "download": "all",
+                    "upload": "all",
+                    "dataUsage": "all",
+                    "direction": "total"
+                },
+                "notifications": {
+                    "count": "notifications",
+                    "ongoing": false,
+                    "silent": false,
+                    "hiddenKinds": []
+                }
+            },
+            "positions": {
+                "portrait": {
+                    "x": 0.0,
+                    "y": 0.0
+                },
+                "landscape": {
+                    "x": 1.0,
+                    "y": 0.0
+                }
+            },
+            "metrics": [
+                {
+                    "id": "battery",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{icon} {value}{units}"
+                },
+                {
+                    "id": "battery_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_voltage",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_status",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "memory",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "show": "used",
+                    "gaugeLabel": "RAM",
+                    "unit": "gib"
+                },
+                {
+                    "id": "memory_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "battery_current",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "alert": {
+                        "below": 0.0
+                    }
+                },
+                {
+                    "id": "battery_plugged",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{value}"
+                },
+                {
+                    "id": "cpu_system",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "gaugeLabel": "CPU"
+                },
+                {
+                    "id": "cpu_process",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_headroom",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "cpu_frequency",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{icon} {value}"
+                },
+                {
+                    "id": "network_rx",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "range": {
+                        "min": 0.0,
+                        "max": 1024000.0
+                    }
+                },
+                {
+                    "id": "network_tx",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "network_transport",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{icon} {value}"
+                },
+                {
+                    "id": "wifi_signal",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "range": {
+                        "min": -120.0,
+                        "max": -90.0
+                    }
+                },
+                {
+                    "id": "cell_signal",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "gnss_satellites",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "range": {
+                        "min": 0.0,
+                        "max": 10.0
+                    }
+                },
+                {
+                    "id": "storage_available",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "unit": "percent"
+                },
+                {
+                    "id": "storage_total",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "clock",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "ambient_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "icon": "Memory",
+                    "range": {
+                        "min": 0.0,
+                        "max": 8092.0
+                    }
+                },
+                {
+                    "id": "custom_de7912f4dac74d4dae49699d1f12a727",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "readingTemplate": "{label}:{value}{units}",
+                    "icon": "Temperature",
+                    "gaugeLabel": "TZ0",
+                    "range": {
+                        "min": 20.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "cpu_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "gpu_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "skin_temperature",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "range": {
+                        "min": 10.0,
+                        "max": 100.0
+                    }
+                },
+                {
+                    "id": "disk_read",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "range": {
+                        "min": 0.0,
+                        "max": 1500000.0
+                    }
+                },
+                {
+                    "id": "disk_write",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_8d1a4a0a2d5d4046b4d8cb8df461d368",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_2211439454d24060b2e669d9332bb728",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_60a876b90e714165ab20b1883136834a",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "icon": "Battery"
+                },
+                {
+                    "id": "custom_2c1d3d1363fc43cea56c21360c74c01a",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_375472a001cb4a4cbe46d5f182138f38",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null,
+                    "icon": "Cpu"
+                },
+                {
+                    "id": "custom_8b4d588335d74319abe2a69517501774",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 5000,
+                    "icon": "Panel"
+                },
+                {
+                    "id": "custom_0a5af1998086434194ac7242bf451134",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 600000,
+                    "icon": "Temperature",
+                    "gaugeLabel": "K",
+                    "range": {
+                        "min": -20.0,
+                        "max": 40.0
+                    }
+                },
+                {
+                    "id": "data_usage",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "custom_d79baa523c0e4ffc879ee9b7f5c43f83",
+                    "label": true,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": "custom",
+                    "millis": 60000,
+                    "readingTemplate": "BTC: {value}",
+                    "icon": "Chart"
+                },
+                {
+                    "id": "notifications",
+                    "label": true,
+                    "gauge": true,
+                    "enabled": true,
+                    "refresh": null
+                }
+            ]
+        }
+    ]
+}

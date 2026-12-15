@@ -1,0 +1,32 @@
+<resources>
+    <!-- Shell Link -->
+    <string name="shell_link">Shell Link</string>
+    <string name="phase_unsupported">Needs Android 11 or later</string>
+    <string name="phase_not_paired">Not set up</string>
+    <string name="phase_pairing">Waiting for the pairing code</string>
+    <string name="phase_stopped">Paired, stopped</string>
+    <string name="phase_starting">Starting…</string>
+    <string name="phase_running">Running</string>
+    <string name="status_bar_not_saved">Could not save status bar setting</string>
+    <string name="status_bar_failed">Could not change status bar. Retry or restart Shell Link.</string>
+    <string name="pairing_progress">Pairing…</string>
+    <string name="pairing_not_found">Pairing service not found. Keep the pairing code dialog open and try again.</string>
+    <string name="pairing_failed">Pairing failed. Check the code; it changes each time the dialog opens.</string>
+    <string name="paired_starting">Paired. Starting Shell Link…</string>
+    <string name="running_done">Shell Link is running</string>
+    <string name="did_not_start">Shell Link did not start</string>
+    <string name="start_failed">Could not start Shell Link (%1$s).</string>
+    <string name="wireless_debugging_off">Turn on Wireless debugging (Developer options), then Start.</string>
+    <string name="wireless_debugging_allow">Allow wireless debugging on this Wi-Fi network (tick Always allow), then Start.</string>
+    <string name="wireless_debugging_unreachable">Wireless debugging is not reachable. Connect to Wi-Fi and try again.</string>
+    <string name="wireless_debugging_refused">Wireless debugging refused the connection.</string>
+    <string name="trust_lost">This phone no longer trusts CoolTool. Pair again.</string>
+    <string name="helper_silent">The Shell Link helper did not answer.</string>
+    <string name="stop_failed">Could not stop Shell Link and restore status bar. Retry Stop.</string>
+    <string name="forget_failed">Could not restore status bar. Retry Forget pairing.</string>
+    <string name="restart_failed">Shell Link did not start after restart. Tap to open CoolTool.</string>
+    <string name="pairing_code">Pairing code</string>
+    <string name="enter_pairing_code">Enter pairing code</string>
+    <string name="pairing_instructions">Open Wireless debugging › Pair device with pairing code, then enter the code here.</string>
+    <string name="cancel">Cancel</string>
+</resources>

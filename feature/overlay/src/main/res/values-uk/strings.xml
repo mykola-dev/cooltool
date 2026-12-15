@@ -1,0 +1,5 @@
+<resources>
+    <string name="panel_channel">Панель</string>
+    <string name="panel_running">Панель Cool Tool 2 працює</string>
+    <string name="panel_stop">Зупинити панель</string>
+</resources>

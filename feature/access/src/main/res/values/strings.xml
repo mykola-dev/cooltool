@@ -1,0 +1,34 @@
+<resources>
+    <!-- Access -->
+    <string name="allowed">Allowed</string>
+    <string name="not_allowed">Not allowed</string>
+    <string name="allow">Allow</string>
+    <string name="open_settings">Open settings</string>
+    <string name="set_up">Set up</string>
+    <string name="overlay">Display over other apps</string>
+    <string name="overlay_needed">Needs Display over other apps</string>
+    <string name="overlay_explanation">Required to show the panel</string>
+    <string name="notifications">Show notifications</string>
+    <string name="notifications_needed">Needs Show notifications</string>
+    <string name="notifications_explanation">Shows the panel\'s Stop action and the Shell Link pairing code in notifications.</string>
+    <string name="location">Location</string>
+    <string name="location_needed">Needs Location</string>
+    <string name="location_explanation">Allow precise location to read GNSS satellite status. Your location is never stored.</string>
+    <string name="phone">Phone</string>
+    <string name="phone_needed">Needs Phone</string>
+    <string name="phone_explanation">Reads the signal bars of the default SIM.</string>
+    <string name="microphone">Microphone</string>
+    <string name="microphone_needed">Needs Microphone</string>
+    <string name="microphone_explanation">Required for Equalizer playback and microphone input. Nothing is recorded or stored.</string>
+    <string name="usage">Usage access</string>
+    <string name="usage_needed">Needs Usage access</string>
+    <string name="usage_explanation">Lets CoolTool read how much data the phone has used. No app data is read.</string>
+    <string name="listener">Read notifications</string>
+    <string name="listener_needed">Needs Read notifications</string>
+    <string name="listener_explanation">Lets CoolTool count notifications. Their content is never read or stored.</string>
+    <string name="not_available">Not available on this device</string>
+    <string name="shell_link_needed">Needs Shell Link</string>
+    <string name="shell_link_explanation">Gives CoolTool ADB-level read access on this phone, without root.</string>
+    <string name="settings_page_unavailable">The system settings page is unavailable</string>
+    <string name="shell_link_title">Shell Link</string>
+</resources>

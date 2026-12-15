@@ -1,0 +1,7 @@
+<resources>
+    <!-- Active GNSS notification -->
+    <string name="gnss_channel">Active GNSS</string>
+    <string name="gnss_title">Cool Tool 2 active GNSS</string>
+    <string name="gnss_text">Requesting GPS status. Coordinates are not stored.</string>
+    <string name="gnss_stop">Stop GNSS</string>
+</resources>

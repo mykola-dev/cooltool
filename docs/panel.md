@@ -1,0 +1,123 @@
+# Panel
+
+The panel is one non-focusable overlay window with no touch actions, dragging
+or long-press modes. Everything about it is set in the Panel tab: **Layout**,
+**Style**, **Chart** and **Position**. All of it belongs to the active profile
+except the position, which is stored per device.
+
+## Layout
+
+### Labels
+
+Labels are arranged in Columns only. Each row is a sequence of cards; columns
+share widths across rows (minimum 32 dp of panel content).
+
+- A row's last label overflows to the panel edge. Other labels overflow only
+  into their own **Space** cells. Overflow stops at the next card, whether or
+  not it has a reading, so text never shifts with reading state.
+- A **Space** card draws nothing and belongs to the card on its left (stored as
+  that card's `labelSpaces`, at most 15). In the editor a card and its Spaces
+  render as one wide card and move together. The palette Space card lifts on
+  touch; long-pressing the Space part of a merged card splits it out.
+- Long press lifts a card. Dropping it past the last row creates a row, past the
+  right end creates a column. While a card is held, the add button becomes the
+  trash in the same place.
+- Column widths are edited with handles between cards.
+
+### Gauges
+
+- **Orientation**: Vertical (default) or Horizontal. Horizontal bars fill left
+  to right with the caption in a slot on the left; the stored gauge rows then
+  hold columns.
+- **Gauges position**: Left, Top, Bottom or Right of the labels. Left and Right
+  add to the panel width; Top and Bottom share it.
+- Switching orientation animates the editor cards (shared elements; reduced
+  motion switches at once).
+- Gauge captions (text, icon or none) stay visible in the editor even when live
+  captions are off.
+
+## Readings and templates
+
+A reading template allows exactly one `{value}`, plus `{icon}`, `{label}`,
+`{units}`, literals and escaped braces. The default is `{icon} {value}{units}`.
+Templates keep formatted units and the CPU raw/percent choice. The date/time
+sensor's format is its own `java.time` **Pattern** setting (default
+`HH:mm:ss`), not part of the template.
+
+## Style
+
+- **Typography**: panel font (System default, Chakra Petch, Share Tech Mono,
+  Exo 2, JetBrains Mono, Oxanium, Rajdhani), text style, text size (1–64 sp)
+  and text outline with its color. The outline is drawn on the panel only,
+  never in the editor.
+- **Gauges block**: gauge width (thickness, 1–48 dp), gauge length (Auto or
+  8–240 dp), captions and Match gauge color.
+- **Default colors** for sensors and alerts. Per-sensor colors inherit them
+  until overridden.
+- **Panel**: width and height (Auto or exact, down to 1 dp), corner radius
+  (gauge bars only; the panel stays square), panel background, **Panel
+  opacity** and **Pass touches through**.
+
+Panel opacity multiplies all content exactly once. **Pass touches through** is
+on by default: Android 12+ then caps the window's opacity (the
+obscuring-opacity limit, usually 80%), which the setting's explanation says.
+Turning it off blocks touches underneath and removes that cap.
+
+With Auto size the panel fits its labels and gauges. A panel with neither uses
+the status-bar height (24 dp fallback) and three times that width.
+
+## Chart
+
+The chart owns the panel's single background. Its color or gradient keeps its alpha.
+
+- **Source**: none, the history of one sensor, or **Equalizer**.
+- **History** draws fixed-width sticks in sample order with exactly one physical
+  pixel between slots, newest at the right, up to 8192 slots, clipped at the
+  edge. There is no time expiry or adaptive squeezing. Missing samples leave
+  gaps; signed values use the zero baseline. **Chart update interval** sets how
+  often a slot is added (it holds the current reading), independently of sampling.
+- **Bars**: chart bar width in half-dp steps.
+
+### Equalizer
+
+The spectrum has its own capture and redraw cadence, independent of sampling.
+Bass is on the left.
+
+| Source | Backend | FFT | Needs |
+| --- | --- | --- | --- |
+| Mic | `AudioRecord`, Hann-windowed FFT | 2K / 4K / 8K | Microphone |
+| Playback (default) | `Visualizer(0)` output mix | Native size, shown read-only | Microphone (Android requires `RECORD_AUDIO`) |
+| Playback Alt | `AudioPlaybackCapture` PCM, Hann-windowed FFT | 2K / 4K / 8K (default 4K) | Microphone and Screen sharing consent; Android 10+ |
+
+- Settings: frequency range (20 Hz–20 kHz, log detents), display slope
+  (0–4.5 dB/oct, default +3, visual only), decay (0–3000 ms, default 1000 ms;
+  rises are immediate) and redraw interval (16–250 ms, default 100 ms).
+- Capture belongs to the running panel service. Opening settings, choosing a
+  source or importing a profile never starts capture or asks for consent; a
+  visible Allow action does. Stop, leaving the source, screen-off and losing
+  access release capture.
+- Playback Alt consent is held in memory only and never persisted. Android may
+  call it screen sharing and show its sharing indicator although no video is
+  captured. Only players that allow capture are included.
+- Nothing is recorded: only the latest spectrum is kept.
+
+## Position
+
+The Position tab moves the panel with a joystick (velocity control with a dead
+zone, up to 240 dp/s), one-dp nudge buttons and Quick alignment. Portrait and
+landscape positions are independent fractions of travel from the physical top
+left, recalculated on layout and display changes. Full-display coordinates are
+allowed; critical System UI still stacks above application overlays. The
+preview moves without starting the panel; a running panel moves live.
+
+## Colors
+
+The shared color chooser is a full-screen editor: hue/saturation wheel,
+brightness, optional opacity, editable HEX (`#RRGGBB` or `#AARRGGBB`) and Reset
+to default, with an explicit **Save**; Back cancels.
+
+- Reset removes a per-sensor override so the color keeps following the global
+  default; resetting a global default restores the theme fallback.
+- The palette (up to 64 exact ARGB swatches) is an app-wide convenience stored
+  in `chooser_swatches`, not in profiles. + adds the edited color, long press
+  deletes one entry. Profile colors are values, never swatch references.
