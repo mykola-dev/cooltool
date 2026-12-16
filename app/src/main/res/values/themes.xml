@@ -11,7 +11,7 @@
     <style name="Theme.CoolTool" parent="Theme.CoolTool.Base" />
     <style name="Theme.CoolTool.Starting.Base" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/launch_background</item>
-        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
         <item name="postSplashScreenTheme">@style/Theme.CoolTool</item>
         <item name="android:statusBarColor">@color/launch_background</item>
         <item name="android:navigationBarColor">@color/launch_background</item>

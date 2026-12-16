@@ -125,6 +125,8 @@ source of truth; older design diagrams include proposed modules.
 
 ## Workflow and verification
 
+- Keep `CHANGELOG.md` entries short: a few words for minor changes, one
+  sentence at most for complex ones.
 - Keep public documentation in English. Update the relevant doc in `docs/`
   when behavior, scope or compatibility changes; keep this guide concise.
 - Before handing off Android changes, run `.\gradlew.bat :check` (debug APK,

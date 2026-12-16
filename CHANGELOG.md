@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- New app icon.
+- Reorder lists auto-scroll near edges.
+
 ## 0.1.2
 
 - Shell Link: one-tap Connect. Where ADB port 5555 is open (many TVs, or after `adb tcpip 5555` from a computer), just allow debugging and it runs; otherwise it pairs through Wireless debugging as before.
