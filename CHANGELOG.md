@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.2
+
+- Shell Link: one-tap Connect. Where ADB port 5555 is open (many TVs, or after `adb tcpip 5555` from a computer), just allow debugging and it runs; otherwise it pairs through Wireless debugging as before.
+- Shell Link now works on Android 8–10 and on TVs without Wireless debugging, with a short computer setup guide on its screen.
+- Data usage: fixed MiB and GiB units besides Auto and percent.
+- Data usage no longer climbs by itself: it stopped counting traffic from before the start or the last Reset.
+
 ## 0.1.1
 
 - Rewritten from scratch in Kotlin and Jetpack Compose.
