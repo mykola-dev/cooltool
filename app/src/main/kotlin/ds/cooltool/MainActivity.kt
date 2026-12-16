@@ -653,14 +653,18 @@ class MainActivity : ComponentActivity() {
                         if (model.shellLinkOpen) {
                             ShellLinkScreen(
                                 shellLink, graph.shellLink.canWriteSecureSettings, notificationAllowed,
+                                graph.shellLink.pairingSupported,
                                 openDeveloperOptions = ::openWirelessDebugging,
                                 openAboutPhone = ::openAboutPhone,
-                                startPairing = {
-                                    graph.shellLink.startPairing()
-                                    openWirelessDebugging()
+                                connect = {
+                                    graph.processScope.launch {
+                                        if (graph.shellLink.connect() == ds.cooltool.shelllink.ConnectOutcome.Pairing) {
+                                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { openWirelessDebugging() }
+                                        }
+                                    }
                                 },
                                 cancelPairing = graph.shellLink::cancelPairing,
-                                start = { graph.processScope.launch { graph.shellLink.start() } },
+                                start = { graph.processScope.launch { graph.shellLink.start(interactive = true) } },
                                 stop = graph.shellLink::stop,
                                 forget = graph.shellLink::forget,
                                 setAutostart = graph.shellLink::setAutostart,

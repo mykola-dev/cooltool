@@ -1,9 +1,8 @@
 <resources>
     <string name="shell_link">Shell Link</string>
-    <string name="phase_unsupported">Потрібен Android 11 або новіший</string>
     <string name="phase_not_paired">Не налаштовано</string>
     <string name="phase_pairing">Очікування коду сполучення</string>
-    <string name="phase_stopped">Сполучено, зупинено</string>
+    <string name="phase_stopped">Зупинено</string>
     <string name="phase_starting">Запуск…</string>
     <string name="phase_running">Працює</string>
     <string name="status_bar_not_saved">Не вдалося зберегти налаштування рядка стану</string>
@@ -28,4 +27,8 @@
     <string name="enter_pairing_code">Ввести код сполучення</string>
     <string name="pairing_instructions">Відкрийте «Бездротове налагодження › Підключити пристрій за допомогою коду», потім введіть код тут.</string>
     <string name="cancel">Скасувати</string>
+    <string name="adb_port_closed">Порт ADB 5555 закритий; перезавантаження його закриває. Виконайте adb tcpip 5555 з комп’ютера й спробуйте ще раз.</string>
+    <string name="adb_not_allowed">Налагодження не дозволено. Спробуйте ще раз і натисніть «Дозволити» (позначте «Завжди дозволяти»).</string>
+    <string name="adb_allow_needed">CoolTool більше не має дозволу на налагодження. Відкрийте Shell Link і натисніть «Запустити».</string>
+    <string name="pairing_needs_notifications">Дозвольте сповіщення, щоб ввести код сполучення.</string>
 </resources>

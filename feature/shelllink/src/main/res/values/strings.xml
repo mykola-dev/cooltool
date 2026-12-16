@@ -1,10 +1,9 @@
 <resources>
     <!-- Shell Link -->
     <string name="shell_link">Shell Link</string>
-    <string name="phase_unsupported">Needs Android 11 or later</string>
     <string name="phase_not_paired">Not set up</string>
     <string name="phase_pairing">Waiting for the pairing code</string>
-    <string name="phase_stopped">Paired, stopped</string>
+    <string name="phase_stopped">Stopped</string>
     <string name="phase_starting">Starting…</string>
     <string name="phase_running">Running</string>
     <string name="status_bar_not_saved">Could not save status bar setting</string>
@@ -29,4 +28,8 @@
     <string name="enter_pairing_code">Enter pairing code</string>
     <string name="pairing_instructions">Open Wireless debugging › Pair device with pairing code, then enter the code here.</string>
     <string name="cancel">Cancel</string>
+    <string name="adb_port_closed">ADB port 5555 is closed; a restart closes it. Run adb tcpip 5555 from a computer, then try again.</string>
+    <string name="adb_not_allowed">Debugging was not allowed. Try again and tap Allow (tick Always allow).</string>
+    <string name="adb_allow_needed">Debugging is no longer allowed for CoolTool. Open Shell Link and tap Start.</string>
+    <string name="pairing_needs_notifications">Allow notifications to enter the pairing code.</string>
 </resources>

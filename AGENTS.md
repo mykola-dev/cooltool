@@ -34,7 +34,7 @@ source of truth; older design diagrams include proposed modules.
 | `:data:preferences` | Preferences DataStore for all settings; one atomic document owns profiles, the custom sensor library and active ID. |
 | `:feature:access` | Android access checks, requests and capability refresh. |
 | `:feature:overlay` | Foreground panel service, window lifecycle/recovery and audio capture. |
-| `:feature:shelllink` | Wireless-debugging pairing and shell-UID helper. |
+| `:feature:shelllink` | ADB connection (port 5555 or Wireless debugging) and shell-UID helper. |
 | `:ui:panel` | Shared panel rendering, geometry and plots. |
 | `:ui:designsystem`, `:ui:fonts` | Cockpit components/tokens and bundled fonts. |
 | `:app` | Composition root, navigation, settings and custom-reader worker services. |

@@ -22,16 +22,19 @@ import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder
 
 /**
  * CoolTool's ADB client identity: an RSA key pair and self-signed certificate in app-private
- * storage. Pairing authorizes this key with the phone's own adbd; Forget pairing deletes it.
+ * storage. Pairing, or Allow debugging on port 5555, authorizes this key with the device's own
+ * adbd; Forget pairing deletes it. [timeoutSeconds] bounds connecting, including the wait for the
+ * user's answer to Allow debugging.
  */
 internal class ShellLinkAdb private constructor(
     private val key: PrivateKey,
     private val certificate: Certificate,
+    timeoutSeconds: Long,
 ) : AbsAdbConnectionManager() {
     init {
         setApi(Build.VERSION.SDK_INT)
         setHostAddress(Loopback)
-        setTimeout(10, TimeUnit.SECONDS)
+        setTimeout(timeoutSeconds, TimeUnit.SECONDS)
     }
 
     override fun getPrivateKey() = key
@@ -56,6 +59,8 @@ internal class ShellLinkAdb private constructor(
 
     companion object {
         const val Loopback = "127.0.0.1"
+        /** Where adbd listens after `adb tcpip 5555` or a TV's Network debugging. */
+        const val TcpPort = 5555
 
         private fun directory(context: Context) = File(context.noBackupFilesDir, "shell_link")
 
@@ -65,7 +70,7 @@ internal class ShellLinkAdb private constructor(
             directory(context).deleteRecursively()
         }
 
-        fun load(context: Context): ShellLinkAdb {
+        fun load(context: Context, timeoutSeconds: Long = 10): ShellLinkAdb {
             val dir = directory(context).apply { mkdirs() }
             val keyFile = File(dir, "adb.key")
             val certFile = File(dir, "adb.crt")
@@ -73,7 +78,7 @@ internal class ShellLinkAdb private constructor(
                 try {
                     val key = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(keyFile.readBytes()))
                     val cert = certFile.inputStream().use { CertificateFactory.getInstance("X.509").generateCertificate(it) }
-                    return ShellLinkAdb(key, cert)
+                    return ShellLinkAdb(key, cert, timeoutSeconds)
                 } catch (_: Exception) {
                     // Corrupt identity: replace it; the user pairs again.
                 }
@@ -88,7 +93,7 @@ internal class ShellLinkAdb private constructor(
             val keyTemp = File(dir, "adb.key.tmp").apply { writeBytes(pair.private.encoded) }
             val certTemp = File(dir, "adb.crt.tmp").apply { writeBytes(cert.encoded) }
             if (!keyTemp.renameTo(keyFile) || !certTemp.renameTo(certFile)) throw IOException("Could not store the Shell Link key")
-            return ShellLinkAdb(pair.private, cert)
+            return ShellLinkAdb(pair.private, cert, timeoutSeconds)
         }
     }
 }

@@ -35,7 +35,7 @@ class ShellLinkPairingReceiver : BroadcastReceiver() {
     }
 }
 
-/** After boot or an app update (which ends the helper), start Shell Link again once Wi-Fi is up. */
+/** After boot or an app update (which ends the helper), start Shell Link again (once Wi-Fi is up for Wireless debugging). */
 class ShellLinkBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
@@ -44,7 +44,7 @@ class ShellLinkBootReceiver : BroadcastReceiver() {
     }
 }
 
-/** Runs the automatic start under JobScheduler, which waits for Wi-Fi (Wireless debugging needs it). */
+/** Runs the automatic start under JobScheduler, which waits for Wi-Fi when Wireless debugging needs it. */
 class ShellLinkStartJob : JobService() {
     private var work: Job? = null
 
@@ -67,14 +67,15 @@ class ShellLinkStartJob : JobService() {
 
         /** [keepPending]: leave an already queued start (and its retry backoff) alone. */
         fun schedule(context: Context, keepPending: Boolean = false) {
-            if (Build.VERSION.SDK_INT < 30) return
             val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
             if (keepPending && scheduler.getPendingJob(Id) != null) return
-            val wifi = NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build()
-            scheduler.schedule(JobInfo.Builder(Id, ComponentName(context, ShellLinkStartJob::class.java))
-                .setRequiredNetwork(wifi)
+            // Port 5555 is on loopback and needs no network; Wireless debugging needs Wi-Fi.
+            val tcp = Build.VERSION.SDK_INT < 30 || ds.cooltool.preferences.PreferenceFile.of(context, ShellLink.File)
+                .string(ShellLink.KeyTransport) == ShellLink.TransportTcp
+            val job = JobInfo.Builder(Id, ComponentName(context, ShellLinkStartJob::class.java))
                 .setBackoffCriteria(30_000, JobInfo.BACKOFF_POLICY_EXPONENTIAL)
-                .build())
+            if (!tcp && Build.VERSION.SDK_INT >= 30) job.setRequiredNetwork(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build())
+            scheduler.schedule(job.build())
         }
     }
 }

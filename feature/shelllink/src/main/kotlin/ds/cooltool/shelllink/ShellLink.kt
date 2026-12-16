@@ -12,7 +12,9 @@ import ds.cooltool.metrics.ShellCommand
 import ds.cooltool.metrics.ShellReader
 import ds.cooltool.metrics.ShellRequest
 import ds.cooltool.metrics.ShellResult
+import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbPairingRequiredException
+import androidx.core.app.NotificationManagerCompat
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
@@ -38,12 +40,14 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
 
-enum class ShellLinkPhase { Unsupported, NotPaired, Pairing, Stopped, Starting, Running }
+enum class ShellLinkPhase { NotPaired, Pairing, Stopped, Starting, Running }
+
+/** What Connect did: started the helper, began Wireless debugging pairing, or failed (see the state error). */
+enum class ConnectOutcome { Running, Pairing, Failed }
 
 /** One line of what the phase means, for the Shell Link entry in Advanced. */
 @get:androidx.annotation.StringRes
 val ShellLinkPhase.summary: Int get() = when (this) {
-    ShellLinkPhase.Unsupported -> R.string.phase_unsupported
     ShellLinkPhase.NotPaired -> R.string.phase_not_paired
     ShellLinkPhase.Pairing -> R.string.phase_pairing
     ShellLinkPhase.Stopped -> R.string.phase_stopped
@@ -63,8 +67,9 @@ data class ShellLinkState(
 )
 
 /**
- * Shell Link: pairs with the phone's own adbd over Wireless debugging and keeps a `shell`-UID
- * helper running for sensors ordinary apps cannot read. See docs/shell-link.md.
+ * Shell Link: connects to the device's own adbd and keeps a `shell`-UID helper running for
+ * sensors ordinary apps cannot read. ADB on loopback port 5555 is tried first (the user allows
+ * CoolTool's key once); otherwise Wireless debugging, paired with a code. See docs/shell-link.md.
  */
 class ShellLink(context: Context, internal val scope: CoroutineScope, private val openApp: () -> Intent) : ShellReader {
     private val app = context.applicationContext
@@ -77,14 +82,11 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
     private var pairingJob: Job? = null
     private val pairingPort = MutableStateFlow<Int?>(null)
 
-    val supported = Build.VERSION.SDK_INT >= 30
+    /** Wireless debugging (pairing with a code) exists from Android 11; port 5555 works on every version. */
+    val pairingSupported = Build.VERSION.SDK_INT >= 30
 
     private val mutableState = MutableStateFlow(ShellLinkState(
-        phase = when {
-            !supported -> ShellLinkPhase.Unsupported
-            !paired -> ShellLinkPhase.NotPaired
-            else -> ShellLinkPhase.Stopped
-        },
+        phase = if (paired) ShellLinkPhase.Stopped else ShellLinkPhase.NotPaired,
         autostart = prefs.boolean(KeyAutostart, true),
         developerOptions = developerOptions(),
         hideStatusBar = prefs.boolean(KeyHideStatusBar, false),
@@ -110,7 +112,6 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
      */
     fun refresh() {
         mutableState.update { it.copy(developerOptions = developerOptions()) }
-        if (!supported) return
         scope.launch(Dispatchers.IO) {
             val alive = lifecycle.withLock {
                 val alive = ping()
@@ -136,7 +137,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
     init {
         // While stopped, check now and then whether a helper answers (one started by an earlier
         // app process); otherwise queue an automatic reconnect. One loopback ping a minute.
-        if (supported) scope.launch(Dispatchers.IO) {
+        scope.launch(Dispatchers.IO) {
             while (true) {
                 delay(ProbeMillis)
                 probe()
@@ -196,7 +197,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
 
     /** Device-local intent, independent of panel profiles and Run on startup. */
     fun setHideStatusBar(hidden: Boolean) {
-        if (!supported || mutableState.value.statusBarBusy) return
+        if (mutableState.value.statusBarBusy) return
         mutableState.update { it.copy(statusBarBusy = true, statusBarError = null) }
         scope.launch(Dispatchers.IO) {
             lifecycle.withLock {
@@ -237,7 +238,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
      * then opens Wireless debugging › Pair device with pairing code and types the code into it.
      */
     fun startPairing() {
-        if (!supported) return
+        if (!pairingSupported) return
         pairingJob?.cancel()
         pairingPort.value = null
         offBeforePairing = !wirelessDebugging()
@@ -296,23 +297,59 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
         }
     }
 
-    /** Connects through Wireless debugging and starts the helper. True when it is running. */
-    suspend fun start(): Boolean = withContext(Dispatchers.IO) {
+    /**
+     * The one setup action: ADB on port 5555 when it is open (Android asks the user to allow
+     * CoolTool's key), otherwise pairing through Wireless debugging, where there is one.
+     */
+    suspend fun connect(): ConnectOutcome = withContext(Dispatchers.IO) {
+        if (adbPortOpen()) return@withContext if (start(interactive = true)) ConnectOutcome.Running else ConnectOutcome.Failed
+        if (paired && pairingSupported && start()) return@withContext ConnectOutcome.Running
+        val error = when {
+            !pairingSupported -> app.getString(R.string.adb_port_closed)
+            !NotificationManagerCompat.from(app).areNotificationsEnabled() -> app.getString(R.string.pairing_needs_notifications)
+            else -> null
+        }
+        if (error != null) {
+            mutableState.update { it.copy(error = error) }
+            return@withContext ConnectOutcome.Failed
+        }
+        startPairing()
+        ConnectOutcome.Pairing
+    }
+
+    /** ADB listening on loopback port 5555 (`adb tcpip 5555`, or a TV's Network debugging). */
+    private fun adbPortOpen(): Boolean = try {
+        java.net.Socket().use { it.connect(java.net.InetSocketAddress(ShellLinkAdb.Loopback, ShellLinkAdb.TcpPort), 500); true }
+    } catch (_: IOException) { false }
+
+    /**
+     * Connects and starts the helper. True when it is running. [interactive]: the user is
+     * present, so an unknown key waits for Android's Allow debugging dialog instead of failing.
+     */
+    suspend fun start(interactive: Boolean = false): Boolean = withContext(Dispatchers.IO) {
         lifecycle.withLock {
-            if (!supported) return@withLock false
             if (ping()) {
                 mutableState.update { it.copy(phase = ShellLinkPhase.Running, error = null) }
                 syncStatusBar()
                 return@withLock true
             }
-            if (!paired) {
+            val tcp = adbPortOpen()
+            if (!paired && !tcp) {
                 mutableState.update { it.copy(phase = ShellLinkPhase.NotPaired) }
                 return@withLock false
             }
             mutableState.update { it.copy(phase = ShellLinkPhase.Starting, error = null) }
             prefs.edit { remove(KeyStoppedByUser) }
             val error = try {
-                launchHelper()
+                if (!tcp) launchOverWireless().let { error ->
+                    // A key Android allowed on port 5555 may not be paired: the port is what to restore.
+                    if (error != null && prefs.string(KeyTransport) == TransportTcp) app.getString(R.string.adb_port_closed) else error
+                }
+                // A key paired through Wireless debugging that port 5555 does not take yet: use the pairing.
+                else launchOverTcp(interactive)?.let { tcpError ->
+                    if (!interactive && pairingSupported && prefs.string(KeyTransport) == TransportWireless) launchOverWireless()
+                    else tcpError
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -337,8 +374,27 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
      */
     @Volatile private var offBeforePairing = false
 
-    /** Null on success, otherwise the user-facing reason. */
-    private suspend fun launchHelper(): String? {
+    /** Through ADB on port 5555. Null on success, otherwise the user-facing reason. */
+    private suspend fun launchOverTcp(interactive: Boolean): String? {
+        offBeforePairing = false
+        val helper = ShellLinkAdb.load(app, if (interactive) AllowWaitSeconds else 10L).use { adb ->
+            adb.setThrowOnUnauthorised(!interactive)
+            val connected = try {
+                adb.connect(ShellLinkAdb.Loopback, ShellLinkAdb.TcpPort)
+            } catch (_: AdbAuthenticationFailedException) {
+                false
+            }
+            if (!connected) return app.getString(if (interactive) R.string.adb_not_allowed else R.string.adb_allow_needed)
+            // Android accepted the key: it now works like a paired one.
+            prefs.edit { put(KeyPaired, true); put(KeyTransport, TransportTcp) }
+            launchHelperWith(adb)
+        }
+        return awaitHelper(helper)
+    }
+
+    /** Through Wireless debugging. Null on success, otherwise the user-facing reason. */
+    private suspend fun launchOverWireless(): String? {
+        if (!pairingSupported) return app.getString(R.string.adb_port_closed)
         val wasOn = wirelessDebugging()
         val turnOff = !wasOn || offBeforePairing
         offBeforePairing = false
@@ -351,57 +407,69 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
                     // Android keeps it off until the user allows this Wi-Fi network.
                     app.getString(R.string.wireless_debugging_allow)
                 } else app.getString(R.string.wireless_debugging_unreachable)
-            val token = ByteArray(32).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
-            val helperPort = ServerSocket(0, 1, InetAddress.getByName(ShellLinkAdb.Loopback)).use { it.localPort }
-            val apk = app.applicationInfo.sourceDir
-            val stateDirectory = "/data/local/tmp/${app.packageName}-shell-link"
-            // Saved before the launch: if this process dies before the helper answers (an update,
-            // a force stop), the next start can still reach that helper instead of orphaning it.
-            prefs.edit { put(KeyHelperPort, helperPort); put(KeyToken, token) }
-            ShellLinkAdb.load(app).use { adb ->
+            val helper = ShellLinkAdb.load(app).use { adb ->
                 try {
                     if (!adb.connect(ShellLinkAdb.Loopback, port)) return app.getString(R.string.wireless_debugging_refused)
                 } catch (_: AdbPairingRequiredException) {
-                    prefs.edit { put(KeyPaired, false) }
+                    // Allowed on port 5555 only: still trusted there, so keep it.
+                    if (prefs.string(KeyTransport) != TransportTcp) prefs.edit { put(KeyPaired, false) }
                     return app.getString(R.string.trust_lost)
                 }
-                if (!canWriteSecureSettings) {
-                    adb.shell("pm grant ${app.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")
-                }
-                adb.shell(
-                    // A helper of this package that no saved token reaches (its starter died before
-                    // saving it) still holds the owner lock and would block the new one forever: end it.
-                    // SIGTERM runs its shutdown hook, which restores the status bar.
-                    "for p in $(pgrep -f ${ShellLinkHelper::class.java.name}); do " +
-                    "tr '\\0' '\\n' < /proc/${'$'}p/environ 2>/dev/null | grep -qx 'COOLTOOL_STATE_DIR=$stateDirectory' && kill ${'$'}p; done; " +
-                    "CLASSPATH='$apk' COOLTOOL_TOKEN=$token COOLTOOL_PORT=$helperPort COOLTOOL_APK='$apk' " +
-                    "COOLTOOL_STATE_DIR=$stateDirectory " +
-                    "setsid app_process /system/bin ${ShellLinkHelper::class.java.name} </dev/null >/dev/null 2>&1 & " +
-                    // Closing the shell stream hangs up its process group; give setsid time to detach first.
-                    "for i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; " +
-                    "grep -q ':$(printf %04X $helperPort) ' /proc/net/tcp /proc/net/tcp6 2>/dev/null && break; done")
+                prefs.edit { put(KeyTransport, TransportWireless) }
+                launchHelperWith(adb)
             }
-            val candidate = ShellLinkClient(helperPort, token)
-            val started = withTimeoutOrNull(8_000) {
-                while (true) {
-                    if (io.withLock { runCatching { candidate.request(ShellRequest.Ping, 1_000) }.isSuccess }) break
-                    delay(200)
-                }
-                true
-            } ?: false
-            if (!started) {
-                candidate.close()
-                return app.getString(R.string.helper_silent)
-            }
-            io.withLock {
-                client?.close()
-                client = candidate
-            }
-            return null
+            return awaitHelper(helper)
         } finally {
             // Wireless debugging is only needed to start the helper; leave it as the user had it.
             if (turnOff && canWriteSecureSettings) setWirelessDebugging(false)
         }
+    }
+
+    /** Grants the settings permission and launches the helper over a connected [adb]; its client, not yet answering. */
+    private fun launchHelperWith(adb: ShellLinkAdb): ShellLinkClient {
+        val token = ByteArray(32).also(SecureRandom()::nextBytes).joinToString("") { "%02x".format(it) }
+        val helperPort = ServerSocket(0, 1, InetAddress.getByName(ShellLinkAdb.Loopback)).use { it.localPort }
+        val apk = app.applicationInfo.sourceDir
+        val stateDirectory = "/data/local/tmp/${app.packageName}-shell-link"
+        // Saved before the launch: if this process dies before the helper answers (an update,
+        // a force stop), the next start can still reach that helper instead of orphaning it.
+        prefs.edit { put(KeyHelperPort, helperPort); put(KeyToken, token) }
+        if (!canWriteSecureSettings) {
+            adb.shell("pm grant ${app.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")
+        }
+        adb.shell(
+            // A helper of this package that no saved token reaches (its starter died before
+            // saving it) still holds the owner lock and would block the new one forever: end it.
+            // SIGTERM runs its shutdown hook, which restores the status bar.
+            "for p in $(pgrep -f ${ShellLinkHelper::class.java.name}); do " +
+            "tr '\\0' '\\n' < /proc/${'$'}p/environ 2>/dev/null | grep -qx 'COOLTOOL_STATE_DIR=$stateDirectory' && kill ${'$'}p; done; " +
+            "CLASSPATH='$apk' COOLTOOL_TOKEN=$token COOLTOOL_PORT=$helperPort COOLTOOL_APK='$apk' " +
+            "COOLTOOL_STATE_DIR=$stateDirectory " +
+            "setsid app_process /system/bin ${ShellLinkHelper::class.java.name} </dev/null >/dev/null 2>&1 & " +
+            // Closing the shell stream hangs up its process group; give setsid time to detach first.
+            "for i in 1 2 3 4 5 6 7 8 9 10; do sleep 0.5; " +
+            "grep -q ':$(printf %04X $helperPort) ' /proc/net/tcp /proc/net/tcp6 2>/dev/null && break; done")
+        return ShellLinkClient(helperPort, token)
+    }
+
+    /** Waits for the helper just launched to answer, then makes it the connection. */
+    private suspend fun awaitHelper(candidate: ShellLinkClient): String? {
+        val started = withTimeoutOrNull(8_000) {
+            while (true) {
+                if (io.withLock { runCatching { candidate.request(ShellRequest.Ping, 1_000) }.isSuccess }) break
+                delay(200)
+            }
+            true
+        } ?: false
+        if (!started) {
+            candidate.close()
+            return app.getString(R.string.helper_silent)
+        }
+        io.withLock {
+            client?.close()
+            client = candidate
+        }
+        return null
     }
 
     /** Stops the helper. Pairing is kept, so Start (or the next boot) needs no new code. */
@@ -428,7 +496,8 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
                 }
                 ShellLinkAdb.forget(app)
                 prefs.edit { remove(KeyToken); remove(KeyHelperPort); put(KeyPaired, false) }
-                mutableState.update { it.copy(phase = if (supported) ShellLinkPhase.NotPaired else ShellLinkPhase.Unsupported, error = null) }
+                prefs.edit { remove(KeyTransport) }
+                mutableState.update { it.copy(phase = ShellLinkPhase.NotPaired, error = null) }
             }
         }
     }
@@ -448,7 +517,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
 
     /** Called by the boot/update job: start without any user action when autostart is on. */
     internal suspend fun autostart(): Boolean {
-        if (!supported || !paired || !prefs.boolean(KeyAutostart, true)) return true
+        if (!paired || !prefs.boolean(KeyAutostart, true)) return true
         if (start()) { notifications.cancel(); return true }
         notifications.failed(mutableState.value.error ?: app.getString(R.string.restart_failed))
         return false
@@ -479,6 +548,12 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
         private const val KeyStoppedByUser = "stopped_by_user"
         private const val KeyToken = "token"
         private const val KeyHelperPort = "helper_port"
+        /** How the last start reached adbd: decides whether the automatic start waits for Wi-Fi. */
+        internal const val KeyTransport = "transport"
+        internal const val TransportTcp = "tcp"
+        private const val TransportWireless = "wireless"
+        /** How long Connect waits for the user to answer Allow debugging. */
+        private const val AllowWaitSeconds = 60L
         const val PairingWindowMillis = 10 * 60_000L
         const val ProbeMillis = 60_000L
     }

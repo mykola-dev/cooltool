@@ -16,24 +16,21 @@ import ds.cooltool.shelllink.ShellLinkPhase
 import ds.cooltool.shelllink.ShellLinkState
 import ds.cooltool.shelllink.summary
 
-private fun ShellLinkPhase.tone() = when (this) {
-    ShellLinkPhase.Running -> CtStateTone.Normal
-    ShellLinkPhase.Unsupported -> CtStateTone.Down
-    else -> CtStateTone.Stale
-}
+private fun ShellLinkPhase.tone() = if (this == ShellLinkPhase.Running) CtStateTone.Normal else CtStateTone.Stale
 
 /**
  * Shell Link setup and status. Steps the user must do are buttons that open the right system
- * screen; everything after the pairing code is automatic.
+ * screen; Connect takes ADB port 5555 when it is open, otherwise pairing, after which all is automatic.
  */
 @Composable
 internal fun ShellLinkScreen(
     state: ShellLinkState,
     canWriteSecureSettings: Boolean,
     notificationsAllowed: Boolean,
+    pairingSupported: Boolean,
     openDeveloperOptions: () -> Unit,
     openAboutPhone: () -> Unit,
-    startPairing: () -> Unit,
+    connect: () -> Unit,
     cancelPairing: () -> Unit,
     start: () -> Unit,
     stop: () -> Unit,
@@ -55,7 +52,6 @@ internal fun ShellLinkScreen(
         state.error?.let { CtErrorBox(it) }
         CtHelp(stringResource(R.string.shell_link_intro))
 
-        if (phase == ShellLinkPhase.Unsupported) return@CtSettingsColumn
         if (phase == ShellLinkPhase.NotPaired || phase == ShellLinkPhase.Pairing) {
             CtDivider(bleed = SettingsGeometry.pagePadding)
             CtSectionHeader(stringResource(R.string.setup_header))
@@ -63,18 +59,25 @@ internal fun ShellLinkScreen(
                 stringResource(R.string.developer_options_help), state.developerOptions) {
                 if (!state.developerOptions) CtButton(stringResource(R.string.action_open), openAboutPhone, style = CtButtonStyle.Borderless, shape = CtButtonShape.Pill)
             }
-            if (notificationsAllowed) SetupStep(2, stringResource(ds.cooltool.access.runtime.R.string.notifications), stringResource(R.string.allowed), true) {}
-            else AccessGate(setOf(Access.Notifications))
-            SetupStep(3, stringResource(R.string.pair), if (phase == ShellLinkPhase.Pairing)
-                stringResource(R.string.pair_help_pairing)
-                else stringResource(R.string.pair_help), false) {
+            // Notifications carry the pairing code field; port 5555 needs none.
+            if (pairingSupported) {
+                if (notificationsAllowed) SetupStep(2, stringResource(ds.cooltool.access.runtime.R.string.notifications), stringResource(R.string.allowed), true) {}
+                else AccessGate(setOf(Access.Notifications))
+            }
+            SetupStep(if (pairingSupported) 3 else 2, stringResource(R.string.connect), when {
+                phase == ShellLinkPhase.Pairing -> stringResource(R.string.pair_help_pairing)
+                pairingSupported -> stringResource(R.string.connect_help)
+                else -> stringResource(R.string.connect_help_computer)
+            }, false) {
                 if (phase == ShellLinkPhase.Pairing) {
                     CtButton(stringResource(R.string.action_open), openDeveloperOptions, style = CtButtonStyle.Borderless, shape = CtButtonShape.Pill)
                     CtButton(stringResource(R.string.action_cancel), cancelPairing, style = CtButtonStyle.Borderless, shape = CtButtonShape.Pill)
-                } else CtButton(stringResource(R.string.pair), startPairing, style = CtButtonStyle.Accent, shape = CtButtonShape.Pill,
-                    enabled = state.developerOptions && notificationsAllowed)
+                } else CtButton(stringResource(R.string.connect), connect, style = CtButtonStyle.Accent, shape = CtButtonShape.Pill,
+                    enabled = state.developerOptions)
             }
-            CtHelp(stringResource(R.string.pair_after))
+            if (pairingSupported) CtHelp(stringResource(R.string.pair_after))
+            CtSectionHeader(stringResource(R.string.computer_header))
+            CtHelp(stringResource(R.string.computer_help))
         }
 
         CtDivider(bleed = SettingsGeometry.pagePadding)

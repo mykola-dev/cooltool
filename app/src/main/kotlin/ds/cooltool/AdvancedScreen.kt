@@ -75,12 +75,11 @@ internal fun AdvancedScreen(
                         enabled = !shellLink.statusBarBusy && (shellLink.phase == ShellLinkPhase.Running || shellLink.hideStatusBar),
                         subtitle = when {
                             shellLink.statusBarBusy -> stringResource(R.string.updating)
-                            shellLink.phase == ShellLinkPhase.Unsupported -> stringResource(shellLink.phase.summary)
                             shellLink.phase != ShellLinkPhase.Running -> stringResource(R.string.needs)
                             else -> null
                         },
                         badge = stringResource(R.string.title_shell_link).takeIf {
-                            !shellLink.statusBarBusy && shellLink.phase != ShellLinkPhase.Running && shellLink.phase != ShellLinkPhase.Unsupported
+                            !shellLink.statusBarBusy && shellLink.phase != ShellLinkPhase.Running
                         })
                     shellLink.statusBarError?.let { error ->
                         CtErrorBox(error, stringResource(R.string.action_retry), { setHideStatusBar(shellLink.hideStatusBar) },

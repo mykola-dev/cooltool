@@ -16,7 +16,7 @@ package is `ds.cooltool`; debug builds install beside it as `ds.cooltool.debug`.
 | `:data:preferences` | Preferences DataStore for every settings file, including the atomic profile document. |
 | `:feature:access` | `AccessManager`, one `AccessHandler` per access, `AccessRequester` and the shared `AccessGate` UI. |
 | `:feature:overlay` | `PanelService`, overlay window lifecycle and recovery, audio capture for the equalizer. |
-| `:feature:shelllink` | Wireless-debugging pairing and the shell-UID helper. See [Shell Link](shell-link.md). |
+| `:feature:shelllink` | ADB connection (port 5555 or Wireless-debugging pairing) and the shell-UID helper. See [Shell Link](shell-link.md). |
 | `:ui:panel` | Panel rendering, geometry, plots and the words around readings (`ReadingWords`). |
 | `:ui:designsystem`, `:ui:fonts` | Cockpit components and tokens ([index](../ui/designsystem/README.md)); bundled OFL fonts. |
 | `:app` | Composition root, navigation, settings screens, custom-reader worker services, self-update. |

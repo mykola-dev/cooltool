@@ -177,12 +177,7 @@ class ShellLinkAccess(private val link: ShellLink) : AccessHandler(
     override val request = AccessRequest.InApp
 
     override fun check(context: Context): AccessState {
-        val phase = link.state.value.phase
-        return when {
-            phase == ShellLinkPhase.Unsupported -> AccessState.Unsupported(context.getString(phase.summary))
-            phase == ShellLinkPhase.Running -> AccessState.Granted
-            else -> AccessState.Missing
-        }
+        return if (link.state.value.phase == ShellLinkPhase.Running) AccessState.Granted else AccessState.Missing
     }
 
     override fun status(context: Context, state: AccessState) = context.getString(link.state.value.phase.summary)

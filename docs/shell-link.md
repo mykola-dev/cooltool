@@ -1,29 +1,45 @@
 # Shell Link
 
 Shell Link gives CoolTool shell-level (`shell` UID, the same rights as
-`adb shell` from a computer) access on Android 11+ without root or a third-party
-app such as Shizuku. It is the explicit exception to ordinary-app access, not a
-security bypass. Sensors that do not need it keep working without it.
-
-On Android 8–10 there is no Wireless debugging; Shell Link shows as unavailable.
+`adb shell` from a computer) access without root or a third-party app such as
+Shizuku. It is the explicit exception to ordinary-app access, not a security
+bypass. Sensors that do not need it keep working without it.
 
 ## How it works
 
-CoolTool pairs with the phone's own `adbd` over Wireless debugging, starts a
-small helper (`app_process`, `ds.cooltool.shelllink.ShellLinkHelper`) with the
-shell UID and then talks to it over a loopback socket. Wireless debugging can be
-off again once the helper runs. The helper lives until reboot, an app update or
-an explicit Stop.
+CoolTool connects to the device's own `adbd`, starts a small helper
+(`app_process`, `ds.cooltool.shelllink.ShellLinkHelper`) with the shell UID and
+then talks to it over a loopback socket. The helper lives until reboot, an app
+update or an explicit Stop. There are two ways to reach `adbd`:
+
+- **Port 5555** (any Android version): plain ADB over TCP on loopback, open
+  after `adb tcpip 5555` from a computer or on TVs with Network debugging. On
+  the first connection Android shows *Allow debugging?* for CoolTool's key;
+  *Always allow* keeps it trusted. A restart usually closes the port again.
+- **Wireless debugging** (Android 11+): paired once with a six-digit code, then
+  turned on only while the helper starts.
+
+Every start tries port 5555 first. An automatic start never waits for the Allow
+dialog; a key paired through Wireless debugging that the port does not take
+falls back to Wireless debugging.
 
 ### Setup (Advanced › Tricks › Shell Link)
 
 1. **Developer options**: if off, the step opens About phone; CoolTool notices
    the change on return.
-2. **Pair**: CoolTool listens for the pairing service, posts a notification with
-   a code field and opens Wireless debugging. The user taps *Pair device with
-   pairing code* and types the six digits into the notification.
-3. CoolTool connects, grants itself `WRITE_SECURE_SETTINGS`, starts the helper
-   and turns Wireless debugging off again if it was off before. Status becomes Running.
+2. **Notifications** (Android 11+ only): the pairing code is typed into one.
+3. **Connect**: with port 5555 open, Android asks to allow debugging and
+   CoolTool starts at once. Otherwise, on Android 11+, CoolTool listens for the
+   pairing service, posts a notification with a code field and opens Wireless
+   debugging; the user taps *Pair device with pairing code* and types the six
+   digits into the notification. On Android 8–10 it reports that port 5555 is
+   closed.
+4. CoolTool grants itself `WRITE_SECURE_SETTINGS`, starts the helper and turns
+   Wireless debugging off again if it was off before. Status becomes Running.
+
+The setup page carries a short computer recipe for devices without Wireless
+debugging (Android 8–10, many TVs): USB debugging and a cable (or
+`adb connect` with Network debugging), `adb tcpip 5555`, then Connect.
 
 Android asks *Allow wireless debugging on this network?* on networks not marked
 *Always allow*; automatic starts work only on such trusted networks and
@@ -31,11 +47,13 @@ otherwise notify with the reason and retry with backoff.
 
 ### Automatic reconnect
 
-On by default. After boot (once Wi-Fi is connected) and after an app update
-(which ends the helper), CoolTool turns Wireless debugging on, reconnects with
-the stored key, starts the helper and restores the previous Wireless debugging
-state. It also restarts a vanished helper on app resume and through a
-once-a-minute loopback ping. An explicit Stop holds until the next Start or
+On by default. After boot and after an app update (which ends the helper),
+CoolTool reconnects with the stored key: through port 5555 when it is open,
+otherwise (once Wi-Fi is connected) by turning Wireless debugging on, starting
+the helper and restoring the previous Wireless debugging state. The start job
+waits for Wi-Fi only when the last start used Wireless debugging. It also
+restarts a vanished helper on app resume and through a once-a-minute loopback
+ping. An explicit Stop holds until the next Start or
 reboot. **Forget pairing** deletes the ADB key pair.
 
 ## What uses it
