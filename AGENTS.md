@@ -146,3 +146,8 @@ source of truth; older design diagrams include proposed modules.
   window using ADB dumpsys; a successful tap alone does not prove cleanup.
 - Keep signing files/secrets ignored. Release signing, ARM variants and
   publication checks follow [release instructions](docs/release-builds.md).
+- Before any release, audit GitHub first: tags (`git ls-remote --tags origin`),
+  `gh release list`, `appVersion`, the top `CHANGELOG.md` section and commits
+  since the last released tag. Only a GitHub Release proves a version shipped;
+  a "Prepare X" commit does not. Show the maintainer what is released, prepared
+  but unreleased and about to ship, and push the tag only after their go.
