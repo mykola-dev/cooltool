@@ -100,6 +100,12 @@ unsupported sentinel and API errors are Unavailable; a real zero is a reading.
   Wi-Fi (`TYPE_WIFI`) or both, as Total, Download or Upload. **Reset** stores a
   start time; the value is the traffic since then. The start time is one value
   for the whole app (`data_usage` file), outside profiles and backups.
+- The system keeps traffic in hour-long buckets and prorates a bucket a query
+  window cuts. Data usage therefore queries from a fixed anchor one day before
+  the start, whose cut bucket is long closed, and subtracts the totals up to the
+  start, stored once with it (at Reset, or at the first read without Usage
+  access then). Values grow only when the system records traffic, in steps.
+- Units: Auto (B to GiB), fixed MiB, fixed GiB, or percent of the range.
 
 ### GNSS satellites
 

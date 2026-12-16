@@ -48,6 +48,9 @@ class DisplayUnitFormattingTest {
         assertEquals("4.5" to "GiB", formatSampleParts(PanelMetric.MemoryAvailable, ram, EnglishWords(), unit = DisplayUnit.GiB))
         assertEquals("—", formatSampleValue(PanelMetric.MemoryAvailable, ram, EnglishWords(), unit = DisplayUnit.Percent))
         assertEquals("41%", formatSampleValue(PanelMetric.MemoryAvailable, ram.copy(capacity = 11297.0), EnglishWords(), unit = DisplayUnit.Percent))
+        val used = MetricSample.number(1.25 * 1024 * 1024 * 1024, 0)
+        assertEquals("1.25 GiB", formatSampleValue(PanelMetric.DataUsage, used, EnglishWords(), unit = DisplayUnit.GiB))
+        assertEquals("1,280" to "MiB", formatSampleParts(PanelMetric.DataUsage, used, EnglishWords(), unit = DisplayUnit.MiB))
         assertEquals("1.5 MiB/s", formatSampleValue(PanelMetric.NetworkRx, MetricSample.number(1536.0, 0), EnglishWords(), unit = DisplayUnit.MiBPerSecond))
         assertEquals("4.04 V", formatSampleValue(PanelMetric.BatteryVoltage, MetricSample.number(4.041, 0), EnglishWords()))
     }

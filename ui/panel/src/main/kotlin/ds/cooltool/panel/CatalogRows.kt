@@ -291,7 +291,7 @@ fun formatSampleValue(
 ): String =
     if (metric == PanelMetric.CpuSystem && sample.cpuShowRaw) {
         formatCpuRaw(sample, words) ?: "—"
-    } else if (unit != null) convertedParts(sample, unit, words, percentRange).let { (value, units) ->
+    } else if (unit != null) convertedParts(sample, unit, registry[metric].unit, words, percentRange).let { (value, units) ->
         if (units.isEmpty() || units == "%") value + units else "$value $units"
     } else sample.value?.let {
         formatMetricValue(metric, it, words, registry)
@@ -314,7 +314,7 @@ fun formatSampleParts(
     metric: PanelMetric, sample: MetricSample, words: ReadingWords, registry: SensorRegistry = SensorRegistry.BuiltIn,
     unit: DisplayUnit? = null, percentRange: PlotRange? = null,
 ): Pair<String, String> {
-    if (unit != null) return convertedParts(sample, unit, words, percentRange)
+    if (unit != null) return convertedParts(sample, unit, registry[metric].unit, words, percentRange)
     if (metric == PanelMetric.CpuSystem && sample.cpuShowRaw) {
         val raw = sample.cpuRawValue ?: return "—" to ""
         val unit = sample.cpuMethod?.unit ?: MetricUnit.Percent
@@ -340,12 +340,17 @@ fun formatSampleParts(
  * A native reading in a chosen [DisplayUnit]. Percent is the position in [percentRange] (or of the
  * measured total the monitor attached); without either there is no percentage, never a made-up zero.
  */
-private fun convertedParts(sample: MetricSample, unit: DisplayUnit, words: ReadingWords, percentRange: PlotRange?): Pair<String, String> {
+private fun convertedParts(
+    sample: MetricSample, unit: DisplayUnit, native: MetricUnit, words: ReadingWords, percentRange: PlotRange?,
+): Pair<String, String> {
     val value = sample.plotValue() ?: (sample.value as? MetricValue.Number)?.value ?: return "—" to ""
     fun format(number: Double, decimals: Int) =
         formatReadingNumber(if (number == 0.0) 0.0 else number, words.locale, decimals)
     return when (unit) {
-        DisplayUnit.GiB -> format(value / 1024, 1) to unit.label
+        // Data usage counts bytes; RAM and storage count MiB.
+        DisplayUnit.MiB -> format(if (native == MetricUnit.Bytes) value / (1024.0 * 1024) else value, 1) to unit.label
+        DisplayUnit.GiB -> if (native == MetricUnit.Bytes) format(value / (1024.0 * 1024 * 1024), 2) to unit.label
+            else format(value / 1024, 1) to unit.label
         DisplayUnit.MiBPerSecond -> format(value / 1024, 1) to unit.label
         DisplayUnit.Percent -> (percentRange ?: sample.capacity?.takeIf { it > 0 }?.let { PlotRange(0.0, it) })
             ?.let { format(100 * it.fraction(value), 0) to unit.label } ?: ("—" to "")

@@ -72,9 +72,31 @@ fun channelCounter(channel: NetworkChannel, total: Long, mobile: Long): Long = w
 /** Bytes received and sent on one connection type. */
 data class ChannelBytes(val received: Long, val sent: Long) {
     operator fun plus(other: ChannelBytes) = ChannelBytes(received + other.received, sent + other.sent)
+    /** Growth since [start]; a counter that shrank (history the system deleted) counts as none. */
+    operator fun minus(start: ChannelBytes) =
+        ChannelBytes((received - start.received).coerceAtLeast(0), (sent - start.sent).coerceAtLeast(0))
 }
 
+/** Both connection types' system totals over one window: what Data usage subtracts its start from. */
+data class DataCounters(val mobile: ChannelBytes, val wifi: ChannelBytes) {
+    operator fun minus(start: DataCounters) = DataCounters(mobile - start.mobile, wifi - start.wifi)
+}
+
+/**
+ * How far before the start Data usage begins its window. The system keeps hour-long buckets and
+ * prorates a bucket the window cuts, as if its traffic were spread evenly; a window starting inside
+ * the open bucket would then take a growing share of traffic from before the start (megabytes a
+ * second after streaming). A day back, every cut bucket is long closed and its share is constant.
+ */
+const val DataUsageAnchorMillis = 24L * 60 * 60 * 1000
+
+/** The fixed window start for a Data usage start time. */
+fun dataUsageAnchor(sinceMillis: Long): Long = (sinceMillis - DataUsageAnchorMillis).coerceAtLeast(0)
+
 /** The bytes Data usage shows: the [channel] (All is Mobile plus Wi-Fi) in the chosen [direction]. */
+fun dataUsageBytes(counters: DataCounters, channel: NetworkChannel, direction: DataDirection): Long =
+    dataUsageBytes(counters.mobile, counters.wifi, channel, direction)
+
 fun dataUsageBytes(mobile: ChannelBytes, wifi: ChannelBytes, channel: NetworkChannel, direction: DataDirection): Long {
     val bytes = when (channel) {
         NetworkChannel.All -> mobile + wifi
@@ -89,8 +111,9 @@ fun dataUsageBytes(mobile: ChannelBytes, wifi: ChannelBytes, channel: NetworkCha
 }
 
 /**
- * The time window Data usage asks the system for: from the stored start to [now]. A start in the
- * future (the clock was set back) counts as now, so the window is never empty or reversed.
+ * The time window Data usage asks the system for: from [sinceMillis] (the anchor or the start) to
+ * [now]. A start in the future (the clock was set back) counts as now, so the window is never empty
+ * or reversed.
  */
 fun dataUsageWindow(sinceMillis: Long, nowMillis: Long): LongRange {
     val start = sinceMillis.coerceIn(0, nowMillis)

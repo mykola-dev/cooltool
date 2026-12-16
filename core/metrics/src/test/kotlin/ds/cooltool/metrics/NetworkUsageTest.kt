@@ -63,6 +63,18 @@ class NetworkUsageTest {
         }
     }
 
+    @Test fun dataUsageIsTheGrowthOverTheBaselineAndNeverNegative() {
+        val start = DataCounters(ChannelBytes(100, 10), ChannelBytes(1_000, 200))
+        val now = DataCounters(ChannelBytes(150, 10), ChannelBytes(900, 260))
+        assertEquals(DataCounters(ChannelBytes(50, 0), ChannelBytes(0, 60)), now - start)
+        assertEquals(110L, dataUsageBytes(now - start, NetworkChannel.All, DataDirection.Total))
+    }
+
+    @Test fun theAnchorIsADayBeforeTheStartAndNeverBeforeTheEpoch() {
+        assertEquals(5_000L, dataUsageAnchor(5_000 + DataUsageAnchorMillis))
+        assertEquals(0L, dataUsageAnchor(5_000))
+    }
+
     @Test fun theQueryWindowRunsFromTheStartToNowAndIsNeverEmptyOrReversed() {
         assertEquals(1_000L..5_000L, dataUsageWindow(1_000, 5_000))
         // A start in the future (the clock moved back) counts as now.
@@ -75,7 +87,7 @@ class NetworkUsageTest {
         val policy = scalePolicy(PanelMetric.DataUsage)!!
         assertTrue(policy.adjustable)
         assertEquals(0.0, policy.fixedMinimum!!, 0.0)
-        assertEquals(listOf(null, DisplayUnit.Percent), displayUnitOptions(PanelMetric.DataUsage))
+        assertEquals(listOf(null, DisplayUnit.MiB, DisplayUnit.GiB, DisplayUnit.Percent), displayUnitOptions(PanelMetric.DataUsage))
         val gib = 1024.0 * 1024 * 1024
         val limit = PlotRange(0.0, 10 * gib)
         val appearance = PanelAppearance(ranges = mapOf(PanelMetric.DataUsage to limit))

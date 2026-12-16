@@ -10,7 +10,7 @@ import kotlin.math.roundToLong
  * the display range (minimum → 0%, maximum → 100%).
  */
 enum class DisplayUnit(val key: String, val label: String) {
-    GiB("gib", "GiB"), MiBPerSecond("mibps", "MiB/s"), Percent("percent", "%");
+    MiB("mib", "MiB"), GiB("gib", "GiB"), MiBPerSecond("mibps", "MiB/s"), Percent("percent", "%");
 
     companion object {
         fun fromKey(key: String) = entries.first { it.key == key }
@@ -30,8 +30,8 @@ private fun builtInUnitOptions(metric: PanelMetric): List<DisplayUnit?> = when (
         listOf(null, DisplayUnit.GiB, DisplayUnit.Percent)
     PanelMetric.NetworkRx, PanelMetric.NetworkTx,
     PanelMetric.DiskRead, PanelMetric.DiskWrite -> listOf(null, DisplayUnit.MiBPerSecond)
-    // The share of the plan limit the user sets as the sensor's range.
-    PanelMetric.DataUsage -> listOf(null, DisplayUnit.Percent)
+    // Auto-scaled bytes, a fixed MiB or GiB, or the share of the plan limit set as the sensor's range.
+    PanelMetric.DataUsage -> listOf(null, DisplayUnit.MiB, DisplayUnit.GiB, DisplayUnit.Percent)
     PanelMetric.BatteryTemperature, PanelMetric.AmbientTemperature, PanelMetric.CpuTemperature,
     PanelMetric.GpuTemperature, PanelMetric.SkinTemperature, PanelMetric.WifiSignal, PanelMetric.CellSignal,
     PanelMetric.BatteryVoltage, PanelMetric.CpuFrequency -> listOf(null, DisplayUnit.Percent)

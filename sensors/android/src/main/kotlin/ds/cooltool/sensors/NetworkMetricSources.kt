@@ -62,17 +62,44 @@ class NetworkRateMetricSource(context: Context) : MetricSource {
 
 /**
  * The one app-wide start of Data usage, stored outside profiles so switching profiles does not
- * change the count. Reset stores the current time; the very first start is the first use.
+ * change the count. Reset stores the current time; the very first start is the first use. With
+ * the start it keeps the system's totals up to it (from [dataUsageAnchor]), taken once: read again
+ * later, a start inside the then-open bucket would come out differently.
  */
 class DataUsageStart(context: Context) {
+    private val app = context.applicationContext
     private val prefs = ds.cooltool.preferences.PreferenceFile.of(context, File)
     private val mutable = MutableStateFlow(prefs.long(Key)?.takeIf { it > 0 } ?: now().also(::store))
     /** Epoch milliseconds the count starts from. */
     val since: StateFlow<Long> = mutable.asStateFlow()
+    @Volatile private var cached: Pair<Long, DataCounters>? = null
 
     fun reset(at: Long = now()) {
         store(at)
+        cached = null
         mutable.value = at
+        // Taken now while it is exact (off the caller's thread); without Usage access, at the first read.
+        kotlin.concurrent.thread(name = "data-usage-start") {
+            try { app.getSystemService(NetworkStatsManager::class.java)?.let { baseline(it, at) } }
+            catch (_: SecurityException) {} catch (_: RemoteException) {}
+        }
+    }
+
+    /** The totals from the anchor to [since], read and stored the first time they are needed. */
+    internal fun baseline(manager: NetworkStatsManager, since: Long): DataCounters {
+        cached?.takeIf { it.first == since }?.let { return it.second }
+        val stored = if (prefs.long(BaselineKey) == since) listOf(MobileRx, MobileTx, WifiRx, WifiTx).map(prefs::long) else null
+        val counters = if (stored != null && stored.all { it != null }) {
+            DataCounters(ChannelBytes(stored[0]!!, stored[1]!!), ChannelBytes(stored[2]!!, stored[3]!!))
+        } else manager.counters(dataUsageWindow(dataUsageAnchor(since), minOf(since, now()))).also {
+            prefs.edit {
+                put(BaselineKey, since)
+                put(MobileRx, it.mobile.received); put(MobileTx, it.mobile.sent)
+                put(WifiRx, it.wifi.received); put(WifiTx, it.wifi.sent)
+            }
+        }
+        cached = since to counters
+        return counters
     }
 
     private fun store(at: Long) = prefs.edit { put(Key, at) }
@@ -81,13 +108,25 @@ class DataUsageStart(context: Context) {
     companion object {
         const val File = "data_usage"
         private const val Key = "since_millis"
+        private const val BaselineKey = "baseline_since_millis"
+        private const val MobileRx = "baseline_mobile_rx"
+        private const val MobileTx = "baseline_mobile_tx"
+        private const val WifiRx = "baseline_wifi_rx"
+        private const val WifiTx = "baseline_wifi_tx"
     }
+}
+
+/** Subscriber null: all SIMs for mobile, the one Wi-Fi history otherwise. */
+internal fun NetworkStatsManager.counters(window: LongRange): DataCounters {
+    fun bytes(type: Int) = querySummaryForDevice(type, null, window.first, window.last).let { ChannelBytes(it.rxBytes, it.txBytes) }
+    return DataCounters(bytes(ConnectivityManager.TYPE_MOBILE), bytes(ConnectivityManager.TYPE_WIFI))
 }
 
 /**
  * Data usage: bytes moved on the mobile and Wi-Fi connections since [DataUsageStart], from the
- * system's own network history (NetworkStatsManager), which needs Usage access. Reset only moves
- * the start; the system's counters are never touched. No other source: see the plan.
+ * system's own network history (NetworkStatsManager), which needs Usage access: the totals from
+ * the fixed anchor to now, less the totals to the start. Reset only moves the start; the system's
+ * counters are never touched. No other source.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class DataUsageMetricSource(context: Context, private val start: DataUsageStart) : MetricSource {
@@ -104,10 +143,9 @@ class DataUsageMetricSource(context: Context, private val start: DataUsageStart)
             val sample = if (!UsageAccess.check(app).granted) {
                 MetricSample.missing(Access.UsageAccess, "Usage access is needed to read the system's data history")
             } else try {
-                val window = dataUsageWindow(since, System.currentTimeMillis())
-                val mobile = manager.bytes(ConnectivityManager.TYPE_MOBILE, window)
-                val wifi = manager.bytes(ConnectivityManager.TYPE_WIFI, window)
-                MetricSample.number(dataUsageBytes(mobile, wifi, channel, direction).toDouble(), at)
+                val baseline = start.baseline(manager, since)
+                val total = manager.counters(dataUsageWindow(dataUsageAnchor(since), System.currentTimeMillis()))
+                MetricSample.number(dataUsageBytes(total - baseline, channel, direction).toDouble(), at)
             } catch (_: SecurityException) {
                 MetricSample.missing(Access.UsageAccess, "Usage access is needed to read the system's data history")
             } catch (_: RemoteException) {
@@ -116,10 +154,6 @@ class DataUsageMetricSource(context: Context, private val start: DataUsageStart)
             mapOf(PanelMetric.DataUsage to sample.copy(network = read))
         }
     }
-
-    /** Subscriber null: all SIMs for mobile, the one Wi-Fi history otherwise. */
-    private fun NetworkStatsManager.bytes(type: Int, window: LongRange): ChannelBytes =
-        querySummaryForDevice(type, null, window.first, window.last).let { ChannelBytes(it.rxBytes, it.txBytes) }
 }
 
 class TransportMetricSource(context: Context) : MetricSource {
