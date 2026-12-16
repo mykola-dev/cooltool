@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.3
 
 - New app icon.
 - Reorder lists auto-scroll near edges.

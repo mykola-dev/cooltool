@@ -24,7 +24,7 @@ require(releaseAbi == null || releaseAbi in listOf("armeabi-v7a", "arm64-v8a")) 
 }
 
 /** The one version to edit; a release tag must be `v` + this. The code follows it: 1.2.3 -> 10203. */
-val appVersion = "0.1.2"
+val appVersion = "0.1.3"
 val appVersionCode = appVersion.split('.').map(String::toInt).let { (major, minor, patch) ->
     require(minor < 100 && patch < 100) { "Minor and patch versions must stay below 100." }
     major * 10_000 + minor * 100 + patch
