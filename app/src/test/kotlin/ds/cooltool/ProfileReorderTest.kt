@@ -55,4 +55,17 @@ class ProfileReorderTest {
         assertEquals(listOf("a", "b", "c", "d"), moved.move("a", 0).profiles.map { it.id })
         assertThrows(IllegalArgumentException::class.java) { collection.move("a", 4) }
     }
+
+    @Test fun autoScrollRampsInsideTheEdgeZonesOnly() {
+        fun speed(y: Float) = autoScrollSpeed(y, top = 100f, bottom = 1100f, zone = 50f, max = 1000f)
+        assertEquals(0f, speed(600f), 0f)
+        assertEquals(0f, speed(150f), 0f)
+        assertEquals(-500f, speed(125f), .01f)
+        assertEquals(-1000f, speed(40f), 0f)
+        assertEquals(500f, speed(1075f), .01f)
+        assertEquals(1000f, speed(1300f), 0f)
+        // A short viewport shrinks the zones to a third of it each, leaving a still middle.
+        assertEquals(0f, autoScrollSpeed(50f, 0f, 90f, 50f, 1000f), 0f)
+        assertEquals(0f, autoScrollSpeed(10f, 10f, 10f, 50f, 1000f), 0f)
+    }
 }

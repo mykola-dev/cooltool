@@ -301,11 +301,14 @@ internal fun ProfilesPages(
             modifier = Modifier.cockpitTabBar(), enabled = enabled,
             inkPosition = { pager.currentPage + pager.currentPageOffsetFraction })
         androidx.compose.foundation.pager.HorizontalPager(pager, Modifier.weight(1f), userScrollEnabled = enabled) { index ->
-            ds.cooltool.cockpit.component.CtSettingsColumn(
-                Modifier.fillMaxSize().verticalScroll(if (index == 0) profilesScrollState else rememberScrollState())
-                    .padding(bottom = ds.cooltool.designsystem.LocalBottomBarInset.current),
-                spacing = 12.dp, obscuredBottom = ds.cooltool.designsystem.LocalBottomBarInset.current,
-            ) { if (index == 0) profiles() else backup() }
+            val scroll = if (index == 0) profilesScrollState else rememberScrollState()
+            ProvideReorderAutoScroll(scroll) { viewport ->
+                ds.cooltool.cockpit.component.CtSettingsColumn(
+                    Modifier.fillMaxSize().then(viewport).verticalScroll(scroll)
+                        .padding(bottom = ds.cooltool.designsystem.LocalBottomBarInset.current),
+                    spacing = 12.dp, obscuredBottom = ds.cooltool.designsystem.LocalBottomBarInset.current,
+                ) { if (index == 0) profiles() else backup() }
+            }
         }
     }
 }

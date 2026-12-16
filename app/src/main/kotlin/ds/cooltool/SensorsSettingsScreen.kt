@@ -184,29 +184,35 @@ private fun CatalogList(
     val customHeader = @Composable { SettingsSectionHeader(stringResource(R.string.sensors_custom), count = enabledCustom) }
     // Keep TV's row-wise focus traversal and bring-into-view policy.
     if (ds.cooltool.cockpit.theme.isTelevision) {
-        ds.cooltool.cockpit.component.CtSettingsColumn(
-            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = inset),
-            spacing = 8.dp, obscuredBottom = inset,
-        ) {
-            predefinedHeader()
-            builtIn.ColumnItems()
-            SettingsSectionDivider()
-            customHeader()
-            custom.ColumnItems()
-            add()
-            error?.invoke()
+        val scroll = rememberScrollState()
+        ProvideReorderAutoScroll(scroll) { viewport ->
+            ds.cooltool.cockpit.component.CtSettingsColumn(
+                Modifier.fillMaxSize().then(viewport).verticalScroll(scroll).padding(bottom = inset),
+                spacing = 8.dp, obscuredBottom = inset,
+            ) {
+                predefinedHeader()
+                builtIn.ColumnItems()
+                SettingsSectionDivider()
+                customHeader()
+                custom.ColumnItems()
+                add()
+                error?.invoke()
+            }
         }
         return
     }
+    val list = androidx.compose.foundation.lazy.rememberLazyListState()
     CompositionLocalProvider(ds.cooltool.cockpit.component.LocalRowContentPadding provides padding) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = padding, bottom = padding + inset)) {
-            item("predefined") { Box(Modifier.padding(horizontal = padding).padding(bottom = 8.dp)) { predefinedHeader() } }
-            rows(builtIn)
-            item("divider") { ds.cooltool.cockpit.component.CtDivider(Modifier.padding(vertical = 8.dp)) }
-            item("custom") { Box(Modifier.padding(horizontal = padding).padding(bottom = 8.dp)) { customHeader() } }
-            rows(custom)
-            item("add") { Box(Modifier.padding(horizontal = padding).padding(top = 8.dp)) { add() } }
-            if (error != null) item("error") { Box(Modifier.padding(horizontal = padding).padding(top = 8.dp)) { error() } }
+        ProvideReorderAutoScroll(list) { viewport ->
+            LazyColumn(Modifier.fillMaxSize().then(viewport), list, contentPadding = PaddingValues(top = padding, bottom = padding + inset)) {
+                item("predefined") { Box(Modifier.padding(horizontal = padding).padding(bottom = 8.dp)) { predefinedHeader() } }
+                rows(builtIn)
+                item("divider") { ds.cooltool.cockpit.component.CtDivider(Modifier.padding(vertical = 8.dp)) }
+                item("custom") { Box(Modifier.padding(horizontal = padding).padding(bottom = 8.dp)) { customHeader() } }
+                rows(custom)
+                item("add") { Box(Modifier.padding(horizontal = padding).padding(top = 8.dp)) { add() } }
+                if (error != null) item("error") { Box(Modifier.padding(horizontal = padding).padding(top = 8.dp)) { error() } }
+            }
         }
     }
 }
