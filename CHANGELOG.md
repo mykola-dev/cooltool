@@ -1,16 +1,13 @@
 # Changelog
 
-## 0.1.3
-
-- New app icon.
-- Reorder lists auto-scroll near edges.
-
 ## 0.1.2
 
-- Shell Link: one-tap Connect. Where ADB port 5555 is open (many TVs, or after `adb tcpip 5555` from a computer), just allow debugging and it runs; otherwise it pairs through Wireless debugging as before.
-- Shell Link now works on Android 8–10 and on TVs without Wireless debugging, with a short computer setup guide on its screen.
-- Data usage: fixed MiB and GiB units besides Auto and percent.
-- Data usage no longer climbs by itself: it stopped counting traffic from before the start or the last Reset.
+- New app icon.
+- Shell Link: one-tap Connect over ADB port 5555.
+- Shell Link on Android 8–10 and TVs without Wireless debugging.
+- Data usage: MiB and GiB units.
+- Data usage no longer climbs by itself.
+- Reorder lists auto-scroll near edges.
 
 ## 0.1.1
 
