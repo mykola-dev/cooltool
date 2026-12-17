@@ -69,7 +69,10 @@ data class PanelAppearance(
     val widthDp: Int = 0,
     val order: List<PanelMetric> = registry.ids,
     val gauges: Set<PanelMetric> = emptySet(),
-    val chart: PanelMetric? = null,
+    /** Chart lanes, left to right; empty is no chart. */
+    val charts: List<ChartLane> = emptyList(),
+    /** Space between neighbouring chart lanes. */
+    val chartGapDp: Float = 0f,
     val ranges: Map<PanelMetric, PlotRange> = emptyMap(),
     val gaugeHeightDp: Int = 48,
     val gaugeWidthDp: Float? = null,
@@ -112,7 +115,6 @@ data class PanelAppearance(
     val minimumHeightDp: Int = 0,
     /** Master switch, independent of the remembered presentation and layout. */
     val disabledMetrics: Set<PanelMetric> = emptySet(),
-    val equalizer: Boolean = false,
     val equalizerSource: EqualizerSource = EqualizerSource.Playback,
     /** Microphone FFT size, one of [EqualizerFftSizes]. */
     val equalizerFftSize: Int = EQUALIZER_FFT_SIZE,
@@ -173,9 +175,11 @@ data class PanelAppearance(
         require(textOutlineArgb == null || textOutlineArgb in 0..0xFFFFFFFFL)
         require(widthDp in 0..600 && gaugeHeightDp in 10..120)
         require(order.size == registry.ids.size && order.toSet() == registry.ids.toSet())
-        require((visibleMetrics + gauges + ranges.keys + readingTemplates.keys + alerts.keys +
-            listOfNotNull(chart)).all { it in registry })
-        require(gauges.all { supportsPlot(it, registry) } && (chart == null || supportsPlot(chart, registry)))
+        require((visibleMetrics + gauges + ranges.keys + readingTemplates.keys + alerts.keys).all { it in registry })
+        require(gauges.all { supportsPlot(it, registry) })
+        require(charts.size <= MaxChartLanes && charts.map { it.source }.distinct().size == charts.size)
+        require(historyMetrics.all { it in registry && supportsPlot(it, registry) })
+        require(chartGapDp.isHalfStep(0f, MaxChartGapDp))
         require(ranges.keys.all { supportsPlot(it, registry) })
         require(gaugeWidthDp == null || gaugeWidthDp.isHalfStep(1f, 48f))
         require(gaugeLengthDp == null || gaugeLengthDp in GaugeLengthRange)
@@ -232,14 +236,14 @@ data class PanelAppearance(
 
     /** New profiles: only sensors placed on the panel (label, gauge or chart) stay on; every other listed one is off. */
     fun withUnplacedSensorsDisabled(): PanelAppearance {
-        val placed = visibleMetrics + gauges + listOfNotNull(historyMetric)
+        val placed = visibleMetrics + gauges + historyMetrics
         return copy(disabledMetrics = listedSensors.filterNot { it in placed }.toSet())
     }
 
     fun withSensorEnabled(metric: PanelMetric, enabled: Boolean): PanelAppearance {
         require(metric in registry)
         return copy(disabledMetrics = if (enabled) disabledMetrics - metric else disabledMetrics + metric,
-            chart = chart.takeUnless { !enabled && it == metric })
+            charts = if (enabled) charts else charts.filter { it.metric != metric })
     }
 
     fun withGauge(metric: PanelMetric, included: Boolean): PanelAppearance = copy(
@@ -250,26 +254,11 @@ data class PanelAppearance(
         if (!included && metric in gauges) next.withUnusedSensorDisabled(metric) else next
     }
 
-    /** Selecting a history source enables it; removing its last panel use disables it. */
-    fun withChart(metric: PanelMetric?, equalizer: Boolean = false): PanelAppearance {
-        val next = copy(chart = metric, equalizer = equalizer).let {
-            if (!equalizer && metric != null) it.withSensorEnabled(metric, true) else it
-        }
-        return historyMetric?.let { next.withUnusedSensorDisabled(it) } ?: next
-    }
-
-    private fun withUnusedSensorDisabled(metric: PanelMetric): PanelAppearance =
-        if (metric !in visibleMetrics && metric !in gauges && metric != historyMetric) {
+    internal fun withUnusedSensorDisabled(metric: PanelMetric): PanelAppearance =
+        if (metric !in visibleMetrics && metric !in gauges && metric !in historyMetrics) {
             withSensorEnabled(metric, false)
         } else this
 
-    /**
-     * Rendering-only view. Never persist it. A disabled sensor keeps its label and gauge slot
-     * (rendered as "—" / an empty bar), so the panel matches the layout editor and neighbors
-     * never shift; only its chart is dropped, as no history is sampled.
-     */
-    fun activePresentation(): PanelAppearance =
-        if (chart == null || chart !in disabledMetrics) this else copy(chart = null)
 
     fun labelColumnWidth(index: Int): Int = labelColumnWidthsDp.getOrElse(index) { DefaultLabelColumnWidthDp }
 
@@ -362,24 +351,21 @@ data class PanelAppearance(
     /** Sensors in the order every list and picker shows them: built-ins in catalog order, then custom. */
     val listedSensors: List<PanelMetric> get() = registry.catalogSensors()
 
-    val hasChart: Boolean get() = equalizer || chart != null
-    val historyMetric: PanelMetric? get() = chart.takeUnless { equalizer }
-
     val requestedMetrics: Set<PanelMetric> get() {
-        val plots = (gauges + listOfNotNull(historyMetric)) - disabledMetrics
+        val plots = (gauges + historyMetrics) - disabledMetrics
         return (visibleMetrics - disabledMetrics) + plots + capacityUsers().mapNotNull(::capacityMetric)
     }
 
     /** Sensors whose gauge/chart scale or Percent text divides by a measured total. */
     private fun capacityUsers(): Set<PanelMetric> {
-        val plots = (gauges + listOfNotNull(historyMetric)) - disabledMetrics
+        val plots = (gauges + historyMetrics) - disabledMetrics
         return plots + ((visibleMetrics - disabledMetrics).filter {
             displayUnits[it] == DisplayUnit.Percent || amountShown(it) == AmountShown.Used
         })
     }
 
     fun samplingIntervals(settings: SamplingSettings): Map<PanelMetric, Long> {
-        val plots = (gauges + listOfNotNull(historyMetric)) - disabledMetrics
+        val plots = (gauges + historyMetrics) - disabledMetrics
         val labels = visibleMetrics - disabledMetrics
         val result = (labels + plots).associateWith { settings.effectiveMillis(it, registry) }.toMutableMap()
         capacityUsers().forEach { metric ->

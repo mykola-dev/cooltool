@@ -7,30 +7,28 @@ class SensorEnablementTest {
     private val metric = PanelMetric.BatteryLevel
 
     private fun configured() = PanelAppearance(
-        visibleMetrics = setOf(metric), gauges = setOf(metric), chart = metric,
+        visibleMetrics = setOf(metric), gauges = setOf(metric), charts = listOf(ChartLane(ChartSource.History(metric))),
         gaugeRows = listOf(listOf(metric)), labelRows = listOf(listOf(metric)),
         palette = PanelPalette(sensors = mapOf(metric to SensorPalette(text = 0L, alert = 0x80443322L))),
     )
 
     @Test fun masterSwitchRetainsLabelAndGaugeButClearsChartAndCanDisableLastSensor() {
-        val original = configured().copy(chart = null)
+        val original = configured().copy(charts = emptyList())
         val disabled = original.withSensorEnabled(metric, false)
         assertEquals(original, disabled.copy(disabledMetrics = emptySet()))
         assertTrue(disabled.requestedMetrics.isEmpty())
         assertTrue(disabled.samplingIntervals(SamplingSettings()).isEmpty())
         // The panel keeps a disabled sensor's slots (shown as "—") so the layout matches the editor.
-        val active = disabled.activePresentation()
-        assertEquals(setOf(metric), active.visibleMetrics)
-        assertEquals(setOf(metric), active.gauges)
-        assertNull(active.chart)
-        assertEquals(listOf(listOf(metric)), active.rows(false))
-        assertEquals(listOf(listOf(metric)), active.rows(true))
+        assertEquals(setOf(metric), disabled.visibleMetrics)
+        assertEquals(setOf(metric), disabled.gauges)
+        assertEquals(listOf(listOf(metric)), disabled.rows(false))
+        assertEquals(listOf(listOf(metric)), disabled.rows(true))
         assertEquals(original, disabled.withSensorEnabled(metric, true))
-        assertNull(configured().withSensorEnabled(metric, false).chart)
+        assertTrue(configured().withSensorEnabled(metric, false).charts.isEmpty())
     }
 
     @Test fun layoutSelectionRestoresOtherPresentationWithoutOverwritingColorsOrOrder() {
-        val original = configured().copy(chart = null)
+        val original = configured().copy(charts = emptyList())
         val disabled = original.withSensorEnabled(metric, false)
         assertEquals(original, disabled.withVisibility(metric, true))
         assertEquals(original, disabled.withGauge(metric, true))
@@ -45,13 +43,13 @@ class SensorEnablementTest {
     }
 
     @Test fun removingTheLastCardDisablesTheSensorWhenThereIsNoChart() {
-        val both = configured().copy(chart = null)
+        val both = configured().copy(charts = emptyList())
         val gaugeOnly = both.withVisibility(metric, false)
         assertFalse(metric in gaugeOnly.disabledMetrics)
-        assertNull(gaugeOnly.chart)
+        assertTrue(gaugeOnly.charts.isEmpty())
         val removed = gaugeOnly.withGauge(metric, false)
         assertTrue(metric in removed.disabledMetrics)
-        assertNull(removed.chart)
+        assertTrue(removed.charts.isEmpty())
         assertTrue(removed.visibleMetrics.isEmpty() && removed.gauges.isEmpty())
         assertTrue(removed.samplingIntervals(SamplingSettings()).isEmpty())
         val labelOnly = both.withGauge(metric, false)
@@ -66,16 +64,16 @@ class SensorEnablementTest {
         for (id in listOf(metric, custom.id)) {
             val original = configured().copy(registry = SensorRegistry(listOf(custom)),
                 order = PanelMetric.entries + custom.id,
-                visibleMetrics = setOf(id), gauges = setOf(id), chart = id)
-            val selected = original.withSensorEnabled(id, false).withChart(id)
+                visibleMetrics = setOf(id), gauges = setOf(id), charts = listOf(ChartLane(ChartSource.History(id))))
+            val selected = original.withSensorEnabled(id, false).withChartAdded(ChartSource.History(id))
             assertFalse(id in selected.disabledMetrics)
-            assertEquals(id, selected.historyMetric)
+            assertEquals(id, selected.historyMetrics.firstOrNull())
             for (chartOnly in listOf(
                 original.withVisibility(id, false).withGauge(id, false),
                 original.withGauge(id, false).withVisibility(id, false),
             )) {
                 assertFalse(id in chartOnly.disabledMetrics)
-                assertEquals(id, chartOnly.historyMetric)
+                assertEquals(id, chartOnly.historyMetrics.firstOrNull())
                 assertEquals(setOf(id), chartOnly.requestedMetrics)
                 assertTrue(id in chartOnly.samplingIntervals(SamplingSettings()))
             }
@@ -86,23 +84,24 @@ class SensorEnablementTest {
         val next = PanelMetric.BatteryTemperature
         val initial = configured().copy(visibleMetrics = emptySet(), gauges = emptySet())
             .withSensorEnabled(next, false)
-        val changed = initial.withChart(next)
-        assertEquals(next, changed.historyMetric)
+        val changed = initial.withChartSource(0, ChartSource.History(next))
+        assertEquals(listOf(next), changed.historyMetrics)
         assertFalse(next in changed.disabledMetrics)
         assertTrue(metric in changed.disabledMetrics)
         assertEquals(setOf(next), changed.requestedMetrics)
-        val cleared = changed.withChart(null)
+        val cleared = changed.withChartRemoved(0)
         assertTrue(next in cleared.disabledMetrics)
         assertTrue(cleared.requestedMetrics.isEmpty())
-        val reselected = changed.withSensorEnabled(next, false).withChart(next)
+        val reselected = cleared.withChartAdded(ChartSource.History(next))
         assertFalse(next in reselected.disabledMetrics)
-        assertEquals(next, reselected.historyMetric)
+        assertEquals(listOf(next), reselected.historyMetrics)
     }
 
     @Test fun changingChartPreservesSensorsStillUsedByEitherCardKind() {
         val next = PanelMetric.BatteryTemperature
         for (style in listOf(configured().withGauge(metric, false), configured().withVisibility(metric, false))) {
-            for (changed in listOf(style.withChart(next), style.withChart(null), style.withChart(metric, equalizer = true))) {
+            for (changed in listOf(style.withChartSource(0, ChartSource.History(next)), style.withChartRemoved(0),
+                style.withChartSource(0, ChartSource.Equalizer))) {
                 assertFalse(metric in changed.disabledMetrics)
             }
         }
@@ -110,12 +109,12 @@ class SensorEnablementTest {
 
     @Test fun equalizerDoesNotCountAsSensorChartUsage() {
         val initial = configured().copy(visibleMetrics = emptySet(), gauges = emptySet())
-        val equalizer = initial.withChart(metric, equalizer = true)
-        assertTrue(equalizer.equalizer)
-        assertNull(equalizer.historyMetric)
+        val equalizer = initial.withChartSource(0, ChartSource.Equalizer)
+        assertTrue(equalizer.hasEqualizer)
+        assertTrue(equalizer.historyMetrics.isEmpty())
         assertTrue(metric in equalizer.disabledMetrics)
-        val dormant = configured().copy(equalizer = true)
-        assertTrue(metric in dormant.withVisibility(metric, false).withGauge(metric, false).disabledMetrics)
+        val beside = configured().withChartAdded(ChartSource.Equalizer).withChartRemoved(0)
+        assertTrue(metric in beside.withVisibility(metric, false).withGauge(metric, false).disabledMetrics)
     }
 
     @Test fun schemaElevenRoundTripsSwitchesAndRememberedLayoutAndRejectsDowngrading() {

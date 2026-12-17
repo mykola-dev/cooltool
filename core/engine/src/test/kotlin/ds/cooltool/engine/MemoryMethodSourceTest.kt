@@ -63,13 +63,13 @@ class MemoryMethodSourceTest {
         assertEquals(3000L, frames.last().readings[PanelMetric.MemoryAvailable]?.sampledAtMillis)
         // The used part needs the total, so the total is published as often as RAM usage.
         assertEquals(3000L, frames.last().readings[PanelMetric.MemoryTotal]?.sampledAtMillis)
-        appearance.value = appearance.value.copy(chart = PanelMetric.MemoryAvailable)
+        appearance.value = appearance.value.copy(charts = listOf(ChartLane(ChartSource.History(PanelMetric.MemoryAvailable))))
         runCurrent()
         settings.value = settings.value.copy(memoryMethod = MemoryMethod.FreeCached)
         runCurrent()
         assertTrue(frames.last().readings.values.all { it.memoryMethod == MemoryMethod.FreeCached })
         assertEquals(MetricValue.Number(768.0), frames.last().readings[PanelMetric.MemoryAvailable]?.value)
-        assertEquals(listOf(ChartPoint(3000, 768.0)), frames.last().history)
+        assertEquals(listOf(ChartPoint(3000, 768.0)), frames.last().histories.values.singleOrNull().orEmpty())
         job.cancel()
     }
 }

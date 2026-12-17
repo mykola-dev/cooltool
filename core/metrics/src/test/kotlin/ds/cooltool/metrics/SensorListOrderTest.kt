@@ -34,7 +34,7 @@ class SensorListOrderTest {
         assertEquals("Memory", result.sensorIcons[copyId])
         assertEquals(RefreshRate.Custom(7_000), copied.sampling.overrides[copyId])
         assertTrue(copyId in result.disabledMetrics)
-        assertFalse(copyId in result.visibleMetrics || copyId in result.gauges || result.chart == copyId)
+        assertFalse(copyId in result.visibleMetrics || copyId in result.gauges || copyId in result.historyMetrics)
         assertTrue(result.rows(false).flatten().none { it == copyId })
         // The original is untouched; deleting the copy leaves the profile as it was.
         assertEquals(style.withCustomSensorMoved(original.id, 0), style)

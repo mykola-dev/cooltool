@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import ds.cooltool.cockpit.effect.screenEnter
 import ds.cooltool.designsystem.LocalBottomBarInset
+import ds.cooltool.metrics.hasEqualizer
 import ds.cooltool.metrics.PanelSnapshot
 import ds.cooltool.metrics.MetricSample
 import ds.cooltool.metrics.SampleState
@@ -92,7 +93,7 @@ class MainActivity : ComponentActivity() {
         model.playbackConsentStopRevision = null
         if (result.resultCode == RESULT_OK && result.data != null &&
             requestedAt != null && requestedAt == graph.panelControl.stopRevision &&
-            graph.appearanceEditor.state.value.effective.equalizer &&
+            graph.appearanceEditor.state.value.effective.hasEqualizer &&
             graph.appearanceEditor.state.value.effective.equalizerSource == EqualizerSource.PlaybackAlt) {
             projectionRequestError = null
             model.pendingPlaybackConsent = PendingPlaybackConsent(result.resultCode, result.data!!, requestedAt)
@@ -118,7 +119,7 @@ class MainActivity : ComponentActivity() {
 
     private fun requestPlaybackSharing() {
         val style = graph.appearanceEditor.state.value.effective
-        if (equalizerRequestPending || Build.VERSION.SDK_INT < 29 || !style.equalizer ||
+        if (equalizerRequestPending || Build.VERSION.SDK_INT < 29 || !style.hasEqualizer ||
             style.equalizerSource != EqualizerSource.PlaybackAlt || graph.panelControl.projectionActive.value ||
             model.pendingPlaybackConsent != null) return
         equalizerRequestPending = true
@@ -140,7 +141,7 @@ class MainActivity : ComponentActivity() {
     private fun startApprovedPlaybackIfReady() {
         val pending = model.pendingPlaybackConsent ?: return
         val style = graph.appearanceEditor.state.value.effective
-        if (pending.stopRevision != graph.panelControl.stopRevision || !style.equalizer ||
+        if (pending.stopRevision != graph.panelControl.stopRevision || !style.hasEqualizer ||
             style.equalizerSource != EqualizerSource.PlaybackAlt) {
             model.pendingPlaybackConsent = null
             return
@@ -220,7 +221,7 @@ class MainActivity : ComponentActivity() {
                 derivedStateOf { appearanceState.value.let { (it.draft ?: it.saved)?.registry } }
             }
             val equalizerRequest by remember {
-                derivedStateOf { appearanceState.value.effective.let { it.equalizer to it.equalizerSource } }
+                derivedStateOf { appearanceState.value.effective.let { it.hasEqualizer to it.equalizerSource } }
             }
             val gnssActive by graph.gnssSource.activeState.collectAsStateWithLifecycle()
             val accessStates by graph.accessManager.state.collectAsStateWithLifecycle()
@@ -332,6 +333,7 @@ class MainActivity : ComponentActivity() {
                         else ds.cooltool.cockpit.icon.CockpitIcon.Alert)
                 }
             }
+            // One holder for every bottom-bar destination's saved state, each under its own key.
             val sensorsStateHolder = rememberSaveableStateHolder()
             // Selecting a profile recreates the profile-scoped UI below. The list's
             // viewport belongs to the destination, so keep it outside that key.
@@ -478,6 +480,8 @@ class MainActivity : ComponentActivity() {
                         // so D-pad Up from the bar finds them instead of skipping to the tabs.
                         .then(if (ds.cooltool.cockpit.theme.isTelevision) Modifier.padding(bottom = 2.dp) else Modifier)
                     if (model.tab == SettingsTab.Panel && !subpage) {
+                        // Keeps the page, scroll and selection while a sensor opened from it is shown.
+                        sensorsStateHolder.SaveableStateProvider("panel") {
                         Column(Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()) {
                             CompositionLocalProvider(LocalOpenSensorSettings provides { metric ->
                                 graph.positionEditor.cancel()
@@ -498,6 +502,7 @@ class MainActivity : ComponentActivity() {
                                  },
                             )
                             }
+                        }
                         }
                         return@Scaffold
                     }
@@ -532,6 +537,8 @@ class MainActivity : ComponentActivity() {
                         return@Scaffold
                     }
                     if (model.tab == SettingsTab.Advanced && !subpage) {
+                        // Keeps the inner tab and scroll across bottom-bar switches and its subpages.
+                        sensorsStateHolder.SaveableStateProvider("advanced") {
                         Column(Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()) {
                             CompositionLocalProvider(LocalBottomBarInset provides insets.calculateBottomPadding()) {
                                 AdvancedScreen(
@@ -559,6 +566,7 @@ class MainActivity : ComponentActivity() {
                                     setCheckForUpdates = graph.updater::setEnabled,
                                 )
                             }
+                        }
                         }
                         return@Scaffold
                     }

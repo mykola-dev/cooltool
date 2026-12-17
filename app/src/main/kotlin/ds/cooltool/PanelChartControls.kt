@@ -6,6 +6,21 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import ds.cooltool.cockpit.component.CtButton
+import ds.cooltool.cockpit.component.CtButtonShape
+import ds.cooltool.cockpit.component.CtButtonStyle
+import ds.cooltool.cockpit.component.CtCheckboxRow
+import ds.cooltool.cockpit.component.CtDialog
+import ds.cooltool.designsystem.AddSectionAction
+import ds.cooltool.designsystem.ColorSettingRow
 import androidx.compose.ui.unit.dp
 import ds.cooltool.access.Access
 import ds.cooltool.access.runtime.LocalAccess
@@ -15,8 +30,6 @@ import ds.cooltool.cockpit.component.CtStateTone
 import ds.cooltool.cockpit.component.CtSegment
 import ds.cooltool.cockpit.component.CtSegmented
 import ds.cooltool.cockpit.icon.CockpitIcon
-import ds.cooltool.cockpit.component.CtDropdown
-import ds.cooltool.cockpit.component.CtOption
 import ds.cooltool.cockpit.component.CtErrorBox
 import ds.cooltool.cockpit.text.CtText
 import ds.cooltool.cockpit.theme.Cockpit
@@ -42,42 +55,97 @@ internal val LocalEqualizerRequestPending = staticCompositionLocalOf { false }
 internal fun PanelChartControls(
     draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit,
 ) {
-    val eligible = remember(draft.registry) { draft.listedSensors.filter { supportsPlot(it, draft.registry) } }
-    SettingsSectionHeader(stringResource(R.string.chart_source))
-    val selected = if (draft.equalizer) "equalizer" else draft.chart?.storageKey.orEmpty()
-    val words = ds.cooltool.panel.readingWords()
-    val none = stringResource(R.string.value_none)
-    val equalizer = stringResource(R.string.chart_equalizer)
-    val canClear = draft.visibleMetrics.isNotEmpty() || draft.gauges.isNotEmpty()
-    val options = remember(draft.registry, draft.sensorIcons, words, none, equalizer, canClear) {
-        buildList {
-            add(CtOption("", none, CockpitIcon.Off, canClear))
-            eligible.forEach { add(CtOption(it.storageKey, words.title(it, draft.registry), icon = draft.listIcon(it))) }
-            add(CtOption("equalizer", equalizer, icon = CockpitIcon.Equalizer))
+    var selected by rememberSaveable { mutableIntStateOf(0) }
+    val index = selected.coerceIn(0, (draft.charts.size - 1).coerceAtLeast(0))
+    var choosing by rememberSaveable { mutableStateOf(false) }
+    val access = LocalAccess.current
+    // The panel never ends up empty: the last lane stays while there are no labels or gauges.
+    val othersShown = draft.visibleMetrics.isNotEmpty() || draft.gauges.isNotEmpty()
+    val canRemove = draft.charts.size > 1 || othersShown
+    // Placing a sensor on the panel asks for what it needs, like switching it on.
+    fun requestFor(source: ChartSource) { (source as? ChartSource.History)?.let { access?.requestFor?.invoke(it.metric) } }
+    val chooseCharts = stringResource(R.string.choose_charts)
+    ChartLaneCards(draft, index, enabled, canRemove, select = { selected = it }, change = change) { slots ->
+        SettingsSectionHeader(stringResource(R.string.charts), count = draft.charts.size) {
+            // One fixed slot: the add action becomes the trash while a lane is held.
+            Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                if (slots.dragging) slots.trash()
+                else AddSectionAction(chooseCharts, enabled) { choosing = true }
+            }
         }
     }
-    CtDropdown(stringResource(R.string.chart_background), selected, options, { source ->
-        change(if (source == "equalizer") draft.withChart(draft.chart, equalizer = true)
-            else draft.withChart(eligible.firstOrNull { it.storageKey == source }))
-    }, enabled = enabled)
-    if (draft.equalizer) EqualizerControls(draft, enabled, change)
-    SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.chart_colors))
-    ChartColorControls(draft, enabled, change)
-    SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.chart_redraw))
-    if (draft.equalizer) {
-        EqualizerIntervalVernier(draft.equalizerMillis, enabled) { change(draft.copy(equalizerMillis = it)) }
-    } else {
+    val lane = draft.charts.getOrNull(index)
+    if (lane != null) {
+        // The selected lane's settings follow its cards directly.
+        ColorSettingRow(stringResource(R.string.chart_color), lane.color, draft.chartArgb(lane.copy(color = null)), enabled,
+            icon = CockpitIcon.Chart) { color ->
+            change(draft.copy(charts = draft.charts.toMutableList().also { it[index] = it[index].copy(color = color) }))
+        }
+        // The equalizer's settings belong to its lane; history lanes share the redraw below.
+        if (lane.source == ChartSource.Equalizer) {
+            EqualizerControls(draft, enabled, change)
+            EqualizerIntervalVernier(draft.equalizerMillis, enabled) { change(draft.copy(equalizerMillis = it)) }
+        }
+    }
+    if (draft.historyMetrics.isNotEmpty()) {
+        SettingsSectionDivider()
+        SettingsSectionHeader(stringResource(R.string.chart_redraw))
         IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, enabled, default = AppearanceDefaults.chartMillis,
             icon = CockpitIcon.Time) {
             change(draft.copy(chartMillis = it))
         }
     }
     SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.chart_bars))
+    SettingsSectionHeader(stringResource(R.string.chart_layout))
+    SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
+        default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
+        change(draft.copy(chartGapDp = it))
+    }
     SettingVernier(stringResource(R.string.chart_bar_width), draft.chartBarWidthDp, 1..12, enabled,
         default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) { change(draft.copy(chartBarWidthDp = it)) }
+    if (choosing) ChartChooser(draft, enabled, othersShown, dismiss = { choosing = false }, change = change,
+        added = { source -> requestFor(source); selected = draft.charts.size })
+}
+
+/** Checklist of every chart source, like the label and gauge choosers: checked sources have a lane. */
+@Composable
+private fun ChartChooser(
+    draft: PanelAppearance, enabled: Boolean, othersShown: Boolean,
+    dismiss: () -> Unit, change: (PanelAppearance) -> Unit, added: (ChartSource) -> Unit,
+) {
+    // Clear all turns into Undo until the chooser closes or another box is toggled.
+    var beforeClear by remember { mutableStateOf<PanelAppearance?>(null) }
+    val words = ds.cooltool.panel.readingWords()
+    val equalizer = stringResource(R.string.chart_equalizer)
+    CtDialog(onDismissRequest = dismiss, title = stringResource(R.string.charts),
+        actions = {
+            val undo = beforeClear
+            if (undo != null) CtButton(stringResource(R.string.action_undo), { beforeClear = null; change(undo) },
+                style = CtButtonStyle.Borderless, shape = CtButtonShape.Pill, enabled = enabled)
+            else CtButton(stringResource(R.string.action_clear_all), {
+                beforeClear = draft
+                change(draft.withCharts(emptyList()))
+            }, style = CtButtonStyle.Borderless, shape = CtButtonShape.Pill,
+                enabled = enabled && draft.charts.isNotEmpty() && othersShown)
+            Spacer(Modifier.weight(1f))
+            CtButton(stringResource(R.string.action_done), dismiss, style = CtButtonStyle.Accent, shape = CtButtonShape.Pill)
+        },
+    ) {
+        val sources = remember(draft.registry) { draft.chartSources() }
+        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+            items(sources, key = { (it as? ChartSource.History)?.metric?.storageKey ?: "equalizer" }) { source ->
+                val at = draft.charts.indexOfFirst { it.source == source }
+                val checked = at >= 0
+                val title = (source as? ChartSource.History)?.let { words.title(it.metric, draft.registry) } ?: equalizer
+                CtCheckboxRow(title, checked, { include ->
+                    beforeClear = null
+                    if (include && !checked && draft.charts.size < MaxChartLanes) {
+                        change(draft.withChartAdded(source)); added(source)
+                    } else if (!include && checked) change(draft.withChartRemoved(at))
+                }, enabled = enabled && if (checked) draft.charts.size > 1 || othersShown else draft.charts.size < MaxChartLanes)
+            }
+        }
+    }
 }
 
 /**
@@ -86,7 +154,6 @@ internal fun PanelChartControls(
  */
 @Composable
 private fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit) {
-    SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.audio_source))
     CtSegmented(listOf(EqualizerSource.Microphone, EqualizerSource.Playback, EqualizerSource.PlaybackAlt)
         .map { CtSegment(it, it.label()) }, draft.equalizerSource,

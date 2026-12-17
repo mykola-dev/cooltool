@@ -24,6 +24,7 @@ import ds.cooltool.metrics.PanelSnapshot
 import ds.cooltool.metrics.PanelMetric
 import ds.cooltool.overlay.PanelSpace
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
 import ds.cooltool.designsystem.SettingsGeometry
 import ds.cooltool.designsystem.LocalBottomBarInset
 
@@ -36,6 +37,9 @@ internal enum class PanelPage(@androidx.annotation.StringRes val title: Int) {
         else -> null
     }
 }
+
+/** After the screen's 240 ms entry fade, with a little slack. */
+private const val PreloadDelayMillis = 300L
 
 internal val LocalOpenSensorSettings = staticCompositionLocalOf<(PanelMetric) -> Unit> { {} }
 
@@ -95,23 +99,31 @@ internal fun PanelSettingsScreen(
             enabled = navigationEnabled,
             inkPosition = { pager.currentPage + pager.currentPageOffsetFraction },
         )
-        // Give the restored page its first draw before preparing the adjacent editors.
-        // The pager still composes any page entering the viewport during a swipe.
+        // Composition runs on the main thread, so the hidden editors are prepared only once the
+        // screen has entered (its fade lasts 240 ms), one page per step, never during a swipe.
+        // Afterwards every page stays composed, so a tab jump never composes one mid-animation.
+        // The pager still composes any page entering the viewport before then.
         val tv = ds.cooltool.cockpit.theme.isTelevision
-        var preload by remember { mutableStateOf(false) }
+        var preloaded by remember { mutableIntStateOf(0) }
         val ready = if (editingPosition) position.draft != null || position.saved != null
             else appearance.draft != null || appearance.saved != null
-        if (!tv && ready && !preload) {
+        if (!tv && ready) {
             LaunchedEffect(Unit) {
+                if (preloaded > 0) return@LaunchedEffect
                 withFrameNanos { }
-                withFrameNanos { }
-                preload = true
+                kotlinx.coroutines.delay(PreloadDelayMillis)
+                for (pages in 1 until PanelPage.entries.size) {
+                    snapshotFlow { pager.isScrollInProgress }.first { !it }
+                    preloaded = pages
+                    withFrameNanos { }
+                    withFrameNanos { }
+                }
             }
         }
         HorizontalPager(
             state = pager, userScrollEnabled = navigationEnabled,
             // TV has no swiping; composing only the shown page keeps remote focus on it.
-            beyondViewportPageCount = if (preload && !tv) 1 else 0,
+            beyondViewportPageCount = if (tv) 0 else preloaded,
             key = { PanelPage.entries[it].name },
             modifier = Modifier.weight(1f),
         ) { index ->

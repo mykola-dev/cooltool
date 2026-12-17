@@ -29,14 +29,14 @@ class CustomSensorEditingTest {
         val created = ProfileContent().saveCustomSensor(sensor, true, true, true, PlotRange(-1.0, 1.0), "X {value}")
         assertEquals(sensor, created.appearance.registry.customSensors.single())
         assertTrue(sensor.id in created.appearance.gauges)
-        assertEquals(sensor.id, created.appearance.chart)
+        assertEquals(sensor.id, created.appearance.historyMetrics.firstOrNull())
         assertEquals("X {value}", created.appearance.readingTemplates[sensor.id])
         val styled = created.copy(appearance = created.appearance.withSensorPalette(sensor.id,
             SensorPalette(text = 0xFF654321L, alert = 0xFF123456L)),
             sampling = created.sampling.copy(overrides = mapOf(sensor.id to RefreshRate.Custom(7500))))
         val text = sensor.copy(unit = MetricUnit.Text, recipe = sensor.recipe!!.copy(valueKind = CustomValueKind.Text))
         val edited = styled.saveCustomSensor(text, true, false, false, null, null)
-        assertNull(edited.appearance.chart)
+        assertNull(edited.appearance.historyMetrics.firstOrNull())
         assertFalse(sensor.id in edited.appearance.gauges)
         assertFalse(sensor.id in edited.appearance.ranges)
         assertEquals(SensorPalette(text = 0xFF654321L), edited.appearance.palette.sensors[sensor.id])

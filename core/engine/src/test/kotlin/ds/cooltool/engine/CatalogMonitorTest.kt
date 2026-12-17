@@ -95,7 +95,7 @@ class CatalogMonitorTest {
     @Test fun leavingCatalogSleepsOnlyUnplacedSensorsWhileOverlayKeepsItsSource() = runTest {
         val placed = PanelMetric.BatteryLevel
         val unplaced = PanelMetric.CpuSystem
-        val style = MutableStateFlow(PanelAppearance(visibleMetrics = setOf(placed), chart = placed,
+        val style = MutableStateFlow(PanelAppearance(visibleMetrics = setOf(placed), charts = listOf(ChartLane(ChartSource.History(placed))),
             disabledMetrics = PanelMetric.entries.toSet() - setOf(placed, unplaced)))
         val starts = mutableMapOf<PanelMetric, Int>()
         val stops = mutableMapOf<PanelMetric, Int>()
@@ -129,7 +129,7 @@ class CatalogMonitorTest {
     @Test fun masterSwitchStopsMeasuringEvenWithAnOpenSensorPage() = runTest {
         val metric = PanelMetric.BatteryLevel
         val appearance = MutableStateFlow(PanelAppearance(
-            visibleMetrics = setOf(metric), gauges = setOf(metric), chart = metric))
+            visibleMetrics = setOf(metric), gauges = setOf(metric), charts = listOf(ChartLane(ChartSource.History(metric)))))
         var starts = 0
         var stops = 0
         val source = object : MetricSource {
@@ -149,12 +149,12 @@ class CatalogMonitorTest {
         val page = backgroundScope.launch { monitor.inspect(metric).collect() }
         runCurrent()
         assertEquals(1, starts)
-        assertEquals(metric, snapshots.last().chartMetric)
+        assertEquals(metric, snapshots.last().histories.keys.singleOrNull())
         appearance.value = appearance.value.withSensorEnabled(metric, false)
         runCurrent()
         assertEquals(1, stops)
-        assertNull(snapshots.last().chartMetric)
-        assertTrue(snapshots.last().history.isEmpty())
+        assertNull(snapshots.last().histories.keys.singleOrNull())
+        assertTrue(snapshots.last().histories.values.singleOrNull().orEmpty().isEmpty())
         page.cancel(); runCurrent()
         assertEquals(1, stops)
         assertFalse(metric in snapshots.last().readings)
@@ -163,7 +163,7 @@ class CatalogMonitorTest {
         appearance.value = appearance.value.withGauge(metric, true)
         runCurrent()
         assertEquals(2, starts)
-        assertNull(snapshots.last().chartMetric)
+        assertNull(snapshots.last().histories.keys.singleOrNull())
         assertEquals(MetricValue.Number(50.0), snapshots.last().readings[metric]?.value)
     }
 
@@ -675,7 +675,7 @@ class CatalogMonitorTest {
             }
         }
         val monitor = CatalogMonitor(listOf(source, unused(source.metrics)),
-            MutableStateFlow(PanelAppearance(visibleMetrics = setOf(metric), chart = metric,
+            MutableStateFlow(PanelAppearance(visibleMetrics = setOf(metric), charts = listOf(ChartLane(ChartSource.History(metric))),
                 amounts = mapOf(metric to AmountShown.Used))),
             MutableStateFlow(SamplingSettings()), MonotonicClock { testScheduler.currentTime }, backgroundScope)
         val snapshots = mutableListOf<PanelSnapshot>()
@@ -683,7 +683,7 @@ class CatalogMonitorTest {
         runCurrent(); advanceTimeBy(1_200); runCurrent()
         val before = snapshots.last()
         assertEquals(MetricValue.Number(59.0), before.readings[metric]?.value)
-        assertTrue(before.history.isNotEmpty())
+        assertTrue(before.histories.values.singleOrNull().orEmpty().isNotEmpty())
         monitor.setInteractive(false); runCurrent()
         assertEquals(1, stops)
         advanceTimeBy(60_000); runCurrent()
@@ -692,12 +692,12 @@ class CatalogMonitorTest {
         monitor.setInteractive(true); runCurrent()
         assertEquals(2, starts)
         assertEquals(before.readings, snapshots.last().readings)
-        assertEquals(before.history, snapshots.last().history)
+        assertEquals(before.histories.values.singleOrNull().orEmpty(), snapshots.last().histories.values.singleOrNull().orEmpty())
         advanceTimeBy(300); runCurrent()
         assertEquals(MetricValue.Number(58.0), snapshots.last().readings[metric]?.value)
-        assertEquals(before.history.size, snapshots.last().history.size)
+        assertEquals(before.histories.values.singleOrNull().orEmpty().size, snapshots.last().histories.values.singleOrNull().orEmpty().size)
         advanceTimeBy(700); runCurrent()
-        assertEquals(before.history.size + 1, snapshots.last().history.size)
+        assertEquals(before.histories.values.singleOrNull().orEmpty().size + 1, snapshots.last().histories.values.singleOrNull().orEmpty().size)
     }
 
     private fun unused(exclude: Set<PanelMetric>, onStart: () -> Unit = {}) = object : MetricSource {

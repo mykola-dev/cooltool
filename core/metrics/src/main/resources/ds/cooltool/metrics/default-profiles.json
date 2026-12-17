@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 39,
+    "schemaVersion": 40,
     "activeId": "cooltool",
     "customSensors": [
         {
@@ -260,7 +260,6 @@
                 "palette": {
                     "text": 4294967295,
                     "background": 436207616,
-                    "chart": 3422597375,
                     "sensors": {
                         "cpu_system": {
                             "text": 4278235391
@@ -367,9 +366,14 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": 6,
-                "chart": "cpu_system",
+                "charts": [
+                    {
+                        "source": "cpu_system",
+                        "color": 3422597375
+                    }
+                ],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Microphone",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -805,7 +809,6 @@
             "appearance": {
                 "palette": {
                     "background": 4278190080,
-                    "chart": 4279736610,
                     "sensors": {
                         "memory": {
                             "text": 4294962316
@@ -943,9 +946,14 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": null,
-                "chart": "network_rx",
+                "charts": [
+                    {
+                        "source": "network_rx",
+                        "color": 4279736610
+                    }
+                ],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -1459,9 +1467,9 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": 7,
-                "chart": null,
+                "charts": [],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -1975,9 +1983,13 @@
                 "widthDp": 400,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": null,
-                "chart": null,
+                "charts": [
+                    {
+                        "source": "equalizer"
+                    }
+                ],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": true,
                 "equalizerSource": "Microphone",
                 "equalizerFftSize": 4096,
                 "equalizerMillis": 100,
@@ -2486,9 +2498,9 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": 12,
-                "chart": null,
+                "charts": [],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -3000,9 +3012,9 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": null,
-                "chart": null,
+                "charts": [],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -3513,9 +3525,9 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 48,
                 "gaugeWidthDp": 16,
-                "chart": null,
+                "charts": [],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -3916,7 +3928,6 @@
                     "text": 4294967295,
                     "alert": 4294916642,
                     "background": 3120562176,
-                    "chart": 2164260863,
                     "sensors": {
                         "memory_total": {
                             "text": 4279150576
@@ -4054,9 +4065,14 @@
                 "widthDp": 0,
                 "gaugeHeightDp": 32,
                 "gaugeWidthDp": 8,
-                "chart": "cpu_system",
+                "charts": [
+                    {
+                        "source": "cpu_system",
+                        "color": 2164260863
+                    }
+                ],
+                "chartGapDp": 0,
                 "chartBarWidthDp": 2,
-                "equalizer": false,
                 "equalizerSource": "Microphone",
                 "equalizerFftSize": 8192,
                 "equalizerMillis": 16,

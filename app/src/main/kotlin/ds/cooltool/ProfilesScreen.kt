@@ -265,8 +265,7 @@ private fun ImportPreview(preview: ds.cooltool.metrics.ProfileCodec.Import, enab
         subtitle = stringResource(R.string.import_preview_summary,
             pluralStringResource(R.plurals.count_labels, appearance.visibleMetrics.size, appearance.visibleMetrics.size),
             pluralStringResource(R.plurals.count_gauges, appearance.gauges.size, appearance.gauges.size),
-            if (appearance.equalizer) stringResource(R.string.chart_equalizer)
-            else appearance.chart?.let { ds.cooltool.panel.readingWords().title(it, appearance.registry) } ?: stringResource(R.string.value_none)))
+            chartTitles(appearance).joinToString(", ").ifEmpty { stringResource(R.string.value_none) }))
     if (appearance.registry.customSensors.isNotEmpty()) {
         CtStateBox(CockpitIcon.Lock, pluralStringResource(R.plurals.count_custom_sensors, appearance.registry.customSensors.size, appearance.registry.customSensors.size),
             subtitle = stringResource(R.string.import_custom_help),
@@ -356,4 +355,12 @@ internal fun RestorePreview(backup: ds.cooltool.metrics.Backup, enabled: Boolean
         CtButton(stringResource(R.string.action_cancel), controller::cancelRestore, enabled = enabled, style = CtButtonStyle.Borderless,
             shape = CtButtonShape.Pill)
     }
+}
+
+/** The chart lanes' sources, left to right. */
+@Composable
+internal fun chartTitles(appearance: ds.cooltool.metrics.PanelAppearance): List<String> {
+    val words = ds.cooltool.panel.readingWords()
+    val equalizer = stringResource(R.string.chart_equalizer)
+    return appearance.charts.map { lane -> lane.metric?.let { words.title(it, appearance.registry) } ?: equalizer }
 }

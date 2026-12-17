@@ -68,19 +68,40 @@ the status-bar height (24 dp fallback) and three times that width.
 
 ## Chart
 
-The chart owns the panel's single background. Its color or gradient keeps its alpha.
+The chart owns the panel's background. It is split into up to four **lanes**,
+side by side from left to right; each draws its own source in its own color.
 
-- **Source**: none, the history of one sensor, or **Equalizer**.
+- The **Charts** header works like the layout editor: + opens a checklist of
+  sources (every plottable sensor and **Equalizer**), each source at most once;
+  while a lane is held, + becomes the trash. With no lanes there is no chart.
+  The last lane cannot be removed while the panel has no labels or gauges.
+- Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
+  its **Chart color** and, for the equalizer lane, the equalizer settings
+  follow the cards. A second tap on a selected sensor lane opens
+  that sensor's settings. Sources change through the + checklist. A long press
+  lifts a lane to reorder it or drop it on the trash.
+- Each lane takes a share of the chart width by its weight; new lanes get the
+  average. A long press on the gap between two cards moves width between them
+  (each keeps at least 10%).
+- A lane's color follows its sensor's own color, else the sensor's plot color,
+  at 60% opacity, until set; Reset returns to following. The equalizer's default
+  is its own color. Colors keep their alpha.
+- **Layout** holds **Chart gap** (0–32 dp, half-dp steps, default 0) and the
+  chart bar width in half-dp steps, shared by every lane.
+- Editor cards show a made-up, still sample chart (seeded fractal noise per
+  source), never readings; the equalizer card does not start capture.
 - **History** draws fixed-width sticks in sample order with exactly one physical
-  pixel between slots, newest at the right, up to 8192 slots, clipped at the
-  edge. There is no time expiry or adaptive squeezing. Missing samples leave
-  gaps; signed values use the zero baseline. **Chart update interval** sets how
-  often a slot is added (it holds the current reading), independently of sampling.
-- **Bars**: chart bar width in half-dp steps.
+  pixel between slots, newest at the right of its lane, up to 8192 slots,
+  clipped at the edge. There is no time expiry or adaptive squeezing. Missing
+  samples leave gaps; signed values use the zero baseline. **Chart update
+  interval** sets how often every history lane adds a slot (it holds the current
+  reading), independently of sampling. A sensor that leaves the chart releases
+  its history; switching a sensor off removes its lane.
 
 ### Equalizer
 
-The spectrum has its own capture and redraw cadence, independent of sampling.
+At most one lane is the equalizer; its settings show in that lane's section. The
+spectrum has its own capture and redraw cadence, independent of sampling.
 Bass is on the left.
 
 | Source | Backend | FFT | Needs |

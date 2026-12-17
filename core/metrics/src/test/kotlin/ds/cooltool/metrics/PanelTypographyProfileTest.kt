@@ -9,7 +9,7 @@ class PanelTypographyProfileTest {
         PanelFont.entries.forEach { font ->
             listOf(0, 17, 48).forEach { radius ->
                 val appearance = PanelAppearance(font = font, cornerRadiusDp = radius.toFloat(),
-                    gauges = setOf(PanelMetric.BatteryLevel), chart = PanelMetric.BatteryLevel)
+                    gauges = setOf(PanelMetric.BatteryLevel), charts = listOf(ChartLane(ChartSource.History(PanelMetric.BatteryLevel))))
                 val profile = PanelProfile("everyday", "Everyday", content = ProfileContent(appearance))
                 val collection = ProfileCollection(profile.id, listOf(profile))
                 assertEquals(collection, ProfileCodec.decodeCollection(ProfileCodec.encodeCollection(collection)))

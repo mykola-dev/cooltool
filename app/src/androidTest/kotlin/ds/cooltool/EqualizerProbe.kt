@@ -6,6 +6,9 @@ import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.os.Bundle
+import ds.cooltool.metrics.ChartLane
+import ds.cooltool.metrics.ChartSource
+import ds.cooltool.metrics.hasEqualizer
 import ds.cooltool.metrics.EqualizerFrame
 import ds.cooltool.metrics.EqualizerSource
 import ds.cooltool.metrics.EqualizerState
@@ -31,10 +34,10 @@ object EqualizerProbe {
             onMain {
                 graph.appearanceEditor.begin()
                 val style = graph.appearanceEditor.state.value.effective
-                graph.appearanceEditor.change(style.copy(equalizer = equalizer, equalizerSource = source))
+                graph.appearanceEditor.change(style.copy(charts = if (equalizer) listOf(ChartLane(ChartSource.Equalizer)) else emptyList(), equalizerSource = source))
             }
             check(withTimeoutOrNull(5_000) {
-                graph.panelAppearance.first { it.equalizer == equalizer && it.equalizerSource == source }
+                graph.panelAppearance.first { it.hasEqualizer == equalizer && it.equalizerSource == source }
             } != null) { "Source did not reach appearance: $source; previous results: $result" }
         }
         suspend fun frame(source: EqualizerSource): EqualizerFrame = withTimeout(10_000) {

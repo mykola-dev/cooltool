@@ -9,13 +9,12 @@ data class PanelPalette(
     /** Default sensor color (labels, icons and gauges). */
     val text: Long? = null,
     val background: Long? = null,
-    val chart: Long? = null,
     val sensors: Map<PanelMetric, SensorPalette> = emptyMap(),
     /** Default Alert color. */
     val alert: Long? = null,
 ) {
     init {
-        require(listOfNotNull(text, background, chart, alert).all { it in 0..0xFFFFFFFFL })
+        require(listOfNotNull(text, background, alert).all { it in 0..0xFFFFFFFFL })
     }
 }
 

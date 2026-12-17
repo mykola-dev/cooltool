@@ -18,7 +18,7 @@ class DefaultProfilesTest {
     fun onlyPlacedSensorsAreSwitchedOn() {
         defaults.profiles.forEach { profile ->
             val style = profile.content.appearance
-            val placed = style.visibleMetrics + style.gauges + listOfNotNull(style.historyMetric)
+            val placed = style.visibleMetrics + style.gauges + style.historyMetrics
             val on = style.listedSensors.filterNot { it in style.disabledMetrics }.toSet()
             assertEquals(profile.name, placed.filter { it in style.listedSensors }.toSet(), on)
         }
@@ -33,6 +33,13 @@ class DefaultProfilesTest {
             assertTrue(it.title, it.binding?.kind != CustomSourceKind.HomeAssistant)
         }
         assertEquals(1, sensors.count { it.preset == CustomPresets.BitcoinUsd.key })
+    }
+
+    @Test
+    fun theBundledDocumentIsInTheCurrentSchema() {
+        val text = checkNotNull(DefaultProfiles::class.java.getResourceAsStream("/ds/cooltool/metrics/default-profiles.json"))
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        assertTrue(text.contains("\"schemaVersion\": ${ProfileCodec.CurrentVersion},"))
     }
 
     @Test

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Multi-chart: up to four chart lanes side by side, each with its own source, color and width.
+- Chart gap setting.
+- Tap a selected chart card again to open its sensor settings.
+- Panel and Advanced keep their tab and scroll when you come back.
+- Smoother tab switching in Panel settings.
+
 ## 0.1.2
 
 - New app icon.

@@ -21,6 +21,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+/** What a resize handle is called and its accessibility actions. */
+data class ResizeLabels(val name: String, val widen: String, val narrow: String)
+
 /** Narrow input-only target centered in a column gap; the region draws one continuous rule. */
 @Composable
 fun ColumnResizeHandle(
@@ -30,16 +33,20 @@ fun ColumnResizeHandle(
     resizeStepDp: Float = 8f,
     /** True from finger down until up on this handle, before the long press arms the resize. */
     pressed: (Boolean) -> Unit = {},
+    /** Spoken name and accessibility actions; columns by default. */
+    labels: ResizeLabels? = null,
 ) {
     val density = LocalDensity.current
     val haptics = LocalHapticFeedback.current
-    val resize = stringResource(R.string.column_resize, index + 1)
-    val widen = stringResource(R.string.column_widen)
-    val narrow = stringResource(R.string.column_narrow)
+    val resize = labels?.name ?: stringResource(R.string.column_resize, index + 1)
+    val widen = labels?.widen ?: stringResource(R.string.column_widen)
+    val narrow = labels?.narrow ?: stringResource(R.string.column_narrow)
     val latestResize by rememberUpdatedState(resizeColumn)
     val latestResizing by rememberUpdatedState(resizing)
     val latestPressed by rememberUpdatedState(pressed)
     val latestWidth by rememberUpdatedState(width)
+    // Resizing recomputes the range; keying the gesture on it would cancel the drag mid-move.
+    val latestRange by rememberUpdatedState(widthRange)
     var active by remember { mutableStateOf(false) }
     DisposableEffect(Unit) { onDispose { if (active) latestResizing(false) } }
     Box(modifier.width(SettingsGeometry.columnResizeTouchWidth).height(48.dp)
@@ -47,14 +54,14 @@ fun ColumnResizeHandle(
             contentDescription = resize
             customActions = listOf(
                 CustomAccessibilityAction(widen) {
-                    latestResize(index, (latestWidth.value + resizeStepDp).coerceIn(widthRange)); true
+                    latestResize(index, (latestWidth.value + resizeStepDp).coerceIn(latestRange)); true
                 },
                 CustomAccessibilityAction(narrow) {
-                    latestResize(index, (latestWidth.value - resizeStepDp).coerceIn(widthRange)); true
+                    latestResize(index, (latestWidth.value - resizeStepDp).coerceIn(latestRange)); true
                 },
             )
         }
-        .pointerInput(index, density.density, widthRange) {
+        .pointerInput(index, density.density) {
             awaitEachGesture {
                 // Initial pass: tell the card-drag detector (an ancestor, Main pass) that this
                 // touch belongs to the handle before it hit-tests the overlapping card edge.
@@ -67,6 +74,7 @@ fun ColumnResizeHandle(
                     press.consume()
                     haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                     var pending = latestWidth.value
+                    val range = latestRange
                     active = true
                     latestResizing(true)
                     while (true) {
@@ -75,7 +83,7 @@ fun ColumnResizeHandle(
                         if (!change.pressed) { change.consume(); break }
                         if (event.changes.count { it.pressed } != 1) break
                         pending = (pending + with(density) { change.positionChange().x.toDp().value })
-                            .coerceIn(widthRange)
+                            .coerceIn(range)
                         change.consume()
                         latestResize(index, pending)
                     }

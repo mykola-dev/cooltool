@@ -18,6 +18,12 @@ class PresentationMigrationTest {
     private val fields = mapOf("range" to "range", "icon" to "icon", "gaugeLabel" to "gaugeLabel",
         "readingTemplate" to "readingTemplate", "unit" to "displayUnit", "alert" to "alert")
 
+    /** Schema 38 and 39 had one chart sensor and an equalizer switch; these fixtures have no lanes. */
+    private fun singleChart(appearance: JsonObject): JsonObject {
+        assertTrue(appearance.getValue("charts").jsonArray.isEmpty())
+        return JsonObject(appearance - "charts" - "chartGapDp" + ("chart" to JsonNull) + ("equalizer" to JsonPrimitive(false)))
+    }
+
     /** Construct the old document shape independently from the migration. */
     private fun legacy(text: String): String {
         val root = Json.parseToJsonElement(text).jsonObject
@@ -30,7 +36,7 @@ class PresentationMigrationTest {
                 val row = it.jsonObject
                 if (row.getValue("id").jsonPrimitive.content == sensor.id.storageKey)
                     JsonObject(row.filterKeys { it !in fields }) else row
-            })))
+            })) + ("appearance" to singleChart(profile.getValue("appearance").jsonObject)))
         return JsonObject(root + mapOf("schemaVersion" to JsonPrimitive(38),
             "customSensors" to JsonArray(root.getValue("customSensors").jsonArray.map { JsonObject(it.jsonObject + shared) })) +
             if ("profiles" in root) mapOf("profiles" to JsonArray(profiles.map(::strip)))
@@ -42,7 +48,7 @@ class PresentationMigrationTest {
         val upgraded = ProfileCodec.decodeCollection(old)
         assertEquals(collection, upgraded)
         val encoded = ProfileCodec.encodeCollection(upgraded)
-        assertEquals(39, Json.parseToJsonElement(encoded).jsonObject.getValue("schemaVersion").jsonPrimitive.int)
+        assertEquals(ProfileCodec.CurrentVersion, Json.parseToJsonElement(encoded).jsonObject.getValue("schemaVersion").jsonPrimitive.int)
         assertEquals(upgraded, ProfileCodec.decodeCollection(encoded))
     }
 

@@ -80,15 +80,15 @@ fun ProfileCollection.withSharedLibrary(previous: ProfileCollection): ProfileCol
 fun ProfileContent.withCustomSensorsHidden(ids: Set<PanelMetric>): ProfileContent {
     if (ids.isEmpty()) return this
     val style = appearance
-    val removedPresentation = (style.visibleMetrics + style.gauges + listOfNotNull(style.chart)).any { it in ids }
+    val removedPresentation = (style.visibleMetrics + style.gauges + style.historyMetrics).any { it in ids }
     val visible = style.visibleMetrics - ids
     val gauges = style.gauges - ids
-    val chart = style.chart?.takeUnless { it in ids }
+    val charts = style.charts.filter { it.metric !in ids }
     return copy(appearance = style.copy(
         visibleMetrics = visible.ifEmpty {
-            if (removedPresentation && gauges.isEmpty() && chart == null && !style.equalizer) setOf(PanelMetric.BatteryLevel) else emptySet()
+            if (removedPresentation && gauges.isEmpty() && charts.isEmpty()) setOf(PanelMetric.BatteryLevel) else emptySet()
         },
-        gauges = gauges, chart = chart,
+        gauges = gauges, charts = charts,
     ))
 }
 
@@ -104,7 +104,8 @@ fun ProfileContent.withCustomIds(mapping: Map<PanelMetric, PanelMetric>): Profil
             order = style.order.map(::remap),
             disabledMetrics = style.disabledMetrics.map(::remap).toSet(),
             visibleMetrics = style.visibleMetrics.map(::remap).toSet(),
-            gauges = style.gauges.map(::remap).toSet(), chart = style.chart?.let(::remap),
+            gauges = style.gauges.map(::remap).toSet(),
+            charts = style.charts.map { lane -> lane.metric?.let { lane.copy(source = ChartSource.History(remap(it))) } ?: lane },
             ranges = style.ranges.remapped(), readingTemplates = style.readingTemplates.remapped(),
             sensorIcons = style.sensorIcons.remapped(),
             shortLabels = style.shortLabels.remapped(), gaugeWidths = style.gaugeWidths.remapped(),

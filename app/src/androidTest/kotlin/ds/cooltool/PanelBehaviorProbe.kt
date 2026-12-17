@@ -46,7 +46,7 @@ object PanelBehaviorProbe {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             withTimeout(5_000) { graph.appearanceEditor.state.first { it.saved != null } }
             val base = graph.appearanceEditor.state.value.effective.copy(visibleMetrics = emptySet(), gauges = emptySet(),
-                chart = null, equalizer = false, widthDp = 0, minimumHeightDp = 0)
+                charts = emptyList(), widthDp = 0, minimumHeightDp = 0)
             select(base)
             main { graph.panelControl.start() }
             withTimeout(10_000) { graph.panelControl.state.first { it == PanelState.Attached } }
@@ -57,8 +57,11 @@ object PanelBehaviorProbe {
             check(auto.second >= (24 * density).roundToInt()) { "Empty Auto height below fallback: $auto" }
             result.putString("emptyAuto", "${auto.first} x ${auto.second} px")
             for (mode in listOf("Off", "History", "Equalizer")) {
-                val style = base.copy(chart = PanelMetric.CpuSystem.takeIf { mode == "History" },
-                    equalizer = mode == "Equalizer", widthDp = 1, minimumHeightDp = 1)
+                val style = base.copy(charts = when (mode) {
+                    "History" -> listOf(ChartLane(ChartSource.History(PanelMetric.CpuSystem)))
+                    "Equalizer" -> listOf(ChartLane(ChartSource.Equalizer))
+                    else -> emptyList()
+                }, widthDp = 1, minimumHeightDp = 1)
                 select(style.copy(widthDp = 0, minimumHeightDp = 0))
                 check(bounds() == auto) { "$mode Auto differs from empty-panel size: ${bounds()}" }
                 select(style)
@@ -69,7 +72,7 @@ object PanelBehaviorProbe {
                 check(bounds() == expected to expected) { "$mode content overrode explicit size: ${bounds()}" }
                 result.putString(mode, "Auto and 1 dp bounds respected, with and without content")
             }
-            select(base.copy(visibleMetrics = setOf(PanelMetric.BatteryLevel), chart = PanelMetric.BatteryLevel))
+            select(base.copy(visibleMetrics = setOf(PanelMetric.BatteryLevel), charts = listOf(ChartLane(ChartSource.History(PanelMetric.BatteryLevel)))))
             delay(1_000)
             val beforeToken = token()
             shell("input keyevent 223")

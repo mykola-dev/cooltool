@@ -31,7 +31,7 @@ object EqualizerAltProbe {
         }
         var tone: AudioTrack? = null
         try {
-            change { it.copy(equalizer = true, equalizerSource = EqualizerSource.PlaybackAlt, equalizerPlaybackFftSize = 4096) }
+            change { it.copy(charts = listOf(ChartLane(ChartSource.Equalizer)), equalizerSource = EqualizerSource.PlaybackAlt, equalizerPlaybackFftSize = 4096) }
             test.startActivitySync(Intent(test.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             withTimeout(90_000) { graph.panelControl.projectionActive.first { it } }
             tone = AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder()
