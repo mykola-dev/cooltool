@@ -131,7 +131,7 @@ class ProfilesControllerTest {
         controller.create("Fresh")
         runCurrent()
         val style = store.profiles.value.profiles.last().content.appearance
-        val placed = style.visibleMetrics + style.gauges + listOfNotNull(style.historyMetric)
+        val placed = style.visibleMetrics + style.gauges + style.historyMetrics
         assertTrue(placed.isNotEmpty())
         assertTrue(placed.none { it in style.disabledMetrics })
         assertEquals(style.listedSensors.filterNot { it in placed }.toSet(), style.disabledMetrics)

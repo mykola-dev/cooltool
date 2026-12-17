@@ -14,7 +14,7 @@ class PanelReadingsTest {
     private val first = MetricSample.number(35.0, 1).copy(cpuMethod = CpuMethod.KernelTime)
 
     @Test fun aChartTickOrAnotherReadingDoesNotInvalidateLabelsOrCaptionGeometry() {
-        val source = mutableStateOf(PanelSnapshot(mapOf(cpu to first), cpu))
+        val source = mutableStateOf(PanelSnapshot(mapOf(cpu to first)))
         val label = source.sampleFor(cpu)
         val caption = source.methodFor(cpu)
         val chart = source.historyFor(cpu)
@@ -31,7 +31,7 @@ class PanelReadingsTest {
             }
             assertTrue(changed.isEmpty())
             Snapshot.withMutableSnapshot {
-                source.value = source.value.copy(history = listOf(ChartPoint(2, 35.0)))
+                source.value = source.value.copy(histories = mapOf(cpu to listOf(ChartPoint(2, 35.0))))
             }
             assertEquals(listOf("chart"), changed)
             // A redraw subscribes again with the new history as its baseline.
@@ -41,7 +41,7 @@ class PanelReadingsTest {
                 source.value = source.value.copy(readings = mapOf(cpu to first.copy(state = SampleState.Stale)))
             }
             assertEquals(listOf("label"), changed)
-            source.value = PanelSnapshot(mapOf(cpu to first.copy(cpuMethod = CpuMethod.LoadAverage)), ram)
+            source.value = PanelSnapshot(mapOf(cpu to first.copy(cpuMethod = CpuMethod.LoadAverage)), mapOf(ram to emptyList()))
             assertEquals(CpuMethod.LoadAverage, caption.value)
             assertTrue(chart.value.isEmpty())
         } finally {

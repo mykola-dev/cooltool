@@ -40,7 +40,7 @@ fun LivePanel(
 ) {
     // A disabled sensor keeps its slot and reads as "—" (never "…" waiting, never a zero).
     val shown = remember(snapshot, appearance.disabledMetrics) { snapshot.withDisabledRows(appearance.disabledMetrics) }
-    LivePanelContent(shown, spectrum, modifier, compact, appearance.activePresentation(), availableWidthPx, statusBarHeightPx, onWidthRequest)
+    LivePanelContent(shown, spectrum, modifier, compact, appearance, availableWidthPx, statusBarHeightPx, onWidthRequest)
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

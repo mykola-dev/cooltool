@@ -47,7 +47,7 @@ class AppearanceEditorTest {
             visibleMetrics = setOf(PanelMetric.BatteryTemperature, PanelMetric.MemoryAvailable),
             textSp = 18f,
             gaugeWidthDp = 28f,
-            palette = PanelPalette(background = 0x4D000000L, chart = 0x66123456L, sensors = mapOf(
+            palette = PanelPalette(background = 0x4D000000L, sensors = mapOf(
                 PanelMetric.BatteryTemperature to SensorPalette(text = 0xFFFFFFFFL),
                 PanelMetric.MemoryAvailable to SensorPalette(text = 0xFF58C4F6L))),
             readingTemplates = mapOf(PanelMetric.BatteryTemperature to "Temperature: {value}"),

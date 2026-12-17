@@ -280,7 +280,7 @@ private fun rememberSensorRows(
         val needsShellLink = metric in missingShellLink
         // Placement stays in the subtitle; missing Shell Link replaces the reading,
         // including disabled rows before any source has sampled.
-        val subtitle = sensorPresentation(metric in draft.visibleMetrics, metric in draft.gauges, draft.historyMetric == metric)
+        val subtitle = sensorPresentation(metric in draft.visibleMetrics, metric in draft.gauges, metric in draft.historyMetrics)
         val reading by remember(snapshot, metric) { snapshot.catalogReading(metric) }
         val sample = reading ?: MetricSample()
         // Resolved on every pass: a conditional composable call here would shift the row's group

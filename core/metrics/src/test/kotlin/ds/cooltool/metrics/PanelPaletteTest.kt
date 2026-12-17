@@ -75,7 +75,7 @@ class PanelPaletteTest {
     @Test fun paletteRoundTripsLocallyAndPortablyWithoutChangingSamplingOrPositions() {
         val appearance = PanelAppearance(
             palette = PanelPalette(text = 0x80123456L, alert = 0L, background = 0x00443322L,
-                chart = 0xFF112233L, sensors = mapOf(metric to SensorPalette(0L, 0x40123456L))))
+                sensors = mapOf(metric to SensorPalette(0L, 0x40123456L))))
         val profile = PanelProfile("one", "Everyday", content = ProfileContent(appearance))
         val collection = ProfileCollection("one", listOf(profile))
         val document = ProfileCodec.export(profile)

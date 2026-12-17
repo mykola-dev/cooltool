@@ -24,14 +24,19 @@ fun ProfileContent.saveCustomSensor(
     val definitions = if (exists) style.registry.customSensors.map { if (it.id == sensor.id) sensor else it }
         else style.registry.customSensors + sensor
     val gauges = (style.gauges - sensor.id) + if (gauge) setOf(sensor.id) else emptySet()
-    val selectedChart = if (chart) sensor.id else style.chart?.takeUnless { it == sensor.id }
+    val lane = ChartSource.History(sensor.id)
+    val charts = when {
+        !chart -> style.charts.filter { it.source != lane }
+        style.charts.any { it.source == lane } -> style.charts
+        else -> (style.charts + ChartLane(lane)).takeLast(MaxChartLanes)
+    }
     val labels = (style.visibleMetrics - sensor.id) + if (label) setOf(sensor.id) else emptySet()
     return copy(appearance = style.copy(
         registry = SensorRegistry(definitions), order = if (exists) style.order else style.order + sensor.id,
         visibleMetrics = labels.ifEmpty {
-            if (gauges.isEmpty() && selectedChart == null && !style.equalizer) setOf(PanelMetric.BatteryLevel) else emptySet()
+            if (gauges.isEmpty() && charts.isEmpty()) setOf(PanelMetric.BatteryLevel) else emptySet()
         },
-        gauges = gauges, chart = selectedChart, equalizer = style.equalizer && !chart,
+        gauges = gauges, charts = charts,
         ranges = (style.ranges - sensor.id) + if (range != null) mapOf(sensor.id to range) else emptyMap(),
         displayUnits = if (!numeric) style.displayUnits - sensor.id else style.displayUnits,
         alerts = if (!numeric) style.alerts - sensor.id else style.alerts,
@@ -70,7 +75,7 @@ fun PanelAppearance.withCustomDefinition(sensor: CustomSensor, range: PlotRange?
     // One copy: the data class validates plot references against the new registry at once.
     return copy(
         registry = definitions,
-        gauges = gauges - id, chart = chart?.takeUnless { it == id }, ranges = ranges - id,
+        gauges = gauges - id, charts = charts.filter { it.metric != id }, ranges = ranges - id,
         alerts = alerts - id,
         gaugeWidths = gaugeWidths - id, displayUnits = displayUnits - id,
         palette = palette.copy(sensors = palette.sensors.mapValues { (key, colors) ->
@@ -85,15 +90,15 @@ fun PanelAppearance.withoutCustomSensor(id: PanelMetric): PanelAppearance {
     require(id.isCustom && id in registry)
     val visible = visibleMetrics - id
     val remainingGauges = gauges - id
-    val remainingChart = chart?.takeUnless { it == id }
+    val remainingCharts = charts.filter { it.metric != id }
     return copy(
         registry = SensorRegistry(registry.customSensors.filterNot { it.id == id }),
         order = order - id,
         disabledMetrics = disabledMetrics - id,
         visibleMetrics = visible.ifEmpty {
-            if (remainingGauges.isEmpty() && remainingChart == null && !equalizer) setOf(PanelMetric.BatteryLevel) else emptySet()
+            if (remainingGauges.isEmpty() && remainingCharts.isEmpty()) setOf(PanelMetric.BatteryLevel) else emptySet()
         },
-        gauges = remainingGauges, chart = remainingChart, ranges = ranges - id,
+        gauges = remainingGauges, charts = remainingCharts, ranges = ranges - id,
         alerts = alerts - id,
         readingTemplates = readingTemplates - id, gaugeWidths = gaugeWidths - id,
         sensorIcons = sensorIcons - id,

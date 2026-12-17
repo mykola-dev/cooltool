@@ -8,21 +8,54 @@ class ProfileDocumentException(val problem: Problem) : IllegalArgumentException(
 
 /**
  * The JSON form of profiles: the local document (every profile and the custom sensor library) and
- * the portable export (one profile and the library). Writes use [CurrentVersion]; schema 38
- * is upgraded without changing profile identities or presentation. Exports carry custom source
+ * the portable export (one profile and the library). Writes use [CurrentVersion]; schemas 38
+ * and 39 are upgraded without changing profile identities or presentation. Exports carry custom source
  * bindings (a backup for the user's own devices); secrets kept outside profiles, such as the Home
  * Assistant token, never reach a document.
  */
 object ProfileCodec {
+    /** A chart lane's `source` for the equalizer; sensor IDs never take this form. */
+    private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 39
+    const val CurrentVersion = 40
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
     const val BackupFormat = "cooltool.backup"
     private val json = Json { prettyPrint = true }
     data class Import(val name: String, val content: ProfileContent)
+
+    /** Older schemas, upgraded step by step before normal strict decoding. */
+    private fun upgrade(root: JsonObject): JsonObject = upgradeCharts(upgradePresentation(root))
+
+    /**
+     * Schema 39 had one chart: a sensor or the equalizer (a sensor stayed stored but unused while
+     * the equalizer was on) and one chart color. It becomes a single lane with that color.
+     */
+    private fun upgradeCharts(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 39L) return root
+        fun profile(profile: JsonObject): JsonObject {
+            val visual = profile.obj("appearance").toMutableMap()
+            val palette = visual["palette"]?.jsonObject
+            val color = palette?.get("chart")
+            if (palette != null) visual["palette"] = JsonObject(palette - "chart")
+            val equalizer = visual.remove("equalizer")?.jsonPrimitive?.also { require(!it.isString) }?.boolean
+                ?: error("Missing equalizer.")
+            val chart = visual.remove("chart")?.takeUnless { it == JsonNull }
+            val source = if (equalizer) JsonPrimitive(EqualizerChartKey) else chart
+            visual["charts"] = JsonArray(listOfNotNull(source?.let {
+                JsonObject(buildMap { put("source", it); color?.let { argb -> put("color", argb) } })
+            }))
+            visual["chartGapDp"] = JsonPrimitive(0)
+            return JsonObject(profile + ("appearance" to JsonObject(visual)))
+        }
+        val upgraded = root.toMutableMap()
+        upgraded["schemaVersion"] = JsonPrimitive(40)
+        if ("profile" in root) upgraded["profile"] = profile(root.obj("profile"))
+        if ("profiles" in root) upgraded["profiles"] = JsonArray(root.array("profiles").map { profile(it.jsonObject) })
+        return JsonObject(upgraded)
+    }
 
     /** Schema 38 shared custom presentation; seed every profile before normal strict decoding. */
     private fun upgradePresentation(root: JsonObject): JsonObject {
@@ -40,7 +73,7 @@ object ProfileCodec {
                 JsonObject(defaults[row.text("id")].orEmpty() + row)
             })))
         val upgraded = root.toMutableMap()
-        upgraded["schemaVersion"] = JsonPrimitive(CurrentVersion)
+        upgraded["schemaVersion"] = JsonPrimitive(39)
         upgraded["customSensors"] = JsonArray(library.map { JsonObject(it.filterKeys { key -> key !in fields }) })
         if ("profile" in root) upgraded["profile"] = profile(root.obj("profile"))
         if ("profiles" in root) upgraded["profiles"] = JsonArray(root.array("profiles").map { profile(it.jsonObject) })
@@ -87,7 +120,7 @@ object ProfileCodec {
 
     /** Its custom sensors are the file's library; the store keeps this device's own where IDs match. */
     fun decode(text: String): Import {
-        val root = upgradePresentation(parse(text))
+        val root = upgrade(parse(text))
         if (root.text("format") != ProfileFormat) throw ProfileDocumentException(ProblemKind.NotProfile())
         if (root.number("schemaVersion") != CurrentVersion.toLong()) throw ProfileDocumentException(ProblemKind.UnsupportedProfileVersion())
         val profile = decodeProfile(root.obj("profile"), "import-preview", 0, decodeLibrary(root.array("customSensors")))
@@ -104,7 +137,7 @@ object ProfileCodec {
 
     fun decodeCollection(text: String): ProfileCollection {
         // Local storage has no import file-size/profile-count cap.
-        val root = upgradePresentation(json.parseToJsonElement(text).jsonObject)
+        val root = upgrade(json.parseToJsonElement(text).jsonObject)
         require(root.number("schemaVersion") == CurrentVersion.toLong()) { "Unsupported profile schema version." }
         val library = decodeLibrary(root.array("customSensors"))
         return ProfileCollection(root.text("activeId"), root.array("profiles").map {
@@ -130,7 +163,7 @@ object ProfileCodec {
 
     /** A backup document; [Backup.collection] gives it fresh profile IDs. */
     fun decodeBackup(text: String): Backup {
-        val root = upgradePresentation(parse(text, BackupMaxBytes))
+        val root = upgrade(parse(text, BackupMaxBytes))
         if (root.text("format") != BackupFormat) throw ProfileDocumentException(ProblemKind.NotProfile())
         if (root.number("schemaVersion") != CurrentVersion.toLong()) throw ProfileDocumentException(ProblemKind.UnsupportedProfileVersion())
         require(root.keys == setOf("format", "schemaVersion", "activeProfile", "customSensors", "profiles", "settings")) {
@@ -252,7 +285,7 @@ object ProfileCodec {
             if (appearance.palette != PanelPalette()) putJsonObject("palette") {
                 val palette = appearance.palette
                 palette.text?.let { put("text", it) }; palette.alert?.let { put("alert", it) }
-                palette.background?.let { put("background", it) }; palette.chart?.let { put("chart", it) }
+                palette.background?.let { put("background", it) }
                 putJsonObject("sensors") {
                     palette.sensors.forEach { (id, colors) ->
                         putJsonObject(id.storageKey) {
@@ -282,9 +315,17 @@ object ProfileCodec {
             put("colorGaugeCaptions", appearance.colorGaugeCaptions)
             put("widthDp", appearance.widthDp); put("gaugeHeightDp", appearance.gaugeHeightDp)
             put("gaugeWidthDp", appearance.gaugeWidthDp?.let(::dimension) ?: JsonNull)
-            put("chart", appearance.chart?.storageKey?.let(::JsonPrimitive) ?: JsonNull)
+            putJsonArray("charts") {
+                appearance.charts.forEach { lane ->
+                    addJsonObject {
+                        put("source", lane.metric?.storageKey ?: EqualizerChartKey)
+                        lane.color?.let { put("color", it) }
+                        if (lane.weight != DefaultChartWeight) put("weight", lane.weight)
+                    }
+                }
+            }
+            put("chartGapDp", dimension(appearance.chartGapDp))
             put("chartBarWidthDp", dimension(appearance.chartBarWidthDp))
-            put("equalizer", appearance.equalizer)
             put("equalizerSource", appearance.equalizerSource.name)
             put("equalizerFftSize", appearance.equalizerFftSize)
             put("equalizerMillis", appearance.equalizerMillis)
@@ -432,8 +473,8 @@ object ProfileCodec {
             require(it in 0..0xFFFFFFFFL)
         } else null
         val palette = visual["palette"]?.jsonObject?.let { colors ->
-            require(colors.keys.all { it in setOf("text", "alert", "background", "chart", "sensors") })
-            PanelPalette(colors.argb("text"), colors.argb("background"), colors.argb("chart"),
+            require(colors.keys.all { it in setOf("text", "alert", "background", "sensors") })
+            PanelPalette(colors.argb("text"), colors.argb("background"),
                 colors.obj("sensors").mapNotNull { (key, element) ->
                     val sensor = element.jsonObject
                     require(sensor.keys.all { it in setOf("text", "alert") })
@@ -446,12 +487,19 @@ object ProfileCodec {
                 known[value]
             }.filterNotNull().filter { registry[it].listed }.distinct()
         }.filter { it.isNotEmpty() }
-        val chartId = visual["chart"]?.takeUnless { it == JsonNull }?.jsonPrimitive?.also { require(it.isString) }?.content
-        require(chartId == null || chartId in ids) { "Chart metric must have a row." }
-        val chart = known[chartId]?.takeIf { registry[it].listed }
+        val charts = visual.array("charts").mapNotNull { element ->
+            val lane = element.jsonObject
+            require(lane.keys.all { it in setOf("source", "color", "weight") }) { "Unsupported chart fields." }
+            val key = lane.text("source")
+            val source = if (key == EqualizerChartKey) ChartSource.Equalizer else {
+                require(key in ids) { "Chart metric must have a row." }
+                // Lanes of sensors this build does not know (from a newer export) are left out.
+                ChartSource.History(known[key]?.takeIf { registry[it].listed } ?: return@mapNotNull null)
+            }
+            ChartLane(source, lane.argb("color"), if ("weight" in lane) lane.int("weight") else DefaultChartWeight)
+        }
         val appearance = PanelAppearance(
             equalizerPlaybackFftSize = visual.int("equalizerPlaybackFftSize"),
-            equalizer = visual.bool("equalizer"),
             equalizerSource = EqualizerSource.valueOf(visual.text("equalizerSource")),
             equalizerFftSize = visual.int("equalizerFftSize"),
             equalizerMillis = visual.int("equalizerMillis"),
@@ -488,7 +536,7 @@ object ProfileCodec {
             registry = registry,
             visibleMetrics = selected, textSp = visual.dimension("textSp"),
             widthDp = visual.int("widthDp"), order = order + (registry.ids - order.toSet()),
-            gauges = gauges, chart = chart, ranges = ranges,
+            gauges = gauges, charts = charts, chartGapDp = visual.dimension("chartGapDp"), ranges = ranges,
             gaugeHeightDp = visual.int("gaugeHeightDp"),
             gaugeWidthDp = if (visual["gaugeWidthDp"] == JsonNull) null else visual.dimension("gaugeWidthDp"),
             readingTemplates = readingTemplates,

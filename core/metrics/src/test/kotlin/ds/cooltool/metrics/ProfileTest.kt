@@ -59,10 +59,11 @@ class ProfileTest {
         val content = ProfileContent(
             PanelAppearance(visibleMetrics = setOf(PanelMetric.MemoryAvailable), textSp = 19f,
                 widthDp = 341, order = metrics.reversed(),
-                gauges = setOf(PanelMetric.BatteryCurrent), chart = PanelMetric.MemoryAvailable,
+                gauges = setOf(PanelMetric.BatteryCurrent), charts = listOf(ChartLane(ChartSource.History(PanelMetric.MemoryAvailable), 0x66123456L, 150),
+                    ChartLane(ChartSource.Equalizer, weight = 50)), chartGapDp = 2.5f,
                 ranges = mapOf(PanelMetric.BatteryCurrent to PlotRange(-800.0, 1500.0)),
                 gaugeHeightDp = 77, gaugeWidthDp = 41f,
-                palette = PanelPalette(text = 0xFF010203L, alert = 0xFF040506L, background = 0x80000000L, chart = 0x66123456L,
+                palette = PanelPalette(text = 0xFF010203L, alert = 0xFF040506L, background = 0x80000000L,
                     sensors = mapOf(PanelMetric.MemoryAvailable to SensorPalette(text = 0xFF123456L),
                         PanelMetric.BatteryCurrent to SensorPalette(0xFFFEDCBAL, 0xFF654321L))),
                 minimumHeightDp = 90, textBlockPaddingDp = 3, textBlockVerticalPaddingDp = 5),
@@ -93,11 +94,11 @@ class ProfileTest {
         val unknown = buildJsonObject { put("id", "future_sensor"); put("label", true); put("futureOption", "x") }
         val root = Json.parseToJsonElement(ProfileCodec.export(first)).jsonObject
         val profile = root.getValue("profile").jsonObject
-        val appearance = JsonObject(profile.getValue("appearance").jsonObject + ("chart" to JsonPrimitive("future_sensor")))
+        val appearance = JsonObject(profile.getValue("appearance").jsonObject + ("charts" to JsonArray(listOf(buildJsonObject { put("source", "future_sensor") }))))
         val rows = JsonArray(profile.getValue("metrics").jsonArray + unknown)
         val document = JsonObject(root + ("profile" to JsonObject(profile + ("appearance" to appearance) + ("metrics" to rows))))
         val imported = ProfileCodec.decode(document.toString())
-        assertNull(imported.content.appearance.chart)
+        assertNull(imported.content.appearance.historyMetrics.firstOrNull())
         assertEquals(first.content, imported.content)
         assertFalse(ProfileCodec.export(first.copy(content = imported.content)).contains("future_sensor"))
     }

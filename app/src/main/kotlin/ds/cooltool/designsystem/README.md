@@ -49,7 +49,8 @@ expand/shrink and fade over 180 ms, retaining exiting content until completion.
 - `ColumnResizeHandle`: input-only 12 dp strip centered in the column gap, no
   resting rule, and accessible widen/narrow actions. The constructor region
   draws one continuous active rule across rows, including vertical gaps.
-  Column geometry belongs to the model.
+  Column geometry belongs to the model. `ResizeLabels` renames it and its
+  actions for other resizable cards (chart lanes).
 - Section dividers bleed through the Panel page's 12 dp horizontal inset.
   Add actions use a 14 dp glyph in a compact 36 dp visual area (Compose retains
   its larger minimum touch target). Sliders retain a 16 dp internal side inset.

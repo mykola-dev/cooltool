@@ -48,7 +48,7 @@ class CustomSensorFoundationTest {
         val sensor = CustomSensor(title = "OEM", shortLabel = "X", unit = MetricUnit.Milliamps)
         val content = ProfileContent().addCustomSensor(sensor).let {
             it.copy(appearance = it.appearance.copy(visibleMetrics = setOf(sensor.id),
-                gauges = setOf(sensor.id), chart = sensor.id))
+                gauges = setOf(sensor.id), charts = listOf(ChartLane(ChartSource.History(sensor.id)))))
         }
         val style = MutableStateFlow(content.appearance)
         var starts = 0
@@ -72,19 +72,19 @@ class CustomSensorFoundationTest {
         assertEquals(SampleState.Unavailable, sample.state)
         assertNull(sample.value)
         assertNull(sample.sampledAtMillis)
-        assertTrue(snapshots.last().history.none { it.value != null })
+        assertTrue(snapshots.last().histories.values.singleOrNull().orEmpty().none { it.value != null })
         style.value = content.deleteCustomSensor(sensor.id).appearance
         runCurrent()
         assertFalse(sensor.id in snapshots.last().readings)
-        assertNull(snapshots.last().chartMetric)
-        assertTrue(snapshots.last().history.isEmpty())
+        assertNull(snapshots.last().histories.keys.singleOrNull())
+        assertTrue(snapshots.last().histories.values.singleOrNull().orEmpty().isEmpty())
         assertEquals(1, starts)
     }
 
     @Test fun duplicateSharesTheLibraryAndImportHidesOnlyNewSensors() = runTest {
         val sensor = CustomSensor(title = "OEM", shortLabel = "X", unit = MetricUnit.Milliamps)
         val content = ProfileContent().addCustomSensor(sensor).let {
-            it.copy(appearance = it.appearance.copy(visibleMetrics = setOf(sensor.id), chart = sensor.id))
+            it.copy(appearance = it.appearance.copy(visibleMetrics = setOf(sensor.id), charts = listOf(ChartLane(ChartSource.History(sensor.id)))))
         }
         val store = object : ProfileStore {
             override val profiles = MutableStateFlow(ProfileCollection("one",
@@ -100,7 +100,7 @@ class CustomSensorFoundationTest {
         runCurrent()
         val duplicate = store.profiles.value.profiles.last()
         assertEquals(listOf(sensor), duplicate.content.appearance.registry.customSensors)
-        assertEquals(sensor.id, duplicate.content.appearance.chart)
+        assertEquals(sensor.id, duplicate.content.appearance.historyMetrics.firstOrNull())
         assertEquals("one", store.profiles.value.activeId)
         // The import carries a changed copy of the known sensor and one new sensor, both placed.
         val newcomer = CustomSensor(title = "New", shortLabel = "N", unit = MetricUnit.Milliamps)

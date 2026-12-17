@@ -12,7 +12,7 @@ class SensorRegistryTest {
         val content = ProfileContent().addCustomSensor(sensor)
         return content.copy(
             appearance = content.appearance.copy(
-                visibleMetrics = setOf(sensor.id), gauges = setOf(sensor.id), chart = sensor.id,
+                visibleMetrics = setOf(sensor.id), gauges = setOf(sensor.id), charts = listOf(ChartLane(ChartSource.History(sensor.id))),
                 ranges = mapOf(sensor.id to PlotRange(-100.0, 100.0)),
                 palette = PanelPalette(sensors = mapOf(sensor.id to SensorPalette(0xFF123456L, 0xFF654321L))),
                 readingTemplates = mapOf(sensor.id to "OEM: {value}"),
@@ -100,7 +100,7 @@ class SensorRegistryTest {
         assertNotEquals(custom.id, id)
         assertEquals(setOf(id), duplicate.appearance.visibleMetrics)
         assertEquals(setOf(id), duplicate.appearance.gauges)
-        assertEquals(id, duplicate.appearance.chart)
+        assertEquals(id, duplicate.appearance.historyMetrics.firstOrNull())
         assertEquals(original.appearance.ranges[custom.id], duplicate.appearance.ranges[id])
         assertEquals(original.appearance.palette.sensors[custom.id], duplicate.appearance.palette.sensors[id])
         assertEquals(original.appearance.readingTemplates[custom.id], duplicate.appearance.readingTemplates[id])
@@ -120,7 +120,7 @@ class SensorRegistryTest {
         assertEquals(PanelAppearance().order, deleted.appearance.order)
         assertEquals(setOf(PanelMetric.BatteryLevel), deleted.appearance.visibleMetrics)
         assertTrue(deleted.appearance.gauges.isEmpty())
-        assertNull(deleted.appearance.chart)
+        assertNull(deleted.appearance.historyMetrics.firstOrNull())
         assertTrue(deleted.appearance.ranges.isEmpty())
         assertTrue(deleted.appearance.palette.sensors.isEmpty())
         assertTrue(deleted.appearance.readingTemplates.isEmpty())

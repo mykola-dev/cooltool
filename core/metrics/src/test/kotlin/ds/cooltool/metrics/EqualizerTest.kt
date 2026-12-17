@@ -10,7 +10,7 @@ import org.junit.Test
 class EqualizerTest {
     @Test fun playbackAltProfilesKeepIndependentFftAndRequireNewSchema() {
         for (size in EqualizerFftSizes) {
-            val style = PanelAppearance(equalizer = true, equalizerSource = EqualizerSource.PlaybackAlt,
+            val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.Equalizer)), equalizerSource = EqualizerSource.PlaybackAlt,
                 equalizerFftSize = 2048, equalizerPlaybackFftSize = size)
             val profile = PanelProfile("alt", "Alt", content = ProfileContent(style))
             val document = ProfileCodec.export(profile)
@@ -71,18 +71,20 @@ class EqualizerTest {
         assertThrows(IllegalArgumentException::class.java) { microphonePower(FloatArray(100)) }
     }
 
-    @Test fun equalizerDoesNotRequestRememberedHistorySensorOrChangeCadences() {
-        val style = PanelAppearance(visibleMetrics = emptySet(), chart = PanelMetric.CpuSystem, equalizer = true)
-        assertTrue(style.hasChart)
-        assertNull(style.historyMetric)
+    @Test fun equalizerLaneRequestsNoSensorOrCadence() {
+        val style = PanelAppearance(visibleMetrics = emptySet(), charts = listOf(ChartLane(ChartSource.Equalizer)))
+        assertTrue(style.hasChart && style.hasEqualizer)
+        assertTrue(style.historyMetrics.isEmpty())
         assertTrue(style.samplingIntervals(SamplingSettings()).isEmpty())
         assertTrue(style.requestedMetrics.isEmpty())
-        assertEquals(PanelMetric.CpuSystem, style.copy(equalizer = false).historyMetric)
+        val mixed = style.withChartAdded(ChartSource.History(PanelMetric.CpuSystem))
+        assertEquals(listOf(PanelMetric.CpuSystem), mixed.historyMetrics)
+        assertEquals(setOf(PanelMetric.CpuSystem), mixed.samplingIntervals(SamplingSettings()).keys)
     }
 
-    @Test fun localAndPortableProfilesRetainEqSourceAndRememberedHistory() {
-        val style = PanelAppearance(visibleMetrics = emptySet(), chart = PanelMetric.MemoryAvailable,
-            equalizer = true, equalizerSource = EqualizerSource.Microphone)
+    @Test fun localAndPortableProfilesRetainEqSourceBesideAHistoryLane() {
+        val style = PanelAppearance(visibleMetrics = emptySet(), charts = listOf(ChartLane(ChartSource.History(PanelMetric.MemoryAvailable)),
+            ChartLane(ChartSource.Equalizer)), equalizerSource = EqualizerSource.Microphone)
         val profile = PanelProfile("eq", "Music", content = ProfileContent(appearance = style))
         val collection = ProfileCollection(profile.id, listOf(profile))
         assertEquals(collection, ProfileCodec.decodeCollection(ProfileCodec.encodeCollection(collection)))
@@ -90,22 +92,22 @@ class EqualizerTest {
     }
 
     @Test fun previousProfilesRetainTheirHistoryChoiceWithEqOff() {
-        val style = PanelAppearance(chart = PanelMetric.BatteryLevel)
+        val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.History(PanelMetric.BatteryLevel))))
         val restored = ProfileCodec.decode(ProfileCodec.export(PanelProfile("old", "Old", content = ProfileContent(style)))).content.appearance
         assertEquals(style, restored)
-        assertFalse(restored.equalizer)
+        assertFalse(restored.hasEqualizer)
         assertEquals(EqualizerSource.Playback, restored.equalizerSource)
     }
 
     @Test fun equalizerRetainsMainTypographyGaugeAndRedrawSettings() {
-        val style = PanelAppearance(equalizer = true, equalizerSource = EqualizerSource.Microphone,
+        val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.Equalizer)), equalizerSource = EqualizerSource.Microphone,
             font = PanelFont.entries.first { it != PanelFont.System }, cornerRadiusDp = 8f,
             chartMillis = 1500, textSpacingDp = 9,
             gaugeWidths = mapOf(PanelMetric.BatteryLevel to 1f))
         val profile = PanelProfile("merged", "Merged", content = ProfileContent(style))
         val encoded = ProfileCodec.export(profile)
         assertEquals(profile.content, ProfileCodec.decode(encoded).content)
-        val original = profile.copy(content = profile.content.copy(appearance = style.copy(equalizer = false,
+        val original = profile.copy(content = profile.content.copy(appearance = style.copy(charts = emptyList(),
             equalizerSource = EqualizerSource.Playback)))
     }
 
@@ -139,7 +141,7 @@ class EqualizerTest {
     }
 
     @Test fun spectrumSettingsRoundTripLocallyAndPortably() {
-        val style = PanelAppearance(equalizer = true, equalizerMinimumHz = 40,
+        val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.Equalizer)), equalizerMinimumHz = 40,
             equalizerMaximumHz = 16_000, equalizerSlopeTenthsDb = 45,
             equalizerFftSize = 8192, equalizerMillis = 225)
         val profile = PanelProfile("spectrum", "Spectrum", content = ProfileContent(style))
@@ -152,7 +154,7 @@ class EqualizerTest {
     }
 
     @Test fun decayPersistsPerProfileAndOldProfilesHaveNoDecay() {
-        val style = PanelAppearance(equalizer = true, equalizerDecayMillis = 1000)
+        val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.Equalizer)), equalizerDecayMillis = 1000)
         val profile = PanelProfile("decay", "Decay", content = ProfileContent(style))
         val collection = ProfileCollection(profile.id, listOf(profile))
         assertEquals(collection, ProfileCodec.decodeCollection(ProfileCodec.encodeCollection(collection)))

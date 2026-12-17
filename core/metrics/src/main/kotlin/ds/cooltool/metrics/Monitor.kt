@@ -6,8 +6,8 @@ import kotlinx.coroutines.flow.map
 /** Immutable enabled readings. Sampling and acquisition never happen in the renderer. */
 data class PanelSnapshot(
     val readings: Map<PanelMetric, MetricSample> = emptyMap(),
-    val chartMetric: PanelMetric? = null,
-    val history: List<ChartPoint> = emptyList(),
+    /** History of each sensor with a chart lane. */
+    val histories: Map<PanelMetric, List<ChartPoint>> = emptyMap(),
     val cpuMethod: CpuMethod = CpuMethod.KernelTime,
 )
 

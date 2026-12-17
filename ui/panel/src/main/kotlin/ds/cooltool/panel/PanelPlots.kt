@@ -18,6 +18,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.geometry.CornerRadius
@@ -50,7 +51,6 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.text.TextMeasurer
 import ds.cooltool.metrics.*
 
-private fun plotColor(metric: PanelMetric): Color = Color(0xFF000000.toInt() or defaultGaugeColor(metric))
 
 @Composable
 internal fun gaugeCellWidth(appearance: PanelAppearance, metric: PanelMetric? = null): Dp = with(LocalDensity.current) {
@@ -134,21 +134,31 @@ fun horizontalCaptionPixels(
     if (widest == 0) 0 else widest + GaugeIconGap.roundToPx()
 }
 
+/** The chart lanes, left to right, each as wide as its weight, [PanelAppearance.chartGapDp] apart. */
 @Composable
 internal fun BackgroundChart(
     snapshot: State<PanelSnapshot>, spectrum: State<EqualizerFrame>, appearance: PanelAppearance, modifier: Modifier,
 ) {
-    if (appearance.equalizer) {
-        EqualizerChart(spectrum.value, appearance, modifier)
-        return
+    if (appearance.charts.isEmpty()) return
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(appearance.chartGapDp.dp)) {
+        appearance.charts.forEach { lane ->
+            val color = Color(appearance.chartArgb(lane))
+            val laneModifier = Modifier.weight(lane.weight.toFloat()).fillMaxHeight().clipToBounds()
+            when (val source = lane.source) {
+                ChartSource.Equalizer -> EqualizerChart(spectrum.value, appearance, color, laneModifier)
+                is ChartSource.History -> HistoryChart(snapshot, appearance, source.metric, color, laneModifier)
+            }
+        }
     }
-    val metric = appearance.chart ?: return
+}
+
+@Composable
+private fun HistoryChart(
+    snapshot: State<PanelSnapshot>, appearance: PanelAppearance, metric: PanelMetric, color: Color, modifier: Modifier,
+) {
     val chartRange = remember(snapshot, metric, appearance) { snapshot.rangeFor(metric, appearance) }
     val chartHistory = remember(snapshot, metric) { snapshot.historyFor(metric) }
     val method by remember(snapshot, metric) { snapshot.methodFor(metric) }
-    val color = appearance.palette.chart?.let { Color(it) }
-        ?: plotColor(metric)
-    val chartAlpha = if (appearance.palette.chart != null) color.alpha else .4f
     val words = readingWords()
     val description = stringResource(R.string.chart_description,
         method?.let(words::method) ?: words.title(metric, appearance.registry))
@@ -156,7 +166,7 @@ internal fun BackgroundChart(
         val range = chartRange.value ?: return@Canvas
         val history = chartHistory.value
         if (history.isEmpty()) return@Canvas
-        val gradient = plotGradient(color.copy(alpha = chartAlpha), size.height)
+        val gradient = plotGradient(color, size.height)
         visibleHistorySticks(history, range, size.width, appearance.chartBarWidthDp.dp.toPx()).forEach { stick ->
             val bar = stick.bar
             val x = stick.centerX
@@ -169,7 +179,7 @@ internal fun BackgroundChart(
         }
         if (range.minimum < 0 && range.maximum > 0) {
             val y = (1 - range.fraction(0.0)).toFloat() * size.height
-            drawLine(color.copy(alpha = chartAlpha), Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
+            drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
         }
     }
 }
@@ -401,7 +411,7 @@ internal fun missingGaugeDots(width: Float, height: Float, cornerRadiusPx: Float
 private const val MissingGaugeAlpha = .5f
 
 /** Lightness only: never replace the selected alpha, including fully transparent colors. */
-private fun plotGradient(color: Color, height: Float): Brush = Brush.verticalGradient(
+fun plotGradient(color: Color, height: Float): Brush = Brush.verticalGradient(
     plotGradientColors(color),
     startY = 0f, endY = height.coerceAtLeast(1f),
 )
@@ -419,9 +429,7 @@ internal fun plotGradientColors(color: Color): List<Color> = listOf(
 
 
 @Composable
-private fun EqualizerChart(frame: EqualizerFrame, appearance: PanelAppearance, modifier: Modifier) {
-    val color = appearance.palette.chart?.let { Color(it) }
-        ?: Color(0x66000000 or DEFAULT_EQUALIZER_COLOR)
+private fun EqualizerChart(frame: EqualizerFrame, appearance: PanelAppearance, color: Color, modifier: Modifier) {
     val width = with(LocalDensity.current) { appearance.chartBarWidthDp.dp.toPx().coerceAtLeast(1f) }
     var pixelWidth by remember { mutableIntStateOf(0) }
     val count = ((pixelWidth + 1) / (width + 1)).toInt().coerceIn(0, 512)

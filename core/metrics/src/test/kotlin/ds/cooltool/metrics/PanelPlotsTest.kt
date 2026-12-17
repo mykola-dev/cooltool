@@ -19,10 +19,10 @@ class PanelPlotsTest {
     }
     @Test fun visibilityCanBeGaugeOnlyChartOnlyOrUnplacedWithoutInvalidPlots() {
         assertEquals(emptySet<PanelMetric>(), PanelAppearance(visibleMetrics = emptySet(), gauges = setOf(PanelMetric.BatteryLevel)).visibleMetrics)
-        PanelAppearance(visibleMetrics = emptySet(), chart = PanelMetric.MemoryAvailable)
+        PanelAppearance(visibleMetrics = emptySet(), charts = listOf(ChartLane(ChartSource.History(PanelMetric.MemoryAvailable))))
         assertTrue(PanelAppearance(visibleMetrics = emptySet()).samplingIntervals(SamplingSettings()).isEmpty())
         assertThrows(IllegalArgumentException::class.java) { PanelAppearance(gauges = setOf(PanelMetric.Clock)) }
-        assertThrows(IllegalArgumentException::class.java) { PanelAppearance(chart = PanelMetric.NetworkTransport) }
+        assertThrows(IllegalArgumentException::class.java) { PanelAppearance(charts = listOf(ChartLane(ChartSource.History(PanelMetric.NetworkTransport)))) }
     }
     @Test fun rangesClampOnlyTheVisualAndRequireFiniteOrderedBounds() {
         val range = PlotRange(-100.0, 100.0)

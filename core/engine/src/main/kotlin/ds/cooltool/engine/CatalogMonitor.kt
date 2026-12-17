@@ -176,16 +176,16 @@ class CatalogMonitor(
     }
 
     private val shared: Flow<PanelSnapshot> = flow {
-        val history = PanelHistory()
+        val histories = mutableMapOf<PanelMetric, PanelHistory>()
         var tickCount = 0L
         var lastSnapshot = PanelSnapshot()
         var lastReadings = emptyMap<PanelMetric, MetricSample>()
         var lastSampling: SamplingSettings? = null
         var resumeReadings = emptyMap<PanelMetric, MetricSample>()
         val derivations = DerivedReadings()
-        // The chart redraws on its own cadence, only while a chart is selected.
+        // The chart redraws on its own cadence, only while a lane shows a history.
         val ticks = combine(appearance, panelConsumers, interactive) { style, consumers, awake ->
-            style.chartMillis.takeIf { awake && consumers > 0 && style.historyMetric != null }
+            style.chartMillis.takeIf { awake && consumers > 0 && style.historyMetrics.isNotEmpty() }
         }.distinctUntilChanged().flatMapLatest { millis ->
             flow { emit(tickCount); if (millis == null) awaitCancellation() else while (true) { delay(millis); emit(++tickCount) } }
         }
@@ -229,9 +229,13 @@ class CatalogMonitor(
                 (capacityMetric(metric)?.let { current[it]?.plotValue() }?.takeIf { it > 0 }
                     ?.let { sample.copy(capacity = it) } ?: sample).shownAs(metric, style.amountShown(metric))
             }
-            val selected = style.historyMetric.takeIf { consumers > 0 && it !in style.disabledMetrics }
-            PanelSnapshot(displayed.filterKeys { it !in style.disabledMetrics }, selected,
-                history.update(selected, displayed, clock.millis(), tick), sampling.cpuMethod)
+            val selected = if (consumers > 0) style.historyMetrics.filter { it !in style.disabledMetrics } else emptyList()
+            // A sensor that leaves the chart releases its history; one that returns starts afresh.
+            histories.keys.retainAll(selected.toSet())
+            val now = clock.millis()
+            PanelSnapshot(displayed.filterKeys { it !in style.disabledMetrics },
+                selected.associateWith { histories.getOrPut(it, ::PanelHistory).update(it, displayed, now, tick) },
+                sampling.cpuMethod)
                 .also {
                     lastSnapshot = it
                     lastReadings = raw

@@ -46,7 +46,8 @@ class PanelRefinementTest {
         val style = original.copy(
             opacityPercent = 37, minimumHeightDp = 93, gaugeSpacingDp = 16f,
             textBlockPaddingDp = 0, textBlockVerticalPaddingDp = 7, colorGaugeCaptions = true, textSp = 64f,
-            palette = PanelPalette(background = 0L, chart = 0x40336699L,
+            charts = listOf(ChartLane(ChartSource.Equalizer, 0x40336699L)),
+            palette = PanelPalette(background = 0L,
                 sensors = mapOf(a to SensorPalette(0x12345678L, 0x80112233L))),
         )
         val profile = PanelProfile("test", "Test", content = ProfileContent(appearance = style))

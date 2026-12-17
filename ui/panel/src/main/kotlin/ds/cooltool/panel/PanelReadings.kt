@@ -31,7 +31,7 @@ internal fun State<PanelSnapshot>.rangeFor(metric: PanelMetric, appearance: Pane
     selectPanelValue { plotRange(metric, it.readings, appearance, it.cpuMethod) }
 
 internal fun State<PanelSnapshot>.historyFor(metric: PanelMetric) =
-    selectPanelValue { if (it.chartMetric == metric) it.history else emptyList() }
+    selectPanelValue { it.histories[metric].orEmpty() }
 
 internal fun State<PanelSnapshot>.methodFor(metric: PanelMetric) =
     selectPanelValue { it.readings[metric]?.cpuMethod }
