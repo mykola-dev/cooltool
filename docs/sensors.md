@@ -1,7 +1,7 @@
 # Built-in sensors
 
 Sensor details have **General**, **Label**, **Gauge** and **Chart** tabs with a
-shared master switch and reading header. Unsupported plot tabs are omitted.
+shared reading header and a master switch in **General**. Unsupported plot tabs are omitted.
 General retains source/measurement, shared appearance, scale, alerts and custom
 source editors. Sensor-list entries open General; Layout label/gauge cards open
 their matching tab, and a second tap on a selected chart opens Chart. Returning

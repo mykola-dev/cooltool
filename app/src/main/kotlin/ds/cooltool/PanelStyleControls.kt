@@ -36,8 +36,6 @@ internal fun PanelStyleControls(
         default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) {
         change(draft.copy(chartBarWidthDp = it))
     }
-    IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, enabled,
-        default = AppearanceDefaults.chartMillis, icon = CockpitIcon.Time) { change(draft.copy(chartMillis = it)) }
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.style_typography))
     CtDropdown(stringResource(R.string.style_font), draft.font, PanelFont.entries.map { CtOption(it, it.label(), fontFamily = it.family()) },
@@ -111,6 +109,12 @@ internal fun SensorDefaultControls(
 @Composable
 internal fun PanelMeasurementControls(draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     CollapsibleSettingsSection("layout.measurements", stringResource(R.string.measurements)) {
+        SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
+            default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
+            change(draft.copy(chartGapDp = it))
+        }
+        IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, enabled,
+            default = AppearanceDefaults.chartMillis, icon = CockpitIcon.Time) { change(draft.copy(chartMillis = it)) }
         GaugeWidthControl(draft, enabled, change)
         GaugeLengthControl(draft, enabled, change)
         SettingVernier(stringResource(R.string.gauge_spacing), draft.gaugeSpacingDp,

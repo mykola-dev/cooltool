@@ -54,10 +54,6 @@ internal fun SensorAppearanceControls(
     // Availability describes the last attempt, including Disabled. Enabling must allow a fresh attempt.
     val onlyChart = draft.charts.size == 1 && draft.charts.single().source == metric.chartSource() &&
         draft.visibleMetrics.isEmpty() && draft.gauges.isEmpty()
-    AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable && (!on || !onlyChart)) {
-        editor.change(draft.withSensorEnabled(metric, it))
-        onEnabledChange(it)
-    }
     val plot = supportsPlot(metric, draft.registry)
     val pages = SensorDetailPage.entries.filter { plot || it == SensorDetailPage.General || it == SensorDetailPage.Label }
     var page by rememberSaveable(metric) { mutableStateOf(initialPage.takeIf { it in pages } ?: SensorDetailPage.General) }
@@ -68,11 +64,15 @@ internal fun SensorAppearanceControls(
             SensorDetailPage.Gauge -> metric in draft.gauges
             SensorDetailPage.Chart -> draft.charts.any { it.source == metric.chartSource() }
             else -> false
-        }) " ·" else ""
+        }) " ●" else ""
     }, pages.indexOf(page).coerceAtLeast(0), { page = pages[it] }, enabled = editable)
     val tabState = rememberSaveableStateHolder()
     tabState.SaveableStateProvider(page.name) {
     if (page == SensorDetailPage.General) {
+    AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable && (!on || !onlyChart)) {
+        editor.change(draft.withSensorEnabled(metric, it))
+        onEnabledChange(it)
+    }
     source()
     if (hasAmountChoice(metric)) {
         val labels = if (metric == PanelMetric.CpuHeadroom) stringResource(R.string.amount_usage) to stringResource(R.string.amount_headroom)

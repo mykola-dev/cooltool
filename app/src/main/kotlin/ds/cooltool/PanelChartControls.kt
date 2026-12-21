@@ -79,12 +79,6 @@ internal fun PanelChartControls(
         // The selected lane's settings follow its cards directly.
         ChartColorControl(draft, lane.source, enabled, change)
     }
-    SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.chart_layout))
-    SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
-        default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
-        change(draft.copy(chartGapDp = it))
-    }
     if (choosing) ChartChooser(draft, enabled, othersShown, dismiss = { choosing = false }, change = change,
         added = { source, slot -> requestFor(source); selected = slot })
 }

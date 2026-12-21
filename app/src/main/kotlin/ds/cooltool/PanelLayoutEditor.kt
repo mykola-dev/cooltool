@@ -54,14 +54,13 @@ internal fun PanelLayoutEditor(
     draft: PanelAppearance, snapshot: State<PanelSnapshot>, enabled: Boolean, change: (PanelAppearance) -> Unit,
 ) {
     LayoutMetricStrip(draft, snapshot, gauge = true, enabled, change)
+    SettingsSectionHeader(stringResource(R.string.gauges_position))
+    ds.cooltool.cockpit.component.CtSegmented(GaugePlacementSegments, draft.gaugePlacement,
+        { change(draft.copy(gaugePlacement = it)) }, stringResource(R.string.gauges_position), fill = true, iconOnly = true, enabled = enabled)
     SettingsSectionDivider()
     LayoutMetricStrip(draft, snapshot, gauge = false, enabled, change)
     SettingsSectionDivider()
     PanelChartControls(draft, enabled, change)
-    SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.gauges_position))
-    ds.cooltool.cockpit.component.CtSegmented(GaugePlacementSegments, draft.gaugePlacement,
-        { change(draft.copy(gaugePlacement = it)) }, stringResource(R.string.gauges_position), fill = true, iconOnly = true, enabled = enabled)
     SettingsSectionDivider()
     PanelMeasurementControls(draft, enabled, change)
 }

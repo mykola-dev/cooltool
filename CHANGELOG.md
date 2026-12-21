@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Clearer sensor tabs and Layout measurements grouping.
 - Sensor detail tabs, Layout chart cards, five lanes with remembered settings, and shared-capture Audio RMS/Peak meters.
 - Percent charts always fill upward.
 - Multi-chart: up to five chart lanes side by side, each with its own source, color and width.
