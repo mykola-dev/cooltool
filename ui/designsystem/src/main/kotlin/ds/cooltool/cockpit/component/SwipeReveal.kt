@@ -47,9 +47,9 @@ data class CtSwipeAction(val label: String, val icon: CockpitIcon, val onClick: 
 private val SwipeActionWidth = 84.dp
 
 /**
- * A row that slides left to reveal [actions] underneath it, at its end. A leftward swipe opens it,
- * a rightward one (or a tap on the row) closes it; other gestures (vertical scroll, a pager's
- * rightward swipe, a long press) pass through. Choosing an action closes the row. [open] is
+ * A row that slides right to reveal [actions] underneath it, at its start. A rightward swipe opens
+ * it, a leftward one (or a tap on the row) closes it; other gestures (vertical scroll, a pager's
+ * leftward swipe, a long press) pass through. Choosing an action closes the row. [open] is
  * hoisted so a list keeps at most one row open. The actions are hidden from accessibility while
  * closed: callers offer the same actions as custom accessibility actions.
  */
@@ -70,11 +70,12 @@ fun CtSwipeReveal(
     val latestOpen = rememberUpdatedState(onOpenChange)
     val isOpen = rememberUpdatedState(open)
     val motion = Cockpit.motion
-    LaunchedEffect(open, revealPx) { offset.animateTo(if (open) -revealPx else 0f, motion.medium()) }
+    LaunchedEffect(open, revealPx) { offset.animateTo(if (open) revealPx else 0f, motion.medium()) }
     Box(modifier.clipToBounds()) {
         Row(Modifier.matchParentSize().then(if (open) Modifier else Modifier.clearAndSetSemantics { }),
-            horizontalArrangement = Arrangement.End) {
-            actions.forEach { action ->
+            horizontalArrangement = Arrangement.Start) {
+            // Mirrored: the first action sits next to the row, the last (Delete) at the outer edge.
+            actions.asReversed().forEach { action ->
                 val tint = if (action.critical) c.critical else c.fg
                 Column(
                     Modifier.width(SwipeActionWidth).fillMaxHeight()
@@ -102,19 +103,19 @@ fun CtSwipeReveal(
                     awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         var over = 0f
-                        // A closed row only takes leftward swipes, so a pager still gets rightward ones.
+                        // A closed row only takes rightward swipes, so a pager still gets leftward ones.
                         val drag = awaitHorizontalTouchSlopOrCancellation(down.id) { change, overSlop ->
-                            if (offset.value < 0f || overSlop < 0f) { over = overSlop; change.consume() }
+                            if (offset.value > 0f || overSlop > 0f) { over = overSlop; change.consume() }
                         } ?: return@awaitEachGesture
-                        var x = (offset.value + over).coerceIn(-revealPx, 0f)
+                        var x = (offset.value + over).coerceIn(0f, revealPx)
                         scope.launch { offset.snapTo(x) }
                         val ended = horizontalDrag(drag.id) { change ->
-                            x = (x + change.positionChange().x).coerceIn(-revealPx, 0f)
+                            x = (x + change.positionChange().x).coerceIn(0f, revealPx)
                             scope.launch { offset.snapTo(x) }
                             change.consume()
                         }
-                        val opened = ended && x < -revealPx / 2 || !ended && isOpen.value
-                        scope.launch { offset.animateTo(if (opened) -revealPx else 0f, motion.medium()) }
+                        val opened = ended && x > revealPx / 2 || !ended && isOpen.value
+                        scope.launch { offset.animateTo(if (opened) revealPx else 0f, motion.medium()) }
                         if (opened != isOpen.value) latestOpen.value(opened)
                     }
                 },

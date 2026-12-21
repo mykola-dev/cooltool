@@ -47,7 +47,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-internal enum class SensorsPage(@androidx.annotation.StringRes val title: Int) { General(R.string.page_general), Sensors(R.string.tab_sensors) }
+internal enum class SensorsPage(@androidx.annotation.StringRes val title: Int) { Sensors(R.string.tab_sensors), General(R.string.page_general) }
 
 /** Global defaults and the catalog have separate pages; per-sensor values are never bulk-replaced. */
 @Composable

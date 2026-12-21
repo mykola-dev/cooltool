@@ -16,8 +16,8 @@ chart, alerts, ranges and templates.
   placement. Deleting a sensor removes it from every profile atomically.
 - Custom sensors are listed under the built-in ones in Sensors and open the same
   sensor page, with Source, Extraction, Value and a live Source preview. **Add
-  custom sensor** creates an unbound sensor; delete and duplicate are in the
-  row's long-press menu, without confirmation.
+  custom sensor** creates an unbound sensor; a rightward swipe on the row
+  reveals Clone and Delete (no confirmation).
 - Edits save live. An invalid field shows its error and keeps the last valid
   definition running; text fields save when they lose focus. A sensor made from
   a preset offers **Reset to preset** once it differs.
