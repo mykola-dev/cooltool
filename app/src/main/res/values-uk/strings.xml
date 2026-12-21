@@ -191,7 +191,6 @@
     <string name="style_default_colors">Типові кольори</string>
     <string name="style_sensor_color">Колір сенсора</string>
     <string name="style_alert_color">Колір тривоги</string>
-    <string name="measurements">Розміри</string>
     <string name="gauge_spacing">Відстань між шкалами</string>
     <string name="text_padding_horizontal">Відступ тексту по горизонталі</string>
     <string name="text_padding_vertical">Відступ тексту по вертикалі</string>

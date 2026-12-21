@@ -198,7 +198,6 @@
     <string name="style_default_colors">Default colors</string>
     <string name="style_sensor_color">Sensor color</string>
     <string name="style_alert_color">Alert color</string>
-    <string name="measurements">Measurements</string>
     <string name="gauge_spacing">Gauge spacing</string>
     <string name="text_padding_horizontal">Horizontal text padding</string>
     <string name="text_padding_vertical">Vertical text padding</string>

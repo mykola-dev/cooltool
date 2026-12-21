@@ -62,8 +62,6 @@ internal fun PanelLayoutEditor(
     SettingsSectionHeader(stringResource(R.string.gauges_position))
     ds.cooltool.cockpit.component.CtSegmented(GaugePlacementSegments, draft.gaugePlacement,
         { change(draft.copy(gaugePlacement = it)) }, stringResource(R.string.gauges_position), fill = true, iconOnly = true, enabled = enabled)
-    SettingsSectionDivider()
-    PanelMeasurementControls(draft, enabled, change)
 }
 
 private val GaugePlacementSegments @Composable get() = listOf(

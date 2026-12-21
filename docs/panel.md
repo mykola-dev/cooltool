@@ -31,14 +31,11 @@ share widths across rows (minimum 32 dp of panel content).
   hold columns.
 - **Gauges position**: Left, Top, Bottom or Right of the labels. Left and Right
   add to the panel width; Top and Bottom share it. Its Layout control follows
-  the Charts cards, before Measurements.
+  the Charts cards and ends Layout.
 - Switching orientation animates the editor cards (shared elements; reduced
   motion switches at once).
 - Gauge captions (text, icon or none) stay visible in the editor even when live
   captions are off.
-
-**Layout › Measurements** orders its sliders by block: text paddings and
-spacings, gauge width, length and spacing, chart gap, then panel width and height.
 
 ## Readings and templates
 
@@ -52,10 +49,11 @@ sensor's format is its own `java.time` **Pattern** setting (default
 
 - **Typography**: panel font (System default, Chakra Petch, Share Tech Mono,
   Exo 2, JetBrains Mono, Oxanium, Rajdhani), text style, text size (1–64 sp)
-  and text outline with its color. The outline is drawn on the panel only,
-  never in the editor.
-- **Gauges**: captions, Match gauge color and corner radius (gauge bars only).
-- **Charts**: global bar width and chart opacity (default 60%).
+  and text outline with its color, then text paddings, line spacing and icon
+  spacing. The outline is drawn on the panel only, never in the editor.
+- **Gauges**: captions, Match gauge color, gauge width, length and spacing, and
+  corner radius (gauge bars only).
+- **Charts**: global bar width, chart gap and chart opacity (default 60%).
 - **Default colors** for sensors and alerts. Per-sensor colors inherit them
   until overridden.
 - **Panel**: width and height (Auto or exact, down to 1 dp), panel background,
@@ -91,9 +89,9 @@ side by side from left to right; each draws its own source in its own color.
 - A lane draws in its sensor's color (its own, else the plot color; the
   spectrum's default is its own), without that color's alpha, at the chart
   opacity: the source's own, else the global one (default 60%).
-- **Layout › Measurements** holds **Chart gap** (0–32 dp, half-dp steps, default 0).
-  **Sensors › General** holds the global history interval; **Style** holds global
-  bar width and chart opacity. A sensor's **Appearance** tab has its own width
+- **Style › Charts** holds global bar width, **Chart gap** (0–32 dp, half-dp
+  steps, default 0) and chart opacity; **Sensors › General** holds the global
+  history interval. A sensor's **Appearance** tab has its own width
   and opacity and **Advanced** its own interval, with a leftmost **Global**
   detent showing the resolved value. Opacity, interval and width are remembered
   per profile/source when removed or switched off; Reset resumes inheritance.

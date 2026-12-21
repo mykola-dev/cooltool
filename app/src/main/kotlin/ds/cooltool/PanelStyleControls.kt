@@ -18,14 +18,13 @@ import ds.cooltool.cockpit.component.CtSegmented
 import ds.cooltool.cockpit.component.CtSwitchRow
 import ds.cooltool.cockpit.component.CtSubheader
 import ds.cooltool.cockpit.icon.CockpitIcon
-import ds.cooltool.designsystem.CollapsibleSettingsSection
 import ds.cooltool.designsystem.ColorSettingRow
 import ds.cooltool.designsystem.SettingsSectionDivider
 import ds.cooltool.designsystem.SettingsSectionHeader
 import ds.cooltool.metrics.*
 import ds.cooltool.panel.family
 
-/** Visual treatment; card arrangement and measurements live in Layout. */
+/** Look and sizes of each panel block; card arrangement lives in Layout. */
 @Composable
 internal fun PanelStyleControls(
     draft: PanelAppearance, enabled: Boolean,
@@ -44,6 +43,20 @@ internal fun PanelStyleControls(
     }
     ColorSettingRow(stringResource(R.string.style_outline_color), draft.textOutlineArgb, DefaultTextOutlineArgb, enabled && draft.textOutlineDp > 0f,
         icon = CockpitIcon.Palette) { change(draft.copy(textOutlineArgb = it)) }
+    SettingVernier(stringResource(R.string.text_padding_horizontal), draft.textBlockPaddingDp, 0..24, enabled,
+        default = AppearanceDefaults.textBlockPaddingDp, live = true, icon = CockpitIcon.Spacing) {
+        change(draft.withTextPadding(it, draft.textBlockVerticalPaddingDp))
+    }
+    SettingVernier(stringResource(R.string.text_padding_vertical), draft.textBlockVerticalPaddingDp, 0..24, enabled,
+        default = AppearanceDefaults.textBlockVerticalPaddingDp, live = true, icon = CockpitIcon.SpacingVertical) {
+        change(draft.withTextPadding(draft.textBlockPaddingDp, it))
+    }
+    SettingVernier(stringResource(R.string.text_spacing_vertical), draft.textSpacingDp, 0..24, enabled,
+        default = AppearanceDefaults.textSpacingDp, live = true, icon = CockpitIcon.SpacingVertical) { change(draft.copy(textSpacingDp = it)) }
+    SettingVernier(stringResource(R.string.icon_spacing), draft.iconSpacingPercent, 0..MaxIconSpacingPercent, enabled,
+        default = AppearanceDefaults.iconSpacingPercent, unit = "%", live = true, step = 5, icon = CockpitIcon.Spacing) {
+        change(draft.copy(iconSpacingPercent = it))
+    }
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.gauges))
     CtSubheader(stringResource(R.string.style_gauge_captions))
@@ -54,6 +67,10 @@ internal fun PanelStyleControls(
     ), draft.gaugeCaption, { change(draft.copy(gaugeCaption = it)) }, stringResource(R.string.style_gauge_captions), fill = true, enabled = enabled)
     CtSwitchRow(stringResource(R.string.style_match_gauge_color), draft.colorGaugeCaptions, { change(draft.copy(colorGaugeCaptions = it)) },
         enabled = enabled && draft.gaugeCaption != GaugeCaption.None)
+    GaugeWidthControl(draft, enabled, change)
+    GaugeLengthControl(draft, enabled, change)
+    SettingVernier(stringResource(R.string.gauge_spacing), draft.gaugeSpacingDp,
+        0..16, enabled, default = AppearanceDefaults.gaugeSpacingDp, icon = CockpitIcon.Spacing) { change(draft.copy(gaugeSpacingDp = it)) }
     SettingVernier(stringResource(R.string.style_corner_radius), draft.cornerRadiusDp, 0..48, enabled,
         default = AppearanceDefaults.cornerRadiusDp, live = true, icon = CockpitIcon.Corner) {
         change(draft.copy(cornerRadiusDp = it))
@@ -64,12 +81,17 @@ internal fun PanelStyleControls(
         default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) {
         change(draft.copy(chartBarWidthDp = it))
     }
+    SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
+        default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
+        change(draft.copy(chartGapDp = it))
+    }
     SettingVernier(stringResource(R.string.chart_opacity), draft.chartOpacityPercent, 0..100, enabled,
         default = DefaultChartOpacityPercent, unit = "%", live = true, step = 5, icon = CockpitIcon.Opacity) {
         change(draft.copy(chartOpacityPercent = it))
     }
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.style_panel))
+    PanelLayoutControls(draft, enabled, change)
     PanelBackgroundColorControl(draft, enabled, change)
     SettingVernier(stringResource(R.string.style_opacity), draft.opacityPercent, 0..100, enabled,
         default = AppearanceDefaults.opacityPercent, unit = "%", live = true,
@@ -106,36 +128,5 @@ internal fun SensorDefaultControls(
     }
     ColorSettingRow(stringResource(R.string.style_alert_color), draft.palette.alert, DefaultAlertArgb, enabled, icon = CockpitIcon.Alert) {
         change(draft.copy(palette = draft.palette.copy(alert = it)))
-    }
-}
-
-/** Sizes and gaps of the panel's blocks, under the card editors on Layout. */
-@Composable
-internal fun PanelMeasurementControls(draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit) {
-    CollapsibleSettingsSection("layout.measurements", stringResource(R.string.measurements)) {
-        // Text, then gauges, then chart, then the whole panel.
-        SettingVernier(stringResource(R.string.text_padding_horizontal), draft.textBlockPaddingDp, 0..24, enabled,
-            default = AppearanceDefaults.textBlockPaddingDp, live = true, icon = CockpitIcon.Spacing) {
-            change(draft.withTextPadding(it, draft.textBlockVerticalPaddingDp))
-        }
-        SettingVernier(stringResource(R.string.text_padding_vertical), draft.textBlockVerticalPaddingDp, 0..24, enabled,
-            default = AppearanceDefaults.textBlockVerticalPaddingDp, live = true, icon = CockpitIcon.SpacingVertical) {
-            change(draft.withTextPadding(draft.textBlockPaddingDp, it))
-        }
-        SettingVernier(stringResource(R.string.text_spacing_vertical), draft.textSpacingDp, 0..24, enabled,
-            default = AppearanceDefaults.textSpacingDp, live = true, icon = CockpitIcon.SpacingVertical) { change(draft.copy(textSpacingDp = it)) }
-        SettingVernier(stringResource(R.string.icon_spacing), draft.iconSpacingPercent, 0..MaxIconSpacingPercent, enabled,
-            default = AppearanceDefaults.iconSpacingPercent, unit = "%", live = true, step = 5, icon = CockpitIcon.Spacing) {
-            change(draft.copy(iconSpacingPercent = it))
-        }
-        GaugeWidthControl(draft, enabled, change)
-        GaugeLengthControl(draft, enabled, change)
-        SettingVernier(stringResource(R.string.gauge_spacing), draft.gaugeSpacingDp,
-            0..16, enabled, default = AppearanceDefaults.gaugeSpacingDp, icon = CockpitIcon.Spacing) { change(draft.copy(gaugeSpacingDp = it)) }
-        SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
-            default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
-            change(draft.copy(chartGapDp = it))
-        }
-        PanelLayoutControls(draft, enabled, change)
     }
 }
