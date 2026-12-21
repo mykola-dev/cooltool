@@ -97,6 +97,7 @@ internal fun SensorAppearanceControls(
                     else draft.amounts + (metric to amount)))
             }, stringResource(R.string.amount_show), fill = true, enabled = editable)
     }
+    DisplayUnitControls(draft, metric, editable, editor::change)
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.appearance))
     name()
@@ -129,7 +130,6 @@ internal fun SensorAppearanceControls(
     }
     ReadingTemplateControls(draft, editable, metric, editor::change)
     TextStateSection(draft, metric, editable, editor::change)
-    DisplayUnitControls(draft, metric, editable, editor::change)
     textUnits()
     }
     if (page == SensorDetailPage.Gauge && plot) {
