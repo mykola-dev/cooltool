@@ -78,7 +78,6 @@ internal fun AlertSection(
         if (!metric.isCustom) return
         SettingsSectionHeader(stringResource(R.string.alert))
         ds.cooltool.cockpit.component.CtHelp(stringResource(R.string.alert_needs_range))
-        SettingsSectionDivider()
         return
     }
     val alert = draft.alert(metric)
@@ -95,7 +94,6 @@ internal fun AlertSection(
         draft.palette.alertArgb(), enabled && !alert.off, icon = ds.cooltool.cockpit.icon.CockpitIcon.Alert) {
         change(draft.withSensorColor(metric, SensorColorChannel.Alert, it))
     }
-    SettingsSectionDivider()
 }
 
 /** Where a wheel's Off detent (a null value) sits: before the lowest or after the highest value. */

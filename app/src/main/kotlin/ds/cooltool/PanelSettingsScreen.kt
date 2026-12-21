@@ -42,7 +42,7 @@ internal enum class PanelPage(@androidx.annotation.StringRes val title: Int) {
 private const val PreloadDelayMillis = 300L
 
 internal enum class SensorDetailPage(val title: Int) {
-    General(R.string.page_general), Label(R.string.place_label), Gauge(R.string.gauge), Chart(R.string.page_chart)
+    Sensor(R.string.page_sensor), Appearance(R.string.appearance), Advanced(R.string.tab_advanced)
 }
 
 internal val LocalOpenSensorSettings = staticCompositionLocalOf<(PanelMetric, SensorDetailPage) -> Unit> { { _, _ -> } }

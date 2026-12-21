@@ -21,8 +21,9 @@ internal fun ChartColorControl(draft: PanelAppearance, source: ChartSource, enab
     }
 }
 
+/** Show chart (or spectrum); at capacity it is disabled and says so. */
 @Composable
-internal fun SensorChartControls(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
+internal fun SensorChartToggle(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     val source = metric.chartSource()
     val index = draft.charts.indexOfFirst { it.source == source }
     val canRemove = draft.charts.size > 1 || draft.visibleMetrics.isNotEmpty() || draft.gauges.isNotEmpty()
@@ -36,24 +37,14 @@ internal fun SensorChartControls(draft: PanelAppearance, metric: PanelMetric, en
         }
     }, subtitle = if (full) stringResource(R.string.chart_lanes_full) else null,
         enabled = enabled && !full && (index < 0 || canRemove))
+}
+
+/** This source's chart color and bar width. */
+@Composable
+internal fun SensorChartLook(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
+    val source = metric.chartSource()
     ChartColorControl(draft, source, enabled, change)
     val setting = draft.chartSettings(source)
-    if (metric == PanelMetric.Audio) {
-        EqualizerIntervalVernier(draft.equalizerMillis, enabled) { change(draft.copy(equalizerMillis = it)) }
-    } else {
-        val stops = (listOf(250L, 500L, 1_000L, 2_000L, 5_000L, 10_000L, 30_000L, 60_000L) +
-            listOfNotNull(setting.intervalMillis)).distinct().sorted()
-        val stored = setting.intervalMillis?.let { stops.indexOf(it) + 1 } ?: 0
-        var value by remember(stored, stops) { mutableIntStateOf(stored) }
-        val global = stringResource(R.string.value_global_number)
-        fun label(millis: Long) = if (millis < 1000) "$millis ms" else "${millis / 1000.0} s"
-        Vernier(value.toFloat(), { value = it.roundToInt().coerceIn(0, stops.size) }, stringResource(R.string.chart_update_interval),
-            range = VernierRange(0f, stops.size.toFloat()), default = 0f, enabled = enabled, pxPerStep = 20.dp,
-            formatter = { v -> v.roundToInt().let { if (it == 0) global.format(label(draft.chartMillis)) else label(stops[it - 1]) } },
-            icon = CockpitIcon.Time, onValueChangeFinished = {
-                if (value != stored) change(draft.withChartSettings(source, setting.copy(intervalMillis = stops.getOrNull(value - 1))))
-            })
-    }
     val storedWidth = setting.barWidthDp ?: 0f
     var width by remember(storedWidth) { mutableFloatStateOf(storedWidth) }
     val global = stringResource(R.string.value_global_number)
@@ -63,8 +54,32 @@ internal fun SensorChartControls(draft: PanelAppearance, metric: PanelMetric, en
         onValueChangeFinished = {
             if (width != storedWidth) change(draft.withChartSettings(source, setting.copy(barWidthDp = width.takeIf { it > 0f })))
         })
-    if (metric == PanelMetric.Audio) EqualizerControls(draft, enabled, change, general = false)
-    else LocalChartPanelSpace.current?.takeIf { it.panelWidthPx > 0 }?.let { geometry ->
+}
+
+/** History interval with its visible duration, or the spectrum's capture settings. */
+@Composable
+internal fun SensorChartTiming(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
+    val source = metric.chartSource()
+    val index = draft.charts.indexOfFirst { it.source == source }
+    val setting = draft.chartSettings(source)
+    if (metric == PanelMetric.Audio) {
+        EqualizerIntervalVernier(draft.equalizerMillis, enabled) { change(draft.copy(equalizerMillis = it)) }
+        EqualizerControls(draft, enabled, change, general = false)
+        return
+    }
+    val stops = (listOf(250L, 500L, 1_000L, 2_000L, 5_000L, 10_000L, 30_000L, 60_000L) +
+        listOfNotNull(setting.intervalMillis)).distinct().sorted()
+    val stored = setting.intervalMillis?.let { stops.indexOf(it) + 1 } ?: 0
+    var value by remember(stored, stops) { mutableIntStateOf(stored) }
+    val global = stringResource(R.string.value_global_number)
+    fun label(millis: Long) = if (millis < 1000) "$millis ms" else "${millis / 1000.0} s"
+    Vernier(value.toFloat(), { value = it.roundToInt().coerceIn(0, stops.size) }, stringResource(R.string.chart_update_interval),
+        range = VernierRange(0f, stops.size.toFloat()), default = 0f, enabled = enabled, pxPerStep = 20.dp,
+        formatter = { v -> v.roundToInt().let { if (it == 0) global.format(label(draft.chartMillis)) else label(stops[it - 1]) } },
+        icon = CockpitIcon.Time, onValueChangeFinished = {
+            if (value != stored) change(draft.withChartSettings(source, setting.copy(intervalMillis = stops.getOrNull(value - 1))))
+        })
+    LocalChartPanelSpace.current?.takeIf { it.panelWidthPx > 0 }?.let { geometry ->
         val lane = draft.charts.getOrNull(index)
         if (lane != null) {
             val available = geometry.panelWidthPx - draft.chartGapDp * geometry.density * (draft.charts.size - 1)

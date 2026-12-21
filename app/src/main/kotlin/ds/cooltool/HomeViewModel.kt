@@ -38,7 +38,7 @@ internal class HomeViewModel(private val savedState: SavedStateHandle) : ViewMod
     var sensorMetric: PanelMetric?
         get() = selectedSensor
         set(value) { selectedSensor = value; savedState["sensorMetric"] = value?.storageKey }
-    var sensorPage by mutableStateOf(SensorDetailPage.General)
+    var sensorPage by mutableStateOf(SensorDetailPage.Sensor)
     val permission = savedState.getStateFlow("overlayPermissionStep", PermissionStep.Idle)
     var permissionStep: PermissionStep
         get() = permission.value

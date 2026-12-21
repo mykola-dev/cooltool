@@ -97,6 +97,7 @@
     <string name="page_chart">Графік</string>
     <string name="page_position">Позиція</string>
     <string name="page_general">Загальні</string>
+    <string name="page_sensor">Сенсор</string>
     <string name="action_back">Назад</string>
     <string name="power_attached">Панель працює</string>
     <string name="power_suspended">Служба панелі працює; вікно призупинено</string>

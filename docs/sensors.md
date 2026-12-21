@@ -1,20 +1,23 @@
 # Built-in sensors
 
-Sensor details have **General**, **Label**, **Gauge** and **Chart** tabs with a
-shared reading header and a master switch in **General**. Unsupported plot tabs are omitted.
-General retains source/measurement, units, shared appearance, scale, alerts and
-custom source editors; Label keeps only text choices such as the CPU raw/percent text. Sensor-list entries open General; Layout label/gauge cards open
-their matching tab, and a second tap on a selected chart opens Chart. Returning
-to Layout preserves its card selection and scroll. Enabled presentation tabs
-have a compact dot beside their title. Audio uses the same details structure;
-see [Audio and spectrum](panel.md#equalizer).
+Sensor details have three tabs under a shared reading header:
 
-Detail tabs use the same full-width fixed tab strip as the main screens; only
-their settings content scrolls. Label and Gauge omit duplicate section titles.
+- **Sensor**: the master switch, Show label / gauge / chart, source, Used or
+  Available, units, scale, alerts and a custom sensor's source editor.
+- **Appearance**: name, icon, short label and color, then Label (template, text
+  states, CPU raw/percent text), Gauge (width) and Chart (color, bar width).
+- **Advanced**: measurement interval and source details, chart update interval
+  with its visible duration; for Audio, spectrum capture and the RMS/Peak meter.
+
+Plot-only controls are omitted for text sensors. Sensor-list entries open
+Sensor; Layout label, gauge and chart cards open Appearance. Returning to Layout
+preserves its card selection and scroll. Audio uses the same details structure;
+see [Audio and spectrum](panel.md#equalizer). Detail tabs use the same
+full-width fixed tab strip as the main screens; only their content scrolls.
 
 **Sensors › General** holds global sampling controls and the global chart update
 interval. The chart interval adds history slots independently of sampling;
-individual Chart tabs can override it.
+a sensor's Advanced tab can override it.
 
 The catalog lives in `MetricCatalog` (`:core:metrics`). Each sensor has a stable
 storage key, a short label, a unit, a recommended and a minimum interval, and a

@@ -45,7 +45,7 @@ internal fun SensorSettingsScreen(
     setActiveGnss: (Boolean) -> Unit,
     /** Collected once by the host, which also shows it in the top bar. */
     reading: State<MetricSample>,
-    initialPage: SensorDetailPage = SensorDetailPage.General,
+    initialPage: SensorDetailPage = SensorDetailPage.Sensor,
     status: @Composable () -> Unit = {},
     selectDocument: () -> Unit = {},
     /** Opens Sensors › General, where the Process run interval lives. */
@@ -83,7 +83,7 @@ internal fun SensorSettingsScreen(
         },
         textUnits = { if (metric == PanelMetric.CpuSystem) CpuUnitsControls(sampling, samplingEditor, enabled) },
         measurement = { if (metric != PanelMetric.Audio) SensorMeasurementControls(sampling, samplingEditor, metric, reading, enabled, registry, openGeneral) },
-        advanced = {
+        customSource = {
             if (metric.isCustom) CustomSensorControls(metric, appearance, appearanceEditor, enabled, selectDocument, previewCustom, customFields)
         },
         name = { if (metric.isCustom) CustomNameField(metric, appearance, appearanceEditor, enabled) },

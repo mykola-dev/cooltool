@@ -514,13 +514,13 @@ class MainActivity : ComponentActivity() {
                             CompositionLocalProvider(LocalBottomBarInset provides insets.calculateBottomPadding()) {
                             SensorsSettingsScreen(
                                  appearance, graph.appearanceEditor, sampling, graph.samplingEditor, settingsEnabled,
-                                 openSensor = { model.sensorPage = SensorDetailPage.General; model.sensorMetric = it },
+                                 openSensor = { model.sensorPage = SensorDetailPage.Sensor; model.sensorMetric = it },
                                  requestedPage = model.requestedSensorsPage,
                                  pageShown = { model.requestedSensorsPage = null },
                                  catalog = graph.monitor.catalog,
                                  addCustom = {
                                      ds.cooltool.custom.CustomSensorActions.create(graph.appearanceEditor)
-                                         ?.let { model.sensorPage = SensorDetailPage.General; model.sensorMetric = it }
+                                         ?.let { model.sensorPage = SensorDetailPage.Sensor; model.sensorMetric = it }
                                  },
                                  deleteCustom = { id ->
                                      ds.cooltool.custom.CustomSensorActions.delete(id, graph.appearanceEditor,

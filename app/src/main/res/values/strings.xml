@@ -104,6 +104,7 @@
     <string name="page_chart">Chart</string>
     <string name="page_position">Position</string>
     <string name="page_general">General</string>
+    <string name="page_sensor">Sensor</string>
     <string name="action_back">Back</string>
     <string name="power_attached">Panel running</string>
     <string name="power_suspended">Panel service running; window suspended</string>

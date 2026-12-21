@@ -78,7 +78,7 @@ side by side from left to right; each draws its own source in its own color.
   The last lane cannot be removed while the panel has no labels or gauges.
 - Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
   its **Chart color** follows the cards. A second tap on any selected lane opens
-  its sensor's **Chart** tab, including Audio. Sources change through the + checklist.
+  its sensor's **Appearance** tab, including Audio. Sources change through the + checklist.
   At five lanes, unchecked sources in the checklist and a sensor's **Show chart**
   switch are disabled; the switch says the maximum is reached. A long press
   lifts a lane to reorder it or drop it on the trash.
@@ -90,8 +90,8 @@ side by side from left to right; each draws its own source in its own color.
   is its own color. Colors keep their alpha.
 - **Layout › Measurements** holds **Chart gap** (0–32 dp, half-dp steps, default 0).
   **Sensors › General** holds the global history interval; **Style** holds global
-  bar width. A sensor's **Chart** tab has
-  its own interval and width, with a leftmost **Global** detent showing the
+  bar width. A sensor's **Appearance** tab has its own width and **Advanced**
+  its own interval, with a leftmost **Global** detent showing the
   resolved value. Color (including alpha), interval and width are remembered
   per profile/source when removed or switched off; Reset resumes inheritance.
   Both color entry points edit the same value.
@@ -104,7 +104,7 @@ side by side from left to right; each draws its own source in its own color.
   bars grow from the bottom (0%) to the top (100%), including signal and
   temperature sensors whose native ranges contain negative values. **Chart update
   interval** sets how often each history lane adds a slot (it holds the current
-  reading), independently of sampling and other lanes. The sensor's Chart tab
+  reading), independently of sampling and other lanes. The sensor's Advanced tab
   alone shows approximate visible duration using the running panel's measured
   width, lane weights, pixel gap and bar width; unknown geometry is omitted.
   A sensor that leaves the chart releases
@@ -134,9 +134,9 @@ Bass is on the left.
   captured. Only players that allow capture are included.
 - Nothing is recorded: only the latest spectrum is kept.
 
-Audio is also a sensor entry. **General** owns source/access settings; **Label**
-and **Gauge** enable its numeric level and meter. **Gauge** selects RMS or Peak
-and a separate linear release time (immediate attack). PCM backends use
+Audio is also a sensor entry. **Sensor** owns source/access settings and the
+Show label / gauge / spectrum switches; **Advanced** holds spectrum capture and
+selects RMS or Peak with a separate linear release time (immediate attack). PCM backends use
 unwindowed samples; Playback uses Android's optional
 [peak/RMS measurements](https://developer.android.com/reference/android/media/audiofx/Visualizer#MEASUREMENT_MODE_PEAK_RMS).
 Levels are percent of digital full-scale amplitude, not acoustic dB SPL.

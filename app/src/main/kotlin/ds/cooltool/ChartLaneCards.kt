@@ -225,7 +225,7 @@ internal fun ChartLaneCards(
                                         // A tap selects; a second tap on the selected sensor lane opens its settings.
                                         .clickable(enabled, onClickLabel = if (index == selected)
                                             sensorSettingsLabel else selectLabel, role = Role.Button) {
-                                            if (index == selected) openSensor(lane.metric ?: PanelMetric.Audio, SensorDetailPage.Chart) else select(index)
+                                            if (index == selected) openSensor(lane.metric ?: PanelMetric.Audio, SensorDetailPage.Appearance) else select(index)
                                         }
                                         .semantics {
                                             this.selected = index == selected

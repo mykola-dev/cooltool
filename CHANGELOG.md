@@ -4,7 +4,7 @@
 
 - Aligned sensor detail tabs, ready-to-edit custom alert ranges, Style Charts under Gauges.
 - No replace dialog at five charts; adding is disabled instead.
-- Units moved to the sensor General tab.
+- Sensor details regrouped into Sensor, Appearance and Advanced tabs.
 - Global chart interval in Sensors.
 - Clearer sensor tabs and Layout measurements grouping.
 - Sensor detail tabs, Layout chart cards, five lanes with remembered settings, and shared-capture Audio RMS/Peak meters.
