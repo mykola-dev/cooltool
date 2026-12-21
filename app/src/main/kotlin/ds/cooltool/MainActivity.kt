@@ -234,6 +234,10 @@ class MainActivity : ComponentActivity() {
             // The GNSS sensor page requests GPS itself, only while it is visible; elsewhere
             // (the sensor list included) GNSS is observed, and the panel owns the active service.
             val gnssPageOpen = model.sensorMetric == PanelMetric.GnssSatellites && !model.profilesOpen
+            androidx.lifecycle.compose.LifecycleStartEffect(Unit) {
+                graph.appVisible.value = true
+                onStopOrDispose { graph.appVisible.value = false }
+            }
             androidx.lifecycle.compose.LifecycleStartEffect(gnssPageOpen) {
                 graph.gnssSource.foreground.value = gnssPageOpen
                 onStopOrDispose { graph.gnssSource.foreground.value = false }

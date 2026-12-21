@@ -354,5 +354,7 @@ private fun convertedParts(
         DisplayUnit.MiBPerSecond -> format(value / 1024, 1) to unit.label
         DisplayUnit.Percent -> (percentRange ?: sample.capacity?.takeIf { it > 0 }?.let { PlotRange(0.0, it) })
             ?.let { format(100 * it.fraction(value), 0) to unit.label } ?: ("—" to "")
+        // Silence has no finite level: minus infinity, never a made-up floor.
+        DisplayUnit.Dbfs -> (if (value > 0) format(percentDbfs(value), 1) else "−∞") to unit.label
     }
 }

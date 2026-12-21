@@ -75,7 +75,10 @@ class PanelService : Service() {
                     if (style.equalizerSource == EqualizerSource.PlaybackAlt) style.equalizerPlaybackFftSize else style.equalizerFftSize,
                     style.equalizerMillis.toLong())
             }.distinctUntilChanged().collectLatest { (source, visible, _, fftSize, intervalMillis) ->
-                if (source == null) graph.panelControl.reportEqualizer(EqualizerFrame())
+                // Clear only what this service published: an app screen may own the capture now.
+                val owned = graph.panelControl.serviceAudio.value
+                graph.panelControl.reportServiceAudio(source != null && visible)
+                if (source == null && owned) graph.panelControl.reportEqualizer(EqualizerFrame())
                 if (source != EqualizerSource.PlaybackAlt || !visible) endProjection()
                 if (source == null) {
                     if (promoted && microphoneType) promote(false)
@@ -316,7 +319,7 @@ class PanelService : Service() {
 
     private fun detachWindow() {
         audioVisible.value = false
-        graph.panelControl.reportEqualizer(EqualizerFrame())
+        if (graph.panelControl.serviceAudio.value) graph.panelControl.reportEqualizer(EqualizerFrame())
         window?.close()
         window = null
     }
@@ -362,6 +365,7 @@ class PanelService : Service() {
 
     override fun onDestroy() {
         audioScope.cancel()
+        graph.panelControl.reportServiceAudio(false)
         release()
         graph.panelControl.report(terminalState)
         super.onDestroy()

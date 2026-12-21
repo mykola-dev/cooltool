@@ -141,15 +141,16 @@ internal fun SensorAppearanceControls(
     }
     if (page == SensorDetailPage.Advanced) {
     measurement()
+    // Audio's capture interval, level mode and release drive its text, gauge and spectrum alike.
+    if (metric == PanelMetric.Audio) {
+        SettingsSectionHeader(stringResource(R.string.measurement))
+        EqualizerIntervalVernier(draft.equalizerMillis, editable) { editor.change(draft.copy(equalizerMillis = it)) }
+        AudioLevelControls(draft, editable, editor::change)
+    }
     if (plot) {
-        if (metric != PanelMetric.Audio) SettingsSectionDivider()
+        SettingsSectionDivider()
         SettingsSectionHeader(stringResource(R.string.page_chart))
         SensorChartTiming(draft, metric, editable, editor::change)
-        if (metric == PanelMetric.Audio) {
-            SettingsSectionDivider()
-            SettingsSectionHeader(stringResource(R.string.gauge))
-            AudioLevelControls(draft, editable, editor::change)
-        }
     }
     sourceDetails?.let {
         SettingsSectionDivider()

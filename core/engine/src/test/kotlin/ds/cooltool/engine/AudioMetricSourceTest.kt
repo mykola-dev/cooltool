@@ -13,18 +13,14 @@ class AudioMetricSourceTest {
     @Test fun sourceUsesSharedFramesAndNeverInventsMissingLevels() = runTest {
         val frames = MutableStateFlow(EqualizerFrame(source = EqualizerSource.Microphone))
         val style = MutableStateFlow(PanelAppearance(equalizerSource = EqualizerSource.Microphone, audioLevelDecayMillis = 0))
-        val source = AudioMetricSource(frames, style, MonotonicClock { testScheduler.currentTime })
+        val demanded = MutableStateFlow(false)
+        val source = AudioMetricSource(frames, style, MonotonicClock { testScheduler.currentTime }, demanded)
         var latest = MetricSample()
-        backgroundScope.launch { source.frames(MutableStateFlow(SourceRequest())).collect { latest = it.getValue(PanelMetric.Audio) } }
+        val reading = backgroundScope.launch { source.frames(MutableStateFlow(SourceRequest())).collect { latest = it.getValue(PanelMetric.Audio) } }
         runCurrent()
-        // No capture session is an explicit Off state, never an endless wait.
-        assertEquals(SampleState.Unavailable, latest.state)
-        assertEquals(Brief.Off, latest.brief)
-        assertEquals(ProblemKind.AudioNeedsPanel, latest.problem?.kind)
+        // Collection is the demand an app screen's capture follows.
+        assertTrue(demanded.value)
         assertNull(latest.value)
-        frames.value = EqualizerFrame(EqualizerSource.Microphone, EqualizerState.Waiting)
-        runCurrent()
-        assertEquals(SampleState.Waiting, latest.state)
         frames.value = EqualizerFrame(EqualizerSource.Microphone, EqualizerState.Ready, level = AudioLevel(.25f, .75f))
         runCurrent()
         assertEquals(MetricValue.Number(25.0), latest.value)
@@ -42,5 +38,8 @@ class AudioMetricSourceTest {
         style.value = style.value.copy(equalizerSource = EqualizerSource.Playback)
         runCurrent()
         assertEquals(SampleState.Waiting, latest.state)
+        reading.cancel()
+        runCurrent()
+        assertFalse(demanded.value)
     }
 }

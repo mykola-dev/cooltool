@@ -192,7 +192,7 @@ internal fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change:
 
 @Composable
 internal fun EqualizerIntervalVernier(millis: Int, enabled: Boolean, select: (Int) -> Unit) {
-    EqualizerValueVernier(stringResource(R.string.chart_update_interval), millis, EqualizerIntervals,
+    EqualizerValueVernier(stringResource(R.string.update_interval), millis, EqualizerIntervals,
         EQUALIZER_INTERVAL_MILLIS.toInt(), enabled, CockpitIcon.Time, { "$it ms" }, select)
 }
 

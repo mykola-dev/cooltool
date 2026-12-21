@@ -90,7 +90,6 @@
     <string name="problem_playback_consent_required">Playback capture consent required</string>
     <string name="problem_microphone_retry">Open Settings and retry to enable microphone capture</string>
     <string name="problem_audio_service_retry">Audio service could not start. Retry from Settings.</string>
-    <string name="problem_audio_needs_panel">Audio is captured only while the panel shows it</string>
     <string name="problem_not_web_address">Not a valid web address</string>
     <string name="problem_start_with_http">Start with http:// or https://</string>
     <string name="problem_enter_host_name">Enter a host name</string>

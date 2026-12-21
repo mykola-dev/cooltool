@@ -126,26 +126,30 @@ Bass is on the left.
 - Settings: frequency range (20 Hz–20 kHz, log detents), display slope
   (0–4.5 dB/oct, default +3, visual only), decay (0–3000 ms, default 1000 ms;
   rises are immediate) and redraw interval (16–250 ms, default 100 ms).
-- Capture belongs to the running panel service. Opening settings, choosing a
-  source or importing a profile never starts capture or asks for consent; a
-  visible Allow action does. Stop, leaving the source, screen-off and losing
+- The panel service captures while a visible panel shows Audio. Otherwise, like
+  any enabled sensor, Audio is captured while the sensor list or its page is on
+  screen (Mic and Playback; Playback Alt needs the panel's consent). Choosing a
+  source or importing a profile never asks for access or consent; a visible
+  Allow action does. Stop, leaving the screen or source, screen-off and losing
   access release capture.
 - Playback Alt consent is held in memory only and never persisted. Android may
   call it screen sharing and show its sharing indicator although no video is
   captured. Only players that allow capture are included.
 - Nothing is recorded: only the latest spectrum is kept.
 
-Audio is also a sensor entry. **Sensor** owns source/access settings and the
-Show on panel Label / Gauge / Chart; **Advanced** holds spectrum capture and
-selects RMS or Peak with a separate linear release time (immediate attack). PCM backends use
+Audio is also a sensor entry. **Sensor** owns source/access settings, the
+Show on panel Label / Gauge / Chart, units (% or dBFS) and the scale;
+**Advanced › Measurement** holds the update interval (capture cadence for text,
+gauge and spectrum alike) and selects RMS or Peak with a separate linear release
+time (immediate attack); **Advanced › Chart** holds the spectrum settings. PCM backends use
 unwindowed samples; Playback uses Android's optional
 [peak/RMS measurements](https://developer.android.com/reference/android/media/audiofx/Visualizer#MEASUREMENT_MODE_PEAK_RMS).
 Levels are percent of digital full-scale amplitude, not acoustic dB SPL.
-The output mix may exceed 100%; the gauge clips while text keeps the measured
-value. Unsupported measurements remain unavailable. Label, gauge and spectrum
-share the existing service-owned capture and permission lifecycle. While no panel
-shows Audio (stopped, hidden or not placed), the sensor reads an explicit Off
-state rather than waiting.
+dBFS text is 20·log10 of that share (100% = 0 dBFS; silence reads −∞). The gauge
+fills by decibels in either unit, over a scale of −60 to 0 dBFS by default
+(minimum −90 to −20, maximum −40 to +6 dBFS). The output mix may exceed 100%;
+the gauge clips while text keeps the measured value. Unsupported measurements
+remain unavailable. Label, gauge and spectrum share one capture.
 
 ## Position
 

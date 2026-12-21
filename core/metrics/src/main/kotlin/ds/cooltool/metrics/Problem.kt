@@ -187,7 +187,6 @@ enum class ProblemKind(val english: String) {
     PlaybackConsentRequired("Playback capture consent required"),
     MicrophoneRetry("Open Settings and retry to enable microphone capture"),
     AudioServiceRetry("Audio service could not start. Retry from Settings."),
-    AudioNeedsPanel("Audio is captured only while the panel shows it"),
 
     // Web addresses and requests.
     NotWebAddress("Not a valid web address"),

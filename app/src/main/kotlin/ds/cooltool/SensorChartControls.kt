@@ -93,7 +93,6 @@ internal fun SensorChartTiming(draft: PanelAppearance, metric: PanelMetric, enab
     val index = draft.charts.indexOfFirst { it.source == source }
     val setting = draft.chartSettings(source)
     if (metric == PanelMetric.Audio) {
-        EqualizerIntervalVernier(draft.equalizerMillis, enabled) { change(draft.copy(equalizerMillis = it)) }
         EqualizerControls(draft, enabled, change, general = false)
         return
     }

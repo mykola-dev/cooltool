@@ -265,7 +265,8 @@ fun PanelGauge(
             val color = sensorColor
             val magnitude = range != null && appearance.fillsFromZero(metric, range)
             val fillColor = color
-            val fill = if (value != null && range != null) gaugeFillFraction(value, range, magnitude) else null
+            val fill = if (value != null && range != null) gaugeFillFraction(value, range, magnitude,
+                logarithmic = !metric.isCustom && scalePolicy(metric)?.logarithmicGauge == true) else null
             // Dots mean "no data", whatever the state says: they appear only once the bar has had
             // nothing to show for [MissingGaugeGraceMillis]. Sources briefly report Waiting or
             // Unavailable while they start (Wi-Fi before its network callback, mobile before its

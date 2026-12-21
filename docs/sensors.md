@@ -8,8 +8,8 @@ Sensor details have three tabs under a shared reading header:
 - **Appearance**: name, icon, short label, color and alert color, then Label (template, text
   states, CPU raw/percent text), Gauge (width) and Chart (opacity, bar width).
 - **Advanced**: measurement interval, chart update interval with its visible
-  duration (for Audio, spectrum capture and the RMS/Peak meter), and Source
-  details last.
+  duration (for Audio: update interval and RMS/Peak meter, then spectrum
+  settings), and Source details last.
 
 Plot-only controls are omitted for text sensors. Sensor-list entries open
 Sensor; Layout label, gauge and chart cards open Appearance. Returning to Layout

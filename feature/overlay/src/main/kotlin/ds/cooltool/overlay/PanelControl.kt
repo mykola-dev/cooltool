@@ -53,6 +53,10 @@ class PanelControl(context: Context) {
         }
     }
     internal fun reportEqualizer(frame: ds.cooltool.metrics.EqualizerFrame) { mutableEqualizer.value = frame }
+    private val mutableServiceAudio = MutableStateFlow(false)
+    /** The panel service owns audio capture (Audio shown on a visible panel); app screens then only read it. */
+    val serviceAudio = mutableServiceAudio.asStateFlow()
+    internal fun reportServiceAudio(active: Boolean) { mutableServiceAudio.value = active }
 
     /** Called from a visible Settings action, including after the audio permission result. */
     fun retryEqualizer() {

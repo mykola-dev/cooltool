@@ -6,9 +6,14 @@ data class PlotRange(val minimum: Double, val maximum: Double) {
     fun fraction(value: Double): Double = ((value - minimum) / (maximum - minimum)).coerceIn(0.0, 1.0)
 }
 
-/** Gauges fill upward; magnitude mode uses the readable bound on the value's side. */
-fun gaugeFillFraction(value: Double, range: PlotRange, magnitude: Boolean): Double? {
+/**
+ * Gauges fill upward; magnitude mode uses the readable bound on the value's side. A [logarithmic]
+ * gauge with a positive range fills by the value's logarithm (silence is empty).
+ */
+fun gaugeFillFraction(value: Double, range: PlotRange, magnitude: Boolean, logarithmic: Boolean = false): Double? {
     if (!value.isFinite()) return null
+    if (logarithmic && range.minimum > 0) return if (value <= range.minimum) 0.0
+        else (kotlin.math.ln(value / range.minimum) / kotlin.math.ln(range.maximum / range.minimum)).coerceIn(0.0, 1.0)
     if (!magnitude) return range.fraction(value)
     val reference = if (value < 0) -range.minimum else range.maximum
     if (reference <= 0) return null

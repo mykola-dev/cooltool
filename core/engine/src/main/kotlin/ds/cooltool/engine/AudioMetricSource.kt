@@ -3,9 +3,12 @@ package ds.cooltool.engine
 import ds.cooltool.metrics.*
 import kotlinx.coroutines.flow.*
 
-/** Reads the service's existing capture stream; never opens another microphone or playback session. */
+/**
+ * Reads the shared capture stream; never opens a microphone or playback session itself. [demanded]
+ * is true while the monitor collects Audio, so the host can capture for a visible app screen.
+ */
 class AudioMetricSource(private val frames: StateFlow<EqualizerFrame>, private val appearance: Flow<PanelAppearance>,
-    private val clock: MonotonicClock) : MetricSource {
+    private val clock: MonotonicClock, private val demanded: MutableStateFlow<Boolean> = MutableStateFlow(false)) : MetricSource {
     override val metrics = setOf(PanelMetric.Audio)
     override fun frames(request: StateFlow<SourceRequest>): Flow<Map<PanelMetric, MetricSample>> = flow {
         val decay = AudioLevelDecay()
@@ -16,9 +19,7 @@ class AudioMetricSource(private val frames: StateFlow<EqualizerFrame>, private v
             val now = clock.millis()
             val level = frame.level
             val sample = when {
-                // No capture session: the panel is stopped, hidden or does not show Audio.
-                frame.state == EqualizerState.Off -> MetricSample.unavailable(Problem(ProblemKind.AudioNeedsPanel), Brief.Off)
-                frame.source != settings.first || frame.state == EqualizerState.Waiting -> MetricSample()
+                frame.source != settings.first || frame.state == EqualizerState.Off || frame.state == EqualizerState.Waiting -> MetricSample()
                 frame.state == EqualizerState.PermissionRequired -> MetricSample(state = SampleState.PermissionRequired,
                     missingAccess = ds.cooltool.access.Access.Microphone.takeIf { frame.problem?.kind == ProblemKind.AudioPermissionRequired },
                     problem = frame.problem, reason = frame.problem?.english, brief = Brief.Permission)
@@ -31,5 +32,5 @@ class AudioMetricSource(private val frames: StateFlow<EqualizerFrame>, private v
             if (sample.state != SampleState.Ready) decay.reset()
             mapOf(PanelMetric.Audio to sample)
         })
-    }
+    }.onStart { demanded.value = true }.onCompletion { demanded.value = false }
 }
