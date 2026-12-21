@@ -90,8 +90,13 @@ internal fun AlertSection(
     ScaleVernier(stringResource(R.string.alert_above), metric, alert.above, stops.filter { stop -> alert.below.let { it == null || stop > it } },
         autoValue = null, default = default.above, off = OffDetent.End, enabled = enabled,
         icon = ds.cooltool.cockpit.icon.CockpitIcon.AlignTop) { change(draft.withAlert(metric, alert.copy(above = it))) }
+}
+
+/** The Alert color, on Appearance; inactive while both alerts are Off. */
+@Composable
+internal fun AlertColorSetting(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     ds.cooltool.designsystem.SensorColorSetting(stringResource(R.string.style_alert_color), draft.sensorColorOverride(metric, SensorColorChannel.Alert),
-        draft.palette.alertArgb(), enabled && !alert.off, icon = ds.cooltool.cockpit.icon.CockpitIcon.Alert) {
+        draft.palette.alertArgb(), enabled && !draft.alert(metric).off, icon = ds.cooltool.cockpit.icon.CockpitIcon.Alert) {
         change(draft.withSensorColor(metric, SensorColorChannel.Alert, it))
     }
 }

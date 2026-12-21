@@ -124,6 +124,7 @@ internal fun SensorAppearanceControls(
         draft.palette.text ?: DefaultSensorArgb, editable, icon = CockpitIcon.Palette) {
         editor.change(draft.withSensorColor(metric, SensorColorChannel.Color, it))
     }
+    if (plot && inputs.alertRange != null) AlertColorSetting(draft, metric, editable, editor::change)
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.place_label))
     ReadingTemplateControls(draft, editable, metric, editor::change)

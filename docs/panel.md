@@ -37,6 +37,9 @@ share widths across rows (minimum 32 dp of panel content).
 - Gauge captions (text, icon or none) stay visible in the editor even when live
   captions are off.
 
+**Layout › Measurements** orders its sliders by block: text paddings and
+spacings, gauge width, length and spacing, chart gap, then panel width and height.
+
 ## Readings and templates
 
 A reading template allows exactly one `{value}`, plus `{icon}`, `{label}`,

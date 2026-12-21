@@ -109,15 +109,7 @@ internal fun SensorDefaultControls(
 @Composable
 internal fun PanelMeasurementControls(draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     CollapsibleSettingsSection("layout.measurements", stringResource(R.string.measurements)) {
-        SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
-            default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
-            change(draft.copy(chartGapDp = it))
-        }
-        GaugeWidthControl(draft, enabled, change)
-        GaugeLengthControl(draft, enabled, change)
-        SettingVernier(stringResource(R.string.gauge_spacing), draft.gaugeSpacingDp,
-            0..16, enabled, default = AppearanceDefaults.gaugeSpacingDp, icon = CockpitIcon.Spacing) { change(draft.copy(gaugeSpacingDp = it)) }
-        PanelLayoutControls(draft, enabled, change)
+        // Text, then gauges, then chart, then the whole panel.
         SettingVernier(stringResource(R.string.text_padding_horizontal), draft.textBlockPaddingDp, 0..24, enabled,
             default = AppearanceDefaults.textBlockPaddingDp, live = true, icon = CockpitIcon.Spacing) {
             change(draft.withTextPadding(it, draft.textBlockVerticalPaddingDp))
@@ -132,5 +124,14 @@ internal fun PanelMeasurementControls(draft: PanelAppearance, enabled: Boolean, 
             default = AppearanceDefaults.iconSpacingPercent, unit = "%", live = true, step = 5, icon = CockpitIcon.Spacing) {
             change(draft.copy(iconSpacingPercent = it))
         }
+        GaugeWidthControl(draft, enabled, change)
+        GaugeLengthControl(draft, enabled, change)
+        SettingVernier(stringResource(R.string.gauge_spacing), draft.gaugeSpacingDp,
+            0..16, enabled, default = AppearanceDefaults.gaugeSpacingDp, icon = CockpitIcon.Spacing) { change(draft.copy(gaugeSpacingDp = it)) }
+        SettingVernier(stringResource(R.string.chart_gap), draft.chartGapDp, 0..MaxChartGapDp.toInt(), enabled,
+            default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
+            change(draft.copy(chartGapDp = it))
+        }
+        PanelLayoutControls(draft, enabled, change)
     }
 }

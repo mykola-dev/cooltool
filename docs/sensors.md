@@ -5,7 +5,7 @@ Sensor details have three tabs under a shared reading header:
 - **Sensor**: the master switch, **Show on panel** (Label, Gauge and Chart
   toggled independently in one segmented row; Chart is disabled at five lanes),
   source, Used or Available, units, scale, alerts and a custom sensor's source editor.
-- **Appearance**: name, icon, short label and color, then Label (template, text
+- **Appearance**: name, icon, short label, color and alert color, then Label (template, text
   states, CPU raw/percent text), Gauge (width) and Chart (color, bar width).
 - **Advanced**: measurement interval, chart update interval with its visible
   duration (for Audio, spectrum capture and the RMS/Peak meter), and Source
