@@ -17,7 +17,14 @@ class AudioMetricSourceTest {
         var latest = MetricSample()
         backgroundScope.launch { source.frames(MutableStateFlow(SourceRequest())).collect { latest = it.getValue(PanelMetric.Audio) } }
         runCurrent()
+        // No capture session is an explicit Off state, never an endless wait.
+        assertEquals(SampleState.Unavailable, latest.state)
+        assertEquals(Brief.Off, latest.brief)
+        assertEquals(ProblemKind.AudioNeedsPanel, latest.problem?.kind)
         assertNull(latest.value)
+        frames.value = EqualizerFrame(EqualizerSource.Microphone, EqualizerState.Waiting)
+        runCurrent()
+        assertEquals(SampleState.Waiting, latest.state)
         frames.value = EqualizerFrame(EqualizerSource.Microphone, EqualizerState.Ready, level = AudioLevel(.25f, .75f))
         runCurrent()
         assertEquals(MetricValue.Number(25.0), latest.value)

@@ -89,6 +89,7 @@
     <string name="problem_playback_consent_required">Потрібна згода на захоплення відтворення</string>
     <string name="problem_microphone_retry">Відкрийте налаштування й повторіть, щоб увімкнути захоплення мікрофона</string>
     <string name="problem_audio_service_retry">Не вдалося запустити аудіослужбу. Повторіть із налаштувань.</string>
+    <string name="problem_audio_needs_panel">Звук захоплюється лише тоді, коли панель його показує</string>
     <string name="problem_not_web_address">Некоректна вебадреса</string>
     <string name="problem_start_with_http">Почніть з http:// або https://</string>
     <string name="problem_enter_host_name">Введіть ім\'я хоста</string>

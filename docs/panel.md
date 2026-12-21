@@ -143,7 +143,9 @@ unwindowed samples; Playback uses Android's optional
 Levels are percent of digital full-scale amplitude, not acoustic dB SPL.
 The output mix may exceed 100%; the gauge clips while text keeps the measured
 value. Unsupported measurements remain unavailable. Label, gauge and spectrum
-share the existing service-owned capture and permission lifecycle.
+share the existing service-owned capture and permission lifecycle. While no panel
+shows Audio (stopped, hidden or not placed), the sensor reads an explicit Off
+state rather than waiting.
 
 ## Position
 

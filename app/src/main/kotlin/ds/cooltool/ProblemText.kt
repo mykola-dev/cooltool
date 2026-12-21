@@ -111,6 +111,7 @@ val ProblemKind.res: Int get() = when (this) {
     ProblemKind.PlaybackConsentRequired -> R.string.problem_playback_consent_required
     ProblemKind.MicrophoneRetry -> R.string.problem_microphone_retry
     ProblemKind.AudioServiceRetry -> R.string.problem_audio_service_retry
+    ProblemKind.AudioNeedsPanel -> R.string.problem_audio_needs_panel
     ProblemKind.NotWebAddress -> R.string.problem_not_web_address
     ProblemKind.StartWithHttp -> R.string.problem_start_with_http
     ProblemKind.EnterHostName -> R.string.problem_enter_host_name

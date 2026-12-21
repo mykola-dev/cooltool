@@ -105,7 +105,7 @@ class PanelService : Service() {
                         problem = ds.cooltool.metrics.ProblemKind.AudioServiceRetry()))
                     return@collectLatest
                 }
-                if (graph.panelControl.equalizer.value.source != source)
+                if (graph.panelControl.equalizer.value.let { it.source != source || it.state == EqualizerState.Off })
                     graph.panelControl.reportEqualizer(EqualizerFrame(source, EqualizerState.Waiting))
                 val session = currentCoroutineContext()
                 EqualizerCapture(this@PanelService).run(source, fftSize, intervalMillis, projection) { frame ->

@@ -16,7 +16,9 @@ class AudioMetricSource(private val frames: StateFlow<EqualizerFrame>, private v
             val now = clock.millis()
             val level = frame.level
             val sample = when {
-                frame.source != settings.first || frame.state == EqualizerState.Off || frame.state == EqualizerState.Waiting -> MetricSample()
+                // No capture session: the panel is stopped, hidden or does not show Audio.
+                frame.state == EqualizerState.Off -> MetricSample.unavailable(Problem(ProblemKind.AudioNeedsPanel), Brief.Off)
+                frame.source != settings.first || frame.state == EqualizerState.Waiting -> MetricSample()
                 frame.state == EqualizerState.PermissionRequired -> MetricSample(state = SampleState.PermissionRequired,
                     missingAccess = ds.cooltool.access.Access.Microphone.takeIf { frame.problem?.kind == ProblemKind.AudioPermissionRequired },
                     problem = frame.problem, reason = frame.problem?.english, brief = Brief.Permission)
