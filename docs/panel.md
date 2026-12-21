@@ -79,8 +79,8 @@ side by side from left to right; each draws its own source in its own color.
 - Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
   its **Chart color** follows the cards. A second tap on any selected lane opens
   its sensor's **Appearance** tab, including Audio. Sources change through the + checklist.
-  At five lanes, unchecked sources in the checklist and a sensor's **Show chart**
-  switch are disabled; the switch says the maximum is reached. A long press
+  At five lanes, unchecked sources in the checklist and a sensor's **Chart**
+  placement are disabled; the sensor says the maximum is reached. A long press
   lifts a lane to reorder it or drop it on the trash.
 - Each lane takes a share of the chart width by its weight; new lanes get the
   average. A long press on the gap between two cards moves width between them
@@ -135,7 +135,7 @@ Bass is on the left.
 - Nothing is recorded: only the latest spectrum is kept.
 
 Audio is also a sensor entry. **Sensor** owns source/access settings and the
-Show label / gauge / spectrum switches; **Advanced** holds spectrum capture and
+Show on panel Label / Gauge / Chart; **Advanced** holds spectrum capture and
 selects RMS or Peak with a separate linear release time (immediate attack). PCM backends use
 unwindowed samples; Playback uses Android's optional
 [peak/RMS measurements](https://developer.android.com/reference/android/media/audiofx/Visualizer#MEASUREMENT_MODE_PEAK_RMS).

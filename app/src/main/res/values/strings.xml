@@ -1,8 +1,7 @@
 <resources>
     <string name="sensor_audio">Audio</string>
-    <string name="show_chart">Show chart</string>
-    <string name="show_spectrum">Show spectrum</string>
     <string name="chart_lanes_full">Maximum number of charts reached</string>
+    <string name="show_on_panel">Show on panel</string>
     <string name="audio_level">Audio level</string>
     <string name="audio_level_rms">RMS</string>
     <string name="audio_level_peak">Peak</string>
@@ -345,9 +344,7 @@
     <string name="reset_icon">Reset icon to default</string>
     <string name="color">Color</string>
     <string name="text_label">Text label</string>
-    <string name="show_text_label">Show text label</string>
     <string name="gauge">Gauge</string>
-    <string name="show_gauge">Show gauge</string>
     <string name="appearance_not_saved">Could not save appearance. Your edits are retained.</string>
     <string name="short_label">Short label</string>
     <string name="short_label_invalid">Enter 1–%1$d characters without spaces at the ends</string>

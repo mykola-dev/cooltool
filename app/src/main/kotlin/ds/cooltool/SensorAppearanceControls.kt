@@ -41,6 +41,8 @@ internal fun SensorAppearanceControls(
     textUnits: @Composable () -> Unit = {},
     /** Interval and source details, the first section of Advanced. */
     measurement: @Composable () -> Unit = {},
+    /** What the source reads, the last item of Advanced. */
+    sourceDetails: (@Composable () -> Unit)? = null,
     /** A custom sensor's source editor, the last section of Sensor. */
     customSource: @Composable () -> Unit = {},
     /** The first field of Appearance (a custom sensor's Name). */
@@ -82,15 +84,7 @@ internal fun SensorAppearanceControls(
         editor.change(draft.withSensorEnabled(metric, it))
         onEnabledChange(it)
     }
-    AppearanceToggle(stringResource(R.string.show_text_label), metric in draft.visibleMetrics, editable) {
-        editor.change(initialColor(draft.withVisibility(metric, it), included = it))
-    }
-    if (plot) {
-        AppearanceToggle(stringResource(R.string.show_gauge), metric in draft.gauges, editable) {
-            editor.change(initialColor(draft.withGauge(metric, it), included = it))
-        }
-        SensorChartToggle(draft, metric, editable, editor::change)
-    }
+    SensorPlacement(draft, metric, plot, editable) { next, included -> editor.change(initialColor(next, included)) }
     SettingsSectionDivider()
     source()
     if (hasAmountChoice(metric)) {
@@ -155,6 +149,10 @@ internal fun SensorAppearanceControls(
             SettingsSectionHeader(stringResource(R.string.gauge))
             AudioLevelControls(draft, editable, editor::change)
         }
+    }
+    sourceDetails?.let {
+        SettingsSectionDivider()
+        it()
     }
     }
     }

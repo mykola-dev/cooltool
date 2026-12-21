@@ -83,6 +83,7 @@ internal fun SensorSettingsScreen(
         },
         textUnits = { if (metric == PanelMetric.CpuSystem) CpuUnitsControls(sampling, samplingEditor, enabled) },
         measurement = { if (metric != PanelMetric.Audio) SensorMeasurementControls(sampling, samplingEditor, metric, reading, enabled, registry, openGeneral) },
+        sourceDetails = if (metric == PanelMetric.Audio) null else ({ SensorSourceDetails(sampling, metric, reading, registry) }),
         customSource = {
             if (metric.isCustom) CustomSensorControls(metric, appearance, appearanceEditor, enabled, selectDocument, previewCustom, customFields)
         },

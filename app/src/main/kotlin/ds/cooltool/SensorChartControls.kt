@@ -21,22 +21,46 @@ internal fun ChartColorControl(draft: PanelAppearance, source: ChartSource, enab
     }
 }
 
-/** Show chart (or spectrum); at capacity it is disabled and says so. */
+private enum class Placement { Label, Gauge, Chart }
+
+/**
+ * Where the sensor shows on the panel: Label, Gauge and Chart toggle independently. Chart is
+ * disabled when all lanes are taken, or while it is the panel's only content.
+ */
 @Composable
-internal fun SensorChartToggle(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
+internal fun SensorPlacement(
+    draft: PanelAppearance, metric: PanelMetric, plot: Boolean, enabled: Boolean,
+    change: (next: PanelAppearance, included: Boolean) -> Unit,
+) {
     val source = metric.chartSource()
     val index = draft.charts.indexOfFirst { it.source == source }
     val canRemove = draft.charts.size > 1 || draft.visibleMetrics.isNotEmpty() || draft.gauges.isNotEmpty()
-    val access = ds.cooltool.access.runtime.LocalAccess.current
     val full = index < 0 && draft.charts.size >= MaxChartLanes
-    CtSwitchRow(stringResource(if (metric == PanelMetric.Audio) R.string.show_spectrum else R.string.show_chart), index >= 0, { include ->
-        if (!include) change(draft.withChartRemoved(index))
-        else {
-            change(draft.withChartAdded(source))
-            access?.requestFor?.invoke(metric)
+    val access = ds.cooltool.access.runtime.LocalAccess.current
+    val options = listOfNotNull(
+        CtSegment(Placement.Label, stringResource(R.string.place_label), CockpitIcon.Label),
+        CtSegment(Placement.Gauge, stringResource(R.string.gauge), CockpitIcon.Gauge).takeIf { plot },
+        CtSegment(Placement.Chart, stringResource(R.string.page_chart), CockpitIcon.Chart).takeIf { plot },
+    )
+    val shown = setOfNotNull(
+        Placement.Label.takeIf { metric in draft.visibleMetrics },
+        Placement.Gauge.takeIf { metric in draft.gauges },
+        Placement.Chart.takeIf { index >= 0 },
+    )
+    val title = stringResource(R.string.show_on_panel)
+    CtSubheader(title)
+    CtMultiSegmented(options, shown, { place, include ->
+        when (place) {
+            Placement.Label -> change(draft.withVisibility(metric, include), include)
+            Placement.Gauge -> change(draft.withGauge(metric, include), include)
+            Placement.Chart -> if (!include) change(draft.withChartRemoved(index), false) else {
+                change(draft.withChartAdded(source), false)
+                access?.requestFor?.invoke(metric)
+            }
         }
-    }, subtitle = if (full) stringResource(R.string.chart_lanes_full) else null,
-        enabled = enabled && !full && (index < 0 || canRemove))
+    }, title, enabled = enabled,
+        disabled = setOfNotNull(Placement.Chart.takeIf { full || (index >= 0 && !canRemove) }),
+        help = if (full) stringResource(R.string.chart_lanes_full) else null)
 }
 
 /** This source's chart color and bar width. */

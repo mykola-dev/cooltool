@@ -55,7 +55,7 @@ component only when a screen needs one, and record it in the index below.
 | `Sections.kt` | `CtSectionHeader` (count + action slot), `CtSubheader`, `CtHelp`, `CtDivider` (`Groove`/`Plain`, bleed), `CtLabeledDivider`. |
 | `Fields.kt` | `CtTextField` (label, help/error caption, mono, unit). |
 | `Dropdown.kt` | `CtDropdown` + `CtOption` (attached drop-in menu, keyboard support). |
-| `Selection.kt` | `CtSegmented` + `CtSegment` (liquid sliding ink; `selected = null` drains it; optional label style and spoken name for glyph labels), `CtTabs` (pager-linked ink). |
+| `Selection.kt` | `CtSegmented` + `CtSegment` (liquid sliding ink; `selected = null` drains it; optional label style and spoken name for glyph labels), `CtMultiSegmented` (same track, independent per-option ink for several choices at once; optional disabled options and help), `CtTabs` (pager-linked ink). |
 | `vernier/` | `Vernier` + `VernierRange`, `VernierPhysics` (ruler slider replacing all Material sliders; formatter, steps, commit on settle). |
 | `Lists.kt` | `CtListRow`, `CtTileIcon` (40 dp default, `size` for heroes). |
 | `SettingsColumn.kt` | `CtSettingsColumn`, `Modifier.ctFullWidthContent`, `LocalRowContentPadding`: page insets inside full-width list-row interactions. |

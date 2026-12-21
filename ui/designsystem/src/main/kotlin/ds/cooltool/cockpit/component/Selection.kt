@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -50,6 +51,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.onPlaced
@@ -389,5 +391,74 @@ fun CtTabs(
                 CtText(title, Cockpit.type.tab, color = color, maxLines = 1)
             }
         }
+    }
+}
+
+/**
+ * Multi-selection twin of [CtSegmented]: the same track, but each option toggles on its own and
+ * carries its own ink, which fades in place instead of travelling. Options in [disabled] keep
+ * their state but cannot change; [help] sits under the group.
+ */
+@Composable
+fun <T> CtMultiSegmented(
+    options: List<CtSegment<T>>,
+    selected: Set<T>,
+    onToggle: (T, Boolean) -> Unit,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    disabled: Set<T> = emptySet(),
+    help: String? = null,
+) {
+    val c = Cockpit.colors
+    val motion = Cockpit.motion
+    val track = CockpitShapes.pill
+    val focusRing = ds.cooltool.cockpit.theme.rememberCtIndication(track)
+    val smallRadius = CockpitShapes.radiusSmall
+    val pillEnd = androidx.compose.foundation.shape.CornerSize(50)
+    val smallEnd = androidx.compose.foundation.shape.CornerSize(smallRadius)
+    androidx.compose.foundation.layout.Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(
+            Modifier.fillMaxWidth().alpha(if (enabled) 1f else .38f).well(track, ring = c.line).padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            options.forEachIndexed { i, option ->
+                val on = option.value in selected
+                val active = enabled && option.value !in disabled
+                val ink by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f,
+                    motion.tween(200, CockpitMotion.EaseStandard), label = "segment ink")
+                val color by animateColorAsState(if (on) c.onAccent else c.fg2,
+                    motion.tween(200, CockpitMotion.EaseOut), label = "segment text")
+                val inkShape = when {
+                    options.size == 1 -> track
+                    // RoundedCornerShape(topStart, topEnd, bottomEnd, bottomStart): pill outer ends, small joins.
+                    i == 0 -> RoundedCornerShape(pillEnd, smallEnd, smallEnd, pillEnd)
+                    i == options.lastIndex -> RoundedCornerShape(smallEnd, pillEnd, pillEnd, smallEnd)
+                    else -> RoundedCornerShape(smallRadius)
+                }
+                Row(
+                    Modifier.weight(1f).heightIn(min = 40.dp).widthIn(min = 48.dp)
+                        .alpha(if (active || !enabled) 1f else .38f)
+                        .clip(inkShape)
+                        .drawBehind {
+                            if (ink > 0f) {
+                                val outline = inkShape.createOutline(size, layoutDirection, this)
+                                drawOutline(outline, Brush.verticalGradient(listOf(c.accentStrong, c.accent)), alpha = ink)
+                            }
+                        }
+                        .toggleable(on, interactionSource = null, indication = focusRing, enabled = active,
+                            role = Role.Checkbox) { onToggle(option.value, it) }
+                        .semantics { this.contentDescription = "$contentDescription: ${option.spokenLabel ?: option.label}" }
+                        .padding(horizontal = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (option.icon != null) CtIcon(option.icon, null, size = 18.dp, tint = color)
+                    CtText(option.label, option.labelStyle?.let { Cockpit.type.label.copy(style = Cockpit.type.label.style.merge(it)) }
+                        ?: Cockpit.type.label, color = color, maxLines = 1)
+                }
+            }
+        }
+        if (help != null) CtDescription(help)
     }
 }

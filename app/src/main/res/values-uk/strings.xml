@@ -1,8 +1,7 @@
 <resources>
     <string name="sensor_audio">Аудіо</string>
-    <string name="show_chart">Показувати графік</string>
-    <string name="show_spectrum">Показувати спектр</string>
     <string name="chart_lanes_full">Досягнуто максимальної кількості графіків</string>
+    <string name="show_on_panel">Показувати на панелі</string>
     <string name="audio_level">Рівень аудіо</string>
     <string name="audio_level_rms">RMS</string>
     <string name="audio_level_peak">Пік</string>
@@ -337,9 +336,7 @@
     <string name="reset_icon">Скинути значок до типового</string>
     <string name="color">Колір</string>
     <string name="text_label">Напис</string>
-    <string name="show_text_label">Показувати напис</string>
     <string name="gauge">Шкала</string>
-    <string name="show_gauge">Показувати шкалу</string>
     <string name="appearance_not_saved">Не вдалося зберегти вигляд. Ваші правки збережено тут.</string>
     <string name="short_label">Коротка мітка</string>
     <string name="short_label_invalid">Введіть від 1 до %1$d символів без пробілів на краях</string>

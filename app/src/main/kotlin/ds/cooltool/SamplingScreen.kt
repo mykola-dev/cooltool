@@ -100,7 +100,7 @@ internal fun CpuUnitsControls(state: SamplingEditState, editor: SamplingEditor, 
         state.editable(editor, interactionEnabled)) { editor.change(draft.copy(cpuShowRaw = it)) }
 }
 
-/** The page's last section: the update interval and what the source reads. */
+/** The update interval; [SensorSourceDetails] shows what the source reads. */
 @Composable
 internal fun SensorMeasurementControls(
     state: SamplingEditState, editor: SamplingEditor, metric: PanelMetric, reading: State<MetricSample>,
@@ -116,11 +116,18 @@ internal fun SensorMeasurementControls(
     SettingsSectionHeader(stringResource(R.string.measurement))
     if (registry[metric].runsPrograms) ProcessIntervalBox(openGeneral, enabled)
     else SensorIntervalControls(draft, metric, registry, enabled, editor::change)
+    SamplingSaveStatus(state, editor)
+}
+
+/** The details page's last item: what the source reads, on demand. */
+@Composable
+internal fun SensorSourceDetails(state: SamplingEditState, metric: PanelMetric, reading: State<MetricSample>, registry: SensorRegistry) {
+    val draft = state.draft ?: return
+    if (metric !in registry) return
     var sourceExpanded by rememberSaveable(metric.storageKey) { mutableStateOf(false) }
     CtButton(stringResource(if (sourceExpanded) R.string.source_details_hide else R.string.source_details),
         { sourceExpanded = !sourceExpanded }, style = CtButtonStyle.Borderless, shape = CtButtonShape.Pill)
     if (sourceExpanded) LiveSourceDetails(metric, reading, draft, registry)
-    SamplingSaveStatus(state, editor)
 }
 
 /** Reads the live sample in its own scope, so new samples leave the rest of the form alone. */
