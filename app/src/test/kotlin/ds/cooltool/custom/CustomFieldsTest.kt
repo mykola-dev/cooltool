@@ -5,6 +5,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CustomFieldsTest {
+    @Test fun newNumberFieldsStartWithZeroAndHundredAndBuildAValidRange() {
+        val sensor = CustomFields.blank("Custom sensor 1")
+        val style = PanelAppearance().withCustomSensorAdded(sensor)
+        val fields = CustomFields.from(sensor, style.ranges[sensor.id])
+        assertEquals("0", fields.minimum)
+        assertEquals("100", fields.maximum)
+        assertEquals(PlotRange(0.0, 100.0), fields.build().second)
+        val entity = HomeAssistantEntity("sensor.counter", "Counter", "42", null, null, emptyList())
+        val selected = fields.withHomeAssistant(HomeAssistantEntityRef(entity.entityId), entity)
+        assertEquals("0", selected.minimum)
+        assertEquals("100", selected.maximum)
+        assertEquals(PlotRange(0.0, 100.0), selected.build().second)
+    }
+
     private val sensor = CustomPresets.SwapFree.sensor()
     private val fields = CustomFields.from(sensor, null)
 

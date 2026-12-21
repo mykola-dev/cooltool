@@ -19,6 +19,11 @@ import ds.cooltool.panel.SensorIconChoices
 import ds.cooltool.metrics.shortLabel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import ds.cooltool.panel.panelIcon
 import ds.cooltool.panel.sensorIcon
 import kotlin.math.roundToInt
@@ -29,6 +34,7 @@ internal fun SensorAppearanceControls(
     metric: PanelMetric, state: AppearanceEditState, editor: AppearanceEditor,
     inputs: SensorControlInputs, enabled: Boolean,
     initialPage: SensorDetailPage = SensorDetailPage.General,
+    status: @Composable () -> Unit = {},
     /** Permission requests and source choices, directly under the switch. */
     source: @Composable () -> Unit = {},
     /** Extra units choice for the text label (the CPU method's raw/percent text). */
@@ -58,6 +64,7 @@ internal fun SensorAppearanceControls(
     val pages = SensorDetailPage.entries.filter { plot || it == SensorDetailPage.General || it == SensorDetailPage.Label }
     var page by rememberSaveable(metric) { mutableStateOf(initialPage.takeIf { it in pages } ?: SensorDetailPage.General) }
     androidx.compose.runtime.LaunchedEffect(pages) { if (page !in pages) page = SensorDetailPage.General }
+    Column(Modifier.fillMaxSize()) {
     ds.cooltool.cockpit.component.CtTabs(pages.map { item ->
         stringResource(item.title) + if (when (item) {
             SensorDetailPage.Label -> metric in draft.visibleMetrics
@@ -65,7 +72,14 @@ internal fun SensorAppearanceControls(
             SensorDetailPage.Chart -> draft.charts.any { it.source == metric.chartSource() }
             else -> false
         }) " ●" else ""
-    }, pages.indexOf(page).coerceAtLeast(0), { page = pages[it] }, enabled = editable)
+    }, pages.indexOf(page).coerceAtLeast(0), { page = pages[it] },
+        modifier = Modifier.cockpitTabBar(), enabled = editable)
+    val scroll = ds.cooltool.custom.LocalSettingsScroll.current ?: rememberScrollState()
+    ds.cooltool.cockpit.component.CtSettingsColumn(
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(bottom = LocalBottomBarInset.current),
+        spacing = 12.dp, obscuredBottom = LocalBottomBarInset.current,
+    ) {
+    status()
     val tabState = rememberSaveableStateHolder()
     tabState.SaveableStateProvider(page.name) {
     if (page == SensorDetailPage.General) {
@@ -110,8 +124,6 @@ internal fun SensorAppearanceControls(
     measurement()
     }
     if (page == SensorDetailPage.Label) {
-    SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.text_label))
     AppearanceToggle(stringResource(R.string.show_text_label), metric in draft.visibleMetrics, editable) {
         editor.change(initialColor(draft.withVisibility(metric, it), included = it))
     }
@@ -121,15 +133,15 @@ internal fun SensorAppearanceControls(
     textUnits()
     }
     if (page == SensorDetailPage.Gauge && plot) {
-    SettingsSectionDivider()
     if (supportsPlot(metric, draft.registry)) {
-        SettingsSectionHeader(stringResource(R.string.gauge))
         AppearanceToggle(stringResource(R.string.show_gauge), metric in draft.gauges, editable) {
             editor.change(initialColor(draft.withGauge(metric, it), included = it))
         }
         SensorGaugeWidth(draft, metric, editable, editor::change)
-        SettingsSectionDivider()
-        if (metric == PanelMetric.Audio) AudioLevelControls(draft, editable, editor::change)
+        if (metric == PanelMetric.Audio) {
+            SettingsSectionDivider()
+            AudioLevelControls(draft, editable, editor::change)
+        }
     }
     }
     if (page == SensorDetailPage.Chart && plot) SensorChartControls(draft, metric, editable, editor::change)
@@ -139,6 +151,8 @@ internal fun SensorAppearanceControls(
     }
     if (state.error == AppearanceError.Conflict) {
         ds.cooltool.cockpit.component.CtErrorBox(stringResource(R.string.profile_changed_elsewhere), stringResource(R.string.action_reload_profile), editor::reloadSaved, actionEnabled = !state.saving)
+    }
+    }
     }
 }
 

@@ -180,7 +180,6 @@
     <string name="style_text_size">Text size</string>
     <string name="style_text_outline">Text outline</string>
     <string name="style_outline_color">Outline color</string>
-    <string name="style_gauges_block">Gauges block</string>
     <string name="style_gauge_captions">Gauge captions</string>
     <string name="caption_text">Text</string>
     <string name="caption_icon">Icon</string>

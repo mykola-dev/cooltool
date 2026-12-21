@@ -30,7 +30,8 @@ share widths across rows (minimum 32 dp of panel content).
   to right with the caption in a slot on the left; the stored gauge rows then
   hold columns.
 - **Gauges position**: Left, Top, Bottom or Right of the labels. Left and Right
-  add to the panel width; Top and Bottom share it.
+  add to the panel width; Top and Bottom share it. Its Layout control follows
+  the Charts cards, before Measurements.
 - Switching orientation animates the editor cards (shared elements; reduced
   motion switches at once).
 - Gauge captions (text, icon or none) stay visible in the editor even when live
@@ -50,13 +51,12 @@ sensor's format is its own `java.time` **Pattern** setting (default
   Exo 2, JetBrains Mono, Oxanium, Rajdhani), text style, text size (1–64 sp)
   and text outline with its color. The outline is drawn on the panel only,
   never in the editor.
-- **Gauges block**: gauge width (thickness, 1–48 dp), gauge length (Auto or
-  8–240 dp), captions and Match gauge color.
+- **Gauges**: captions, Match gauge color and corner radius (gauge bars only).
+- **Charts**: global bar width.
 - **Default colors** for sensors and alerts. Per-sensor colors inherit them
   until overridden.
-- **Panel**: width and height (Auto or exact, down to 1 dp), corner radius
-  (gauge bars only; the panel stays square), panel background, **Panel
-  opacity** and **Pass touches through**.
+- **Panel**: width and height (Auto or exact, down to 1 dp), panel background,
+  **Panel opacity** and **Pass touches through**. The panel stays square.
 
 Panel opacity multiplies all content exactly once. **Pass touches through** is
 on by default: Android 12+ then caps the window's opacity (the

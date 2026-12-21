@@ -126,7 +126,9 @@ sensors are not offered. Input is limited to 4 KiB.
    No functions, exponents, hex or localized commas. Division by zero, overflow
    and non-finite results fail. Empty means `x`.
 5. **Formatting**: unit suffix, 0–6 decimals, an explicit finite range for
-   gauges and charts.
+   gauges, charts and alerts. Newly created numeric sensors start at 0–100 when
+   no range is known; preset or source-provided bounds take precedence. These
+   are editable display bounds, never inferred readings or calibration.
 6. **On error** (default `—`, up to 32 characters): the panel text when a read
    fails. The sample stays Unavailable, so the gauge is empty and the chart has
    a gap; the source preview shows the real reason.

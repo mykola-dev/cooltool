@@ -9,6 +9,9 @@ to Layout preserves its card selection and scroll. Enabled presentation tabs
 have a compact dot beside their title. Audio uses the same details structure;
 see [Audio and spectrum](panel.md#equalizer).
 
+Detail tabs use the same full-width fixed tab strip as the main screens; only
+their settings content scrolls. Label and Gauge omit duplicate section titles.
+
 **Sensors › General** holds global sampling controls and the global chart update
 interval. The chart interval adds history slots independently of sampling;
 individual Chart tabs can override it.

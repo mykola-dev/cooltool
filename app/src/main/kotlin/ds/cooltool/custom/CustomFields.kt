@@ -146,7 +146,7 @@ internal data class CustomFields(
     fun withHomeAssistant(ref: HomeAssistantEntityRef, entity: HomeAssistantEntity,
                           stateWord: (String) -> String = { it }): CustomFields {
         val suggestion = entity.suggest(ref.attribute)
-        val range = suggestion.range.takeIf { suggestion.kind == HomeAssistantValueKind.Number }
+        val range = if (suggestion.kind == HomeAssistantValueKind.Number) suggestion.range ?: DefaultCustomPlotRange else null
         val named = !isDefaultTitle(title)
         return copy(
             kind = CustomSourceKind.HomeAssistant, location = ref.location, steps = HomeAssistantSteps,

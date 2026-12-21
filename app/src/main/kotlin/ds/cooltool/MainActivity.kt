@@ -520,7 +520,7 @@ class MainActivity : ComponentActivity() {
                                  catalog = graph.monitor.catalog,
                                  addCustom = {
                                      ds.cooltool.custom.CustomSensorActions.create(graph.appearanceEditor)
-                                         ?.let { model.sensorMetric = it }
+                                         ?.let { model.sensorPage = SensorDetailPage.General; model.sensorMetric = it }
                                  },
                                  deleteCustom = { id ->
                                      ds.cooltool.custom.CustomSensorActions.delete(id, graph.appearanceEditor,
@@ -607,26 +607,11 @@ class MainActivity : ComponentActivity() {
                         }
                         return@Scaffold
                     }
-                    ds.cooltool.cockpit.component.CtSettingsColumn(
-                        modifier = Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()
-                             .verticalScroll(scrollState)
-                             .padding(bottom = insets.calculateBottomPadding()),
-                        spacing = 12.dp, obscuredBottom = insets.calculateBottomPadding(),
-                    ) {
-                        backup.preview?.let { preview ->
-                            RestorePreview(preview, !backup.busy, graph.backup)
-                            return@CtSettingsColumn
-                        }
-                        if (model.profilesOpen || model.tab == SettingsTab.Profiles) {
-                            ProfilesScreen(profiles, graph.profiles, documents::openProfileDocument, documents::exportProfileDocument, toasts)
-                            return@CtSettingsColumn
-                        }
-                        if (gnssActive && !notificationAllowed && model.tab != SettingsTab.Advanced) {
-                            ds.cooltool.access.runtime.AccessGate(setOf(Access.Notifications))
-                        }
+                    if (model.sensorMetric != null && backup.preview == null && !model.profilesOpen && model.tab != SettingsTab.Profiles) {
+                        Column(Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()) {
                         model.sensorMetric?.let { metric ->
-                            gnssStartError?.let { ds.cooltool.cockpit.component.CtErrorBox(it) }
-                            CompositionLocalProvider(ds.cooltool.custom.LocalSettingsScroll provides scrollState,
+                            CompositionLocalProvider(LocalBottomBarInset provides insets.calculateBottomPadding(),
+                                ds.cooltool.custom.LocalSettingsScroll provides scrollState,
                                 LocalEqualizerFrames provides graph.panelControl.equalizer, LocalEqualizerAccess provides ::requestEqualizerAudio,
                                 LocalPlaybackProjection provides (projectionActive || model.pendingPlaybackConsent != null),
                                 LocalPlaybackProjectionRequest provides ::requestPlaybackSharing,
@@ -638,6 +623,11 @@ class MainActivity : ComponentActivity() {
                                 { on -> if (on) prepareActiveGnss() },
                                 reading = sensorReading,
                                 initialPage = model.sensorPage,
+                                status = {
+                                    gnssStartError?.let { ds.cooltool.cockpit.component.CtErrorBox(it) }
+                                    if (gnssActive && !notificationAllowed && model.tab != SettingsTab.Advanced)
+                                        ds.cooltool.access.runtime.AccessGate(setOf(Access.Notifications))
+                                },
                                 selectDocument = {
                                     try { customDocument.launch(arrayOf("text/*", "application/octet-stream", "application/json")) }
                                     catch (_: ActivityNotFoundException) { gnssStartError = getString(R.string.picker_unavailable) }
@@ -659,8 +649,26 @@ class MainActivity : ComponentActivity() {
                                 },
                             )
                             }
-                            androidx.compose.foundation.layout.Spacer(Modifier.height(64.dp))
+                        }
+                        }
+                        return@Scaffold
+                    }
+                    ds.cooltool.cockpit.component.CtSettingsColumn(
+                        modifier = Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()
+                             .verticalScroll(scrollState)
+                             .padding(bottom = insets.calculateBottomPadding()),
+                        spacing = 12.dp, obscuredBottom = insets.calculateBottomPadding(),
+                    ) {
+                        backup.preview?.let { preview ->
+                            RestorePreview(preview, !backup.busy, graph.backup)
                             return@CtSettingsColumn
+                        }
+                        if (model.profilesOpen || model.tab == SettingsTab.Profiles) {
+                            ProfilesScreen(profiles, graph.profiles, documents::openProfileDocument, documents::exportProfileDocument, toasts)
+                            return@CtSettingsColumn
+                        }
+                        if (gnssActive && !notificationAllowed && model.tab != SettingsTab.Advanced) {
+                            ds.cooltool.access.runtime.AccessGate(setOf(Access.Notifications))
                         }
                         if (model.homeAssistantOpen) {
                             ds.cooltool.homeassistant.HomeAssistantScreen(homeAssistant, graph.homeAssistant, graph.customReader.homeAssistant)

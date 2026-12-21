@@ -46,6 +46,7 @@ internal fun SensorSettingsScreen(
     /** Collected once by the host, which also shows it in the top bar. */
     reading: State<MetricSample>,
     initialPage: SensorDetailPage = SensorDetailPage.General,
+    status: @Composable () -> Unit = {},
     selectDocument: () -> Unit = {},
     /** Opens Sensors › General, where the Process run interval lives. */
     openGeneral: () -> Unit = {},
@@ -72,6 +73,7 @@ internal fun SensorSettingsScreen(
     DisposableEffect(metric) { onDispose { if (customSession.pending == metric) customSession.pending = null } }
     if (metric == PanelMetric.Clock) ClockCadenceFollowsText(sampling, samplingEditor)
     SensorAppearanceControls(metric, appearance, appearanceEditor, inputs, enabled, initialPage,
+        status = status,
         source = {
             if (metric == PanelMetric.Audio) EqualizerControls(draft, enabled, appearanceEditor::change, general = true)
             else {

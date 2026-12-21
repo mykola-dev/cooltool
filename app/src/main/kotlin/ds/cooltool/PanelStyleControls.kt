@@ -31,12 +31,6 @@ internal fun PanelStyleControls(
     draft: PanelAppearance, enabled: Boolean,
     change: (PanelAppearance) -> Unit,
 ) {
-    SettingsSectionHeader(stringResource(R.string.charts))
-    SettingVernier(stringResource(R.string.chart_bar_width), draft.chartBarWidthDp, 1..12, enabled,
-        default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) {
-        change(draft.copy(chartBarWidthDp = it))
-    }
-    SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.style_typography))
     CtDropdown(stringResource(R.string.style_font), draft.font, PanelFont.entries.map { CtOption(it, it.label(), fontFamily = it.family()) },
         { change(draft.copy(font = it)) }, enabled = enabled)
@@ -51,7 +45,7 @@ internal fun PanelStyleControls(
     ColorSettingRow(stringResource(R.string.style_outline_color), draft.textOutlineArgb, DefaultTextOutlineArgb, enabled && draft.textOutlineDp > 0f,
         icon = CockpitIcon.Palette) { change(draft.copy(textOutlineArgb = it)) }
     SettingsSectionDivider()
-    SettingsSectionHeader(stringResource(R.string.style_gauges_block))
+    SettingsSectionHeader(stringResource(R.string.gauges))
     CtSubheader(stringResource(R.string.style_gauge_captions))
     CtSegmented(listOf(
         CtSegment(GaugeCaption.None, stringResource(R.string.value_none), CockpitIcon.Minus),
@@ -63,6 +57,12 @@ internal fun PanelStyleControls(
     SettingVernier(stringResource(R.string.style_corner_radius), draft.cornerRadiusDp, 0..48, enabled,
         default = AppearanceDefaults.cornerRadiusDp, live = true, icon = CockpitIcon.Corner) {
         change(draft.copy(cornerRadiusDp = it))
+    }
+    SettingsSectionDivider()
+    SettingsSectionHeader(stringResource(R.string.charts))
+    SettingVernier(stringResource(R.string.chart_bar_width), draft.chartBarWidthDp, 1..12, enabled,
+        default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) {
+        change(draft.copy(chartBarWidthDp = it))
     }
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.style_panel))

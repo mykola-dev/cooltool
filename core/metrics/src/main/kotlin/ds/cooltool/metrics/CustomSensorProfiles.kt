@@ -3,10 +3,8 @@ package ds.cooltool.metrics
 
 /** Pure atomic transformations; the ProfileStore commits the returned content once. */
 fun ProfileContent.addCustomSensor(sensor: CustomSensor): ProfileContent {
-    require(sensor.id !in appearance.registry)
-    val registry = SensorRegistry(appearance.registry.customSensors + sensor)
     // Creation is metadata-only and hidden. A later explicit editor will bind sources.
-    return copy(appearance = appearance.copy(registry = registry, order = appearance.order + sensor.id))
+    return copy(appearance = appearance.withCustomSensorAdded(sensor))
 }
 
 /** One atomic editor change; numeric→text retires incompatible plot references. */
@@ -58,10 +56,16 @@ fun ProfileContent.deleteCustomSensor(id: PanelMetric): ProfileContent = copy(
     sampling = sampling.copy(overrides = sampling.overrides - id),
 )
 
+/** Editable display bounds for a newly created number without source-provided bounds. */
+val DefaultCustomPlotRange = PlotRange(0.0, 100.0)
+
 /** Appends a new definition at the end of the order. Hidden: no label, gauge or chart until chosen. */
 fun PanelAppearance.withCustomSensorAdded(sensor: CustomSensor): PanelAppearance {
     require(sensor.id !in registry)
-    return copy(registry = SensorRegistry(registry.customSensors + sensor), order = order + sensor.id)
+    return copy(registry = SensorRegistry(registry.customSensors + sensor), order = order + sensor.id,
+        ranges = if (sensor.unit == MetricUnit.Text) ranges else ranges + (sensor.id to
+            (CustomPresets.of(sensor.preset)?.range ?:
+                if (sensor.recipe?.binary == true) PlotRange(0.0, 1.0) else DefaultCustomPlotRange)))
 }
 
 /**

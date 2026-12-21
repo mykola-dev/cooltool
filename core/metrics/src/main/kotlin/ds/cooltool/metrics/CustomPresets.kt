@@ -15,7 +15,7 @@ data class CustomPreset(
     val prefix: String,
     val location: String?,
     val recipe: CustomRecipe,
-    val range: PlotRange? = null,
+    val range: PlotRange? = if (recipe.valueKind == CustomValueKind.Number) DefaultCustomPlotRange else null,
     /** A Cockpit icon name for the sensor's default icon; null keeps the generic gauge. */
     val icon: String? = null,
     /** The sensor's own update interval when added; null follows the global interval. Process presets follow the Process run interval instead. */

@@ -4,6 +4,24 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CustomSensorEditingTest {
+    @Test fun newNumericSensorsHaveEditableBoundsForAlertsBeforeTheirFirstReading() {
+        val number = CustomSensor(title = "New number", shortLabel = "N", unit = MetricUnit.Scalar)
+        val style = ProfileContent().addCustomSensor(number).appearance
+        assertEquals(PlotRange(0.0, 100.0), style.ranges[number.id])
+        assertEquals(PlotRange(0.0, 100.0), plotRange(number.id, emptyMap(), style))
+        assertFalse(number.id in style.visibleMetrics || number.id in style.gauges)
+        val text = CustomSensor(title = "New text", shortLabel = "T", unit = MetricUnit.Text)
+        assertFalse(text.id in style.withCustomSensorAdded(text).ranges)
+        val preset = CustomPresets.KyivTemperature
+        val added = ProfileContent().withCustomPresets(listOf(preset)).appearance
+        assertEquals(preset.range, added.ranges[added.registry.customSensors.single().id])
+        val swap = ProfileContent().withCustomPresets(listOf(CustomPresets.SwapFree)).appearance
+        val id = swap.registry.customSensors.single().id
+        assertEquals(DefaultCustomPlotRange, swap.ranges[id])
+        assertFalse(swap.differsFromPreset(id))
+        assertEquals(DefaultCustomPlotRange, swap.copy(ranges = emptyMap()).withPresetRestored(id).ranges[id])
+    }
+
     private val sensor = CustomSensor(title = "Fixture", shortLabel = "X", unit = MetricUnit.Scalar,
         recipe = CustomRecipe(pattern = "(.*)"))
     @Test fun argbReferencesRemapOnCopyAndImportAndAreCleanedOnTypeChangeAndDelete() {

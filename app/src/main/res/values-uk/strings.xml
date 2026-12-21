@@ -173,7 +173,6 @@
     <string name="style_text_size">Розмір тексту</string>
     <string name="style_text_outline">Обведення тексту</string>
     <string name="style_outline_color">Колір обведення</string>
-    <string name="style_gauges_block">Блок шкал</string>
     <string name="style_gauge_captions">Підписи шкал</string>
     <string name="caption_text">Текст</string>
     <string name="caption_icon">Значок</string>

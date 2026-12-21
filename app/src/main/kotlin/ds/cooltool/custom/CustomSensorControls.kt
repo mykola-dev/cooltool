@@ -200,7 +200,10 @@ internal fun CustomSensorControls(
         valueKind, { kind ->
             if (kind != valueKind) {
                 anchorY = valueTypeY
-                update(fields.copy(text = kind == HomeAssistantValueKind.Text, onOff = kind == HomeAssistantValueKind.OnOff))
+                val numeric = kind == HomeAssistantValueKind.Number
+                update(fields.copy(text = kind == HomeAssistantValueKind.Text, onOff = kind == HomeAssistantValueKind.OnOff,
+                    minimum = if (numeric && fields.minimum.isBlank() && fields.maximum.isBlank()) "0" else fields.minimum,
+                    maximum = if (numeric && fields.minimum.isBlank() && fields.maximum.isBlank()) "100" else fields.maximum))
             }
         }, stringResource(R.string.value_type),
         Modifier.onGloballyPositioned { coordinates ->
