@@ -73,11 +73,6 @@ internal fun PanelChartControls(
             }
         }
     }
-    val lane = draft.charts.getOrNull(index)
-    if (lane != null) {
-        // The selected lane's settings follow its cards directly.
-        ChartOpacityControl(draft, lane.source, enabled, change)
-    }
     if (choosing) ChartChooser(draft, enabled, othersShown, dismiss = { choosing = false }, change = change,
         added = { source, slot -> requestFor(source); selected = slot })
 }

@@ -78,7 +78,7 @@ side by side from left to right; each draws its own source in its own color.
   while a lane is held, + becomes the trash. With no lanes there is no chart.
   The last lane cannot be removed while the panel has no labels or gauges.
 - Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
-  its **Chart opacity** follows the cards. A second tap on any selected lane opens
+  a second tap on any selected lane opens
   its sensor's **Appearance** tab, including Audio. Sources change through the + checklist.
   At five lanes, unchecked sources in the checklist and a sensor's **Chart**
   placement are disabled; the sensor says the maximum is reached. A long press
@@ -95,7 +95,6 @@ side by side from left to right; each draws its own source in its own color.
   and opacity and **Advanced** its own interval, with a leftmost **Global**
   detent showing the resolved value. Opacity, interval and width are remembered
   per profile/source when removed or switched off; Reset resumes inheritance.
-  Layout and the sensor edit the same opacity.
 - Editor cards show a made-up, still sample chart (seeded fractal noise per
   source), never readings; the equalizer card does not start capture.
 - **History** draws fixed-width sticks in sample order with exactly one physical

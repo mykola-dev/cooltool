@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 
 internal val LocalChartPanelSpace = staticCompositionLocalOf<ds.cooltool.overlay.PanelSpace?> { null }
 
-/** This source's chart opacity; detent 0 follows the global one. Layout and the sensor edit the same value. */
+/** This source's chart opacity; detent 0 follows the global one. */
 @Composable
 internal fun ChartOpacityControl(draft: PanelAppearance, source: ChartSource, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     val setting = draft.chartSettings(source)
