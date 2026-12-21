@@ -79,8 +79,8 @@ side by side from left to right; each draws its own source in its own color.
 - Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
   its **Chart color** follows the cards. A second tap on any selected lane opens
   its sensor's **Chart** tab, including Audio. Sources change through the + checklist.
-  At capacity, adding asks which lane to replace; its position and weight stay,
-  and cancelling changes nothing. A long press
+  At five lanes, unchecked sources in the checklist and a sensor's **Show chart**
+  switch are disabled; the switch says the maximum is reached. A long press
   lifts a lane to reorder it or drop it on the trash.
 - Each lane takes a share of the chart width by its weight; new lanes get the
   average. A long press on the gap between two cards moves width between them

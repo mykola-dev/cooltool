@@ -2,7 +2,7 @@
     <string name="sensor_audio">Audio</string>
     <string name="show_chart">Show chart</string>
     <string name="show_spectrum">Show spectrum</string>
-    <string name="chart_replace">Replace a chart</string>
+    <string name="chart_lanes_full">Maximum number of charts reached</string>
     <string name="audio_level">Audio level</string>
     <string name="audio_level_rms">RMS</string>
     <string name="audio_level_peak">Peak</string>

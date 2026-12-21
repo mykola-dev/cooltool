@@ -2,7 +2,7 @@
     <string name="sensor_audio">Аудіо</string>
     <string name="show_chart">Показувати графік</string>
     <string name="show_spectrum">Показувати спектр</string>
-    <string name="chart_replace">Замінити графік</string>
+    <string name="chart_lanes_full">Досягнуто максимальної кількості графіків</string>
     <string name="audio_level">Рівень аудіо</string>
     <string name="audio_level_rms">RMS</string>
     <string name="audio_level_peak">Пік</string>

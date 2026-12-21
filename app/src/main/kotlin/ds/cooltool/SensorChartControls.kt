@@ -21,39 +21,21 @@ internal fun ChartColorControl(draft: PanelAppearance, source: ChartSource, enab
     }
 }
 
-/** A replacement is committed only by choosing an existing slot; dismissing changes nothing. */
-@Composable
-internal fun ChartReplacement(draft: PanelAppearance, source: ChartSource, enabled: Boolean,
-    dismiss: () -> Unit, change: (PanelAppearance) -> Unit) {
-    val words = ds.cooltool.panel.readingWords()
-    CtDialog(onDismissRequest = dismiss, title = stringResource(R.string.chart_replace), actions = {
-        CtButton(stringResource(R.string.action_cancel), dismiss, style = CtButtonStyle.Borderless)
-    }) {
-        draft.charts.forEachIndexed { index, lane ->
-            CtButton(lane.metric?.let { words.title(it, draft.registry) } ?: stringResource(R.string.sensor_audio), {
-                if (draft.chartSourceFree(source, index)) change(draft.withChartSource(index, source))
-                dismiss()
-            }, enabled = enabled)
-        }
-    }
-}
-
 @Composable
 internal fun SensorChartControls(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     val source = metric.chartSource()
     val index = draft.charts.indexOfFirst { it.source == source }
-    var replace by remember { mutableStateOf(false) }
     val canRemove = draft.charts.size > 1 || draft.visibleMetrics.isNotEmpty() || draft.gauges.isNotEmpty()
     val access = ds.cooltool.access.runtime.LocalAccess.current
-    AppearanceToggle(stringResource(if (metric == PanelMetric.Audio) R.string.show_spectrum else R.string.show_chart), index >= 0,
-        enabled && (index < 0 || canRemove)) { include ->
+    val full = index < 0 && draft.charts.size >= MaxChartLanes
+    CtSwitchRow(stringResource(if (metric == PanelMetric.Audio) R.string.show_spectrum else R.string.show_chart), index >= 0, { include ->
         if (!include) change(draft.withChartRemoved(index))
-        else if (draft.charts.size == MaxChartLanes) replace = true
         else {
             change(draft.withChartAdded(source))
             access?.requestFor?.invoke(metric)
         }
-    }
+    }, subtitle = if (full) stringResource(R.string.chart_lanes_full) else null,
+        enabled = enabled && !full && (index < 0 || canRemove))
     ChartColorControl(draft, source, enabled, change)
     val setting = draft.chartSettings(source)
     if (metric == PanelMetric.Audio) {
@@ -97,7 +79,6 @@ internal fun SensorChartControls(draft: PanelAppearance, metric: PanelMetric, en
             }
         }
     }
-    if (replace) ChartReplacement(draft, source, enabled, { replace = false }, change)
 }
 
 @Composable

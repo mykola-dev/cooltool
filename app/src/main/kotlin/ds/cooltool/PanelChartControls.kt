@@ -91,7 +91,6 @@ private fun ChartChooser(
 ) {
     // Clear all turns into Undo until the chooser closes or another box is toggled.
     var beforeClear by remember { mutableStateOf<PanelAppearance?>(null) }
-    var replacing by remember { mutableStateOf<ChartSource?>(null) }
     val words = ds.cooltool.panel.readingWords()
     val equalizer = stringResource(R.string.sensor_audio)
     CtDialog(onDismissRequest = dismiss, title = stringResource(R.string.charts),
@@ -118,16 +117,11 @@ private fun ChartChooser(
                     beforeClear = null
                     if (include && !checked && draft.charts.size < MaxChartLanes) {
                         change(draft.withChartAdded(source)); added(source, draft.charts.size)
-                    } else if (include && !checked) {
-                        replacing = source
                     } else if (!include && checked) change(draft.withChartRemoved(at))
-                }, enabled = enabled && (!checked || draft.charts.size > 1 || othersShown))
+                }, enabled = enabled && if (checked) draft.charts.size > 1 || othersShown else draft.charts.size < MaxChartLanes)
             }
         }
     }
-    replacing?.let { source -> ChartReplacement(draft, source, enabled, { replacing = null }, { next ->
-        change(next); added(source, next.charts.indexOfFirst { it.source == source })
-    }) }
 }
 
 /**
