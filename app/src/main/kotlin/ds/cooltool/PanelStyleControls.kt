@@ -93,9 +93,6 @@ internal fun PanelStyleControls(
     SettingsSectionHeader(stringResource(R.string.style_panel))
     PanelLayoutControls(draft, enabled, change)
     PanelBackgroundColorControl(draft, enabled, change)
-    SettingVernier(stringResource(R.string.style_opacity), draft.opacityPercent, 0..100, enabled,
-        default = AppearanceDefaults.opacityPercent, unit = "%", live = true,
-        help = stringResource(R.string.style_opacity_help), icon = CockpitIcon.Opacity) { change(draft.copy(opacityPercent = it)) }
     CtSwitchRow(stringResource(R.string.style_pass_touches), draft.bypassTouches, { change(draft.copy(bypassTouches = it)) },
         enabled = enabled, help = stringResource(R.string.style_pass_touches_help))
 }

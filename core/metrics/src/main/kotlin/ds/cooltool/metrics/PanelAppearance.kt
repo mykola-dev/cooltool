@@ -98,7 +98,6 @@ data class PanelAppearance(
     val labelHorizontalPaddingDp: Int = 0,
     val labelVerticalPaddingDp: Int = 0,
     val palette: PanelPalette = PanelPalette(),
-    val opacityPercent: Int = 100,
     /** Pass touches to windows below; Android may apply additional window transparency. */
     val bypassTouches: Boolean = true,
     val gaugeSpacingDp: Float = 1f,
@@ -174,7 +173,7 @@ data class PanelAppearance(
         require(palette.sensors.keys.all { it in registry })
         require(palette.sensors.all { (id, colors) -> supportsPlot(id, registry) || colors.alert == null })
         require(textSp.isHalfStep(1f, 64f))
-        require(opacityPercent in 0..100 && minimumHeightDp in 0..600)
+        require(minimumHeightDp in 0..600)
         require(gaugeSpacingDp.isHalfStep(0f, 16f) && textBlockPaddingDp in 0..24 &&
             textBlockVerticalPaddingDp in 0..24)
         require(textOutlineDp.isOutlineStep())

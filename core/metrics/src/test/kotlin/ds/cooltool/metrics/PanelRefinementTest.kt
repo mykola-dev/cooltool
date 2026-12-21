@@ -44,7 +44,7 @@ class PanelRefinementTest {
 
     @Test fun geometryAndAlphaSettingsAreProfileLocalAndPortable() {
         val style = original.copy(
-            opacityPercent = 37, minimumHeightDp = 93, gaugeSpacingDp = 16f,
+            minimumHeightDp = 93, gaugeSpacingDp = 16f,
             textBlockPaddingDp = 0, textBlockVerticalPaddingDp = 7, colorGaugeCaptions = true, textSp = 64f,
             charts = listOf(ChartLane(ChartSource.Equalizer)),
             palette = PanelPalette(background = 0L,
@@ -60,7 +60,6 @@ class PanelRefinementTest {
     @Test fun defaultsRoundTrip() {
         val profile = PanelProfile("test", "Test", content = ProfileContent(PanelAppearance(widthDp = 280)))
         val style = ProfileCodec.decode(ProfileCodec.export(profile)).content.appearance
-        assertEquals(100, style.opacityPercent)
         assertEquals(0, style.minimumHeightDp)
         assertEquals(1f, style.gaugeSpacingDp)
         assertEquals(4, style.textBlockPaddingDp)
@@ -91,9 +90,7 @@ class PanelRefinementTest {
     @Test fun rangesRejectCorruptDataAndAcceptRequestedEndpoints() {
         listOf(1, 64).forEach { PanelAppearance(textSp = it.toFloat()) }
         listOf(0, 16).forEach { PanelAppearance(gaugeSpacingDp = it.toFloat()) }
-        listOf(0, 100).forEach { PanelAppearance(opacityPercent = it) }
         assertThrows(IllegalArgumentException::class.java) { original.copy(gaugeSpacingDp = 17f) }
-        assertThrows(IllegalArgumentException::class.java) { original.copy(opacityPercent = -1) }
         assertThrows(IllegalArgumentException::class.java) { original.copy(minimumHeightDp = -1) }
         assertThrows(IllegalArgumentException::class.java) { original.copy(textBlockPaddingDp = 25) }
         assertThrows(IllegalArgumentException::class.java) { original.copy(textBlockVerticalPaddingDp = 25) }

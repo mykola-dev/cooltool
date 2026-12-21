@@ -99,7 +99,7 @@ class AppearanceEditorTest {
         val editor = AppearanceEditor(store, backgroundScope)
         runCurrent()
         editor.begin()
-        val changed = PanelAppearance(textSp = 24f, opacityPercent = 0)
+        val changed = PanelAppearance(textSp = 24f, gaugeWidthDp = 9f)
         editor.change(changed)
         editor.apply()
         runCurrent()

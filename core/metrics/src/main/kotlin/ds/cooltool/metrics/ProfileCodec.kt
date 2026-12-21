@@ -9,7 +9,7 @@ class ProfileDocumentException(val problem: Problem) : IllegalArgumentException(
 /**
  * The JSON form of profiles: the local document (every profile and the custom sensor library) and
  * the portable export (one profile and the library). Writes use [CurrentVersion]; schemas 38
- * through 41 are upgraded without changing profile identities or presentation. Exports carry custom source
+ * through 42 are upgraded without changing profile identities or presentation. Exports carry custom source
  * bindings (a backup for the user's own devices); secrets kept outside profiles, such as the Home
  * Assistant token, never reach a document.
  */
@@ -18,7 +18,7 @@ object ProfileCodec {
     private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 42
+    const val CurrentVersion = 43
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
@@ -28,7 +28,19 @@ object ProfileCodec {
 
     /** Older schemas, upgraded step by step before normal strict decoding. */
     private fun upgrade(root: JsonObject): JsonObject =
-        upgradeChartOpacity(upgradeChartSettings(upgradeCharts(upgradePresentation(root))))
+        upgradePanelOpacity(upgradeChartOpacity(upgradeChartSettings(upgradeCharts(upgradePresentation(root)))))
+
+    /** Schema 42 had a whole-panel opacity; panels are now always drawn fully opaque. */
+    private fun upgradePanelOpacity(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 42L) return root
+        fun profile(profile: JsonObject) =
+            JsonObject(profile + ("appearance" to JsonObject(profile.obj("appearance") - "opacityPercent")))
+        return JsonObject(root.toMutableMap().also {
+            it["schemaVersion"] = JsonPrimitive(43)
+            if ("profile" in root) it["profile"] = profile(root.obj("profile"))
+            if ("profiles" in root) it["profiles"] = JsonArray(root.array("profiles").map { row -> profile(row.jsonObject) })
+        })
+    }
 
     /**
      * Schema 41 kept an ARGB chart color per lane and per remembered source. Lanes now draw in
@@ -373,7 +385,6 @@ object ProfileCodec {
             put("textOutlineDp", JsonPrimitive(kotlin.math.round(appearance.textOutlineDp * 10.0) / 10.0))
             appearance.textOutlineArgb?.let { put("textOutlineColor", it) }
             put("minimumHeightDp", appearance.minimumHeightDp)
-            put("opacityPercent", appearance.opacityPercent)
             put("gaugeSpacingDp", dimension(appearance.gaugeSpacingDp))
             put("textBlockPaddingDp", appearance.textBlockPaddingDp)
             put("colorGaugeCaptions", appearance.colorGaugeCaptions)
@@ -609,7 +620,6 @@ object ProfileCodec {
             sensorIcons = icons, shortLabels = shortLabels, labelSpaces = labelSpaces,
             gaugeWidths = gaugeWidths, amounts = amounts, textStates = textStates,
             disabledMetrics = disabled,
-            opacityPercent = visual.int("opacityPercent"),
             bypassTouches = visual.bool("bypassTouches"),
             gaugeSpacingDp = visual.dimension("gaugeSpacingDp"),
             textBlockPaddingDp = visual.int("textBlockPaddingDp"),

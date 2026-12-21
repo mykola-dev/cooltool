@@ -186,8 +186,6 @@
     <string name="style_match_gauge_color">Match gauge color</string>
     <string name="style_corner_radius">Corner radius</string>
     <string name="style_panel">Panel</string>
-    <string name="style_opacity">Panel opacity</string>
-    <string name="style_opacity_help">Multiplies every layer of the panel.</string>
     <string name="style_pass_touches">Pass touches through</string>
     <string name="style_pass_touches_help">When on, Android 12+ adds transparency to the entire panel (usually 20%).</string>
     <string name="style_text_style">Text style</string>

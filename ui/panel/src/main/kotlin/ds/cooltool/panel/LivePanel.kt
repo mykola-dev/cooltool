@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -58,7 +57,7 @@ private fun LivePanelContent(
         )
     } else null
     Surface(
-        modifier = modifier.alpha(appearance.opacityPercent / 100f),
+        modifier = modifier,
         shape = RectangleShape,
         color = Color(background),
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,

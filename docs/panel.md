@@ -56,10 +56,11 @@ sensor's format is its own `java.time` **Pattern** setting (default
 - **Charts**: global bar width, chart gap and chart opacity (default 60%).
 - **Default colors** for sensors and alerts. Per-sensor colors inherit them
   until overridden.
-- **Panel**: width and height (Auto or exact, down to 1 dp), panel background,
-  **Panel opacity** and **Pass touches through**. The panel stays square.
+- **Panel**: width and height (Auto or exact, down to 1 dp), panel background
+  and **Pass touches through**. The panel stays square.
 
-Panel opacity multiplies all content exactly once. **Pass touches through** is
+The panel is drawn fully opaque; its background color keeps its alpha.
+**Pass touches through** is
 on by default: Android 12+ then caps the window's opacity (the
 obscuring-opacity limit, usually 80%), which the setting's explanation says.
 Turning it off blocks touches underneath and removes that cap.

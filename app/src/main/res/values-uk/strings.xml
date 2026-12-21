@@ -179,8 +179,6 @@
     <string name="style_match_gauge_color">Колір як у шкали</string>
     <string name="style_corner_radius">Радіус кутів</string>
     <string name="style_panel">Панель</string>
-    <string name="style_opacity">Непрозорість панелі</string>
-    <string name="style_opacity_help">Множиться на кожен шар панелі.</string>
     <string name="style_pass_touches">Пропускати дотики</string>
     <string name="style_pass_touches_help">Коли ввімкнено, Android 12+ додає прозорість усій панелі (зазвичай 20%).</string>
     <string name="style_text_style">Накреслення</string>
