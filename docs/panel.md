@@ -88,8 +88,9 @@ side by side from left to right; each draws its own source in its own color.
 - A lane's color follows its sensor's own color, else the sensor's plot color,
   at 60% opacity, until set; Reset returns to following. The equalizer's default
   is its own color. Colors keep their alpha.
-- **Layout › Measurements** holds **Chart gap** (0–32 dp, half-dp steps, default 0)
-  and global history interval. **Style** holds global bar width. A sensor's **Chart** tab has
+- **Layout › Measurements** holds **Chart gap** (0–32 dp, half-dp steps, default 0).
+  **Sensors › General** holds the global history interval; **Style** holds global
+  bar width. A sensor's **Chart** tab has
   its own interval and width, with a leftmost **Global** detent showing the
   resolved value. Color (including alpha), interval and width are remembered
   per profile/source when removed or switched off; Reset resumes inheritance.

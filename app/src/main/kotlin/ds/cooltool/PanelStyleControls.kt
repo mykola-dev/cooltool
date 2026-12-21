@@ -113,8 +113,6 @@ internal fun PanelMeasurementControls(draft: PanelAppearance, enabled: Boolean, 
             default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
             change(draft.copy(chartGapDp = it))
         }
-        IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, enabled,
-            default = AppearanceDefaults.chartMillis, icon = CockpitIcon.Time) { change(draft.copy(chartMillis = it)) }
         GaugeWidthControl(draft, enabled, change)
         GaugeLengthControl(draft, enabled, change)
         SettingVernier(stringResource(R.string.gauge_spacing), draft.gaugeSpacingDp,

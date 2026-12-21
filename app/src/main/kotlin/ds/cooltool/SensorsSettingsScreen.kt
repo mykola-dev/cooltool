@@ -138,6 +138,10 @@ internal fun SensorsSettingsScreen(
                     }
                     SettingsSectionHeader(stringResource(R.string.measurement))
                     GlobalSamplingControls(sampling, samplingEditor, enabled)
+                    IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, editable,
+                        default = AppearanceDefaults.chartMillis, icon = ds.cooltool.cockpit.icon.CockpitIcon.Time) {
+                        editor.change(draft.copy(chartMillis = it))
+                    }
                     SettingsSectionDivider()
                     SensorDefaultControls(draft, editable, editor::change)
                     error()

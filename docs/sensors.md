@@ -9,6 +9,10 @@ to Layout preserves its card selection and scroll. Enabled presentation tabs
 have a compact dot beside their title. Audio uses the same details structure;
 see [Audio and spectrum](panel.md#equalizer).
 
+**Sensors › General** holds global sampling controls and the global chart update
+interval. The chart interval adds history slots independently of sampling;
+individual Chart tabs can override it.
+
 The catalog lives in `MetricCatalog` (`:core:metrics`). Each sensor has a stable
 storage key, a short label, a unit, a recommended and a minimum interval, and a
 plain-language source description shown on its page (`SourceDescriptions` in
