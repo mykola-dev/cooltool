@@ -141,7 +141,7 @@ class HistoryBarsTest {
 
     @Test fun appearanceAndPortableProfilesRoundTripWithoutChangingSampling() {
         val original = PanelAppearance()
-        val appearance = original.copy(charts = listOf(ChartLane(ChartSource.Equalizer, 0x66123456L)), chartBarWidthDp = 7f)
+        val appearance = original.copy(charts = listOf(ChartLane(ChartSource.Equalizer)), chartBarWidthDp = 7f)
         assertEquals(original.requestedMetrics, appearance.requestedMetrics)
         val profile = PanelProfile("bars", "Bars", content = ProfileContent(appearance = appearance))
         val collection = ProfileCollection(profile.id, listOf(profile))

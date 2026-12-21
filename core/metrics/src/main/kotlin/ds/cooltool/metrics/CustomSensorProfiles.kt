@@ -28,7 +28,7 @@ fun ProfileContent.saveCustomSensor(
         style.charts.any { it.source == lane } -> style.charts
         else -> {
             require(style.charts.size < MaxChartLanes) { "Choose a chart slot to replace first." }
-            style.charts + ChartLane(lane, style.chartSettings(lane).color)
+            style.charts + ChartLane(lane)
         }
     }
     val labels = (style.visibleMetrics - sensor.id) + if (label) setOf(sensor.id) else emptySet()

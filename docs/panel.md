@@ -55,7 +55,7 @@ sensor's format is its own `java.time` **Pattern** setting (default
   and text outline with its color. The outline is drawn on the panel only,
   never in the editor.
 - **Gauges**: captions, Match gauge color and corner radius (gauge bars only).
-- **Charts**: global bar width.
+- **Charts**: global bar width and chart opacity (default 60%).
 - **Default colors** for sensors and alerts. Per-sensor colors inherit them
   until overridden.
 - **Panel**: width and height (Auto or exact, down to 1 dp), panel background,
@@ -80,7 +80,7 @@ side by side from left to right; each draws its own source in its own color.
   while a lane is held, + becomes the trash. With no lanes there is no chart.
   The last lane cannot be removed while the panel has no labels or gauges.
 - Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
-  its **Chart color** follows the cards. A second tap on any selected lane opens
+  its **Chart opacity** follows the cards. A second tap on any selected lane opens
   its sensor's **Appearance** tab, including Audio. Sources change through the + checklist.
   At five lanes, unchecked sources in the checklist and a sensor's **Chart**
   placement are disabled; the sensor says the maximum is reached. A long press
@@ -88,16 +88,16 @@ side by side from left to right; each draws its own source in its own color.
 - Each lane takes a share of the chart width by its weight; new lanes get the
   average. A long press on the gap between two cards moves width between them
   (each keeps at least 10%).
-- A lane's color follows its sensor's own color, else the sensor's plot color,
-  at 60% opacity, until set; Reset returns to following. The equalizer's default
-  is its own color. Colors keep their alpha.
+- A lane draws in its sensor's color (its own, else the plot color; the
+  spectrum's default is its own), without that color's alpha, at the chart
+  opacity: the source's own, else the global one (default 60%).
 - **Layout › Measurements** holds **Chart gap** (0–32 dp, half-dp steps, default 0).
   **Sensors › General** holds the global history interval; **Style** holds global
-  bar width. A sensor's **Appearance** tab has its own width and **Advanced**
-  its own interval, with a leftmost **Global** detent showing the
-  resolved value. Color (including alpha), interval and width are remembered
+  bar width and chart opacity. A sensor's **Appearance** tab has its own width
+  and opacity and **Advanced** its own interval, with a leftmost **Global**
+  detent showing the resolved value. Opacity, interval and width are remembered
   per profile/source when removed or switched off; Reset resumes inheritance.
-  Both color entry points edit the same value.
+  Layout and the sensor edit the same opacity.
 - Editor cards show a made-up, still sample chart (seeded fractal noise per
   source), never readings; the equalizer card does not start capture.
 - **History** draws fixed-width sticks in sample order with exactly one physical

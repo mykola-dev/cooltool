@@ -10,15 +10,13 @@ sealed interface ChartSource {
 
 /**
  * One lane of the panel chart. Lanes sit side by side, left to right; each takes [weight] parts of
- * the chart width. A null [color] follows the source: the sensor's own color, else its plot color.
+ * the chart width. It draws in its sensor's color at the chart opacity ([chartArgb]).
  */
 data class ChartLane(
     val source: ChartSource,
-    val color: Long? = null,
     val weight: Int = DefaultChartWeight,
 ) {
     init {
-        require(color == null || color in 0..0xFFFFFFFFL)
         require(weight in ChartWeightRange)
     }
 
@@ -31,6 +29,8 @@ const val DefaultChartWeight = 100
 val ChartWeightRange = 1..10_000
 /** Space between neighbouring lanes, in [MinChartGapDp] half-dp steps. */
 const val MaxChartGapDp = 32f
+/** The global chart opacity of a new profile. */
+const val DefaultChartOpacityPercent = 60
 
 /** Sensors drawn as history, in lane order. */
 val PanelAppearance.historyMetrics: List<PanelMetric> get() = charts.mapNotNull { it.metric }
@@ -44,11 +44,20 @@ fun PanelMetric.chartSource(): ChartSource = if (this == PanelMetric.Audio) Char
 
 val PanelAppearance.hasChart: Boolean get() = charts.isNotEmpty()
 
-/** The lane's color: its own, else the sensor's own color, else the source's plot color, both at 60%. */
-fun PanelAppearance.chartArgb(lane: ChartLane): Long = lane.color ?: when (val source = lane.source) {
-    ChartSource.Equalizer -> 0x99000000L or DEFAULT_EQUALIZER_COLOR.toLong()
-    is ChartSource.History -> 0x99000000L or ((sensorColorOverride(source.metric, SensorColorChannel.Color)
-        ?: opaqueArgb(defaultGaugeColor(source.metric))) and 0xFFFFFFL)
+/** The source's own opacity, else the global chart opacity. */
+fun PanelAppearance.chartOpacity(source: ChartSource): Int = chartSettings(source).opacityPercent ?: chartOpacityPercent
+
+/**
+ * A lane draws in its sensor's color (its own, else its plot color; the spectrum's default is
+ * its own) at [chartOpacity]; the sensor color's alpha is not used.
+ */
+fun PanelAppearance.chartArgb(source: ChartSource): Long {
+    val rgb = when (source) {
+        ChartSource.Equalizer -> sensorColorOverride(PanelMetric.Audio, SensorColorChannel.Color) ?: DEFAULT_EQUALIZER_COLOR.toLong()
+        is ChartSource.History -> sensorColorOverride(source.metric, SensorColorChannel.Color)
+            ?: opaqueArgb(defaultGaugeColor(source.metric))
+    } and 0xFFFFFFL
+    return (kotlin.math.round(chartOpacity(source) * 255 / 100.0).toLong() shl 24) or rgb
 }
 
 /**
@@ -58,10 +67,7 @@ fun PanelAppearance.chartArgb(lane: ChartLane): Long = lane.color ?: when (val s
 fun PanelAppearance.withCharts(lanes: List<ChartLane>): PanelAppearance {
     val before = charts.map { it.metric ?: PanelMetric.Audio }.toSet()
     val after = lanes.map { it.metric ?: PanelMetric.Audio }.toSet()
-    val remembered = chartSettings.toMutableMap()
-    charts.forEach { lane -> remembered[lane.source] = chartSettings(lane.source).copy(color = lane.color) }
-    lanes.forEach { lane -> remembered[lane.source] = (remembered[lane.source] ?: ChartSettings()).copy(color = lane.color) }
-    var next = copy(charts = lanes, chartSettings = remembered.filterValues { it != ChartSettings() }, disabledMetrics = disabledMetrics - (after - before))
+    var next = copy(charts = lanes, disabledMetrics = disabledMetrics - (after - before))
     (before - after).forEach { next = next.withUnusedSensorDisabled(it) }
     return next
 }
@@ -70,7 +76,7 @@ fun PanelAppearance.withCharts(lanes: List<ChartLane>): PanelAppearance {
 fun PanelAppearance.withChartSource(index: Int, source: ChartSource): PanelAppearance {
     require(chartSourceFree(source, index))
     return withCharts(charts.toMutableList().also {
-        it[index] = ChartLane(source, chartSettings(source).color, it[index].weight)
+        it[index] = ChartLane(source, it[index].weight)
     })
 }
 
@@ -80,22 +86,19 @@ fun PanelAppearance.withChartAdded(source: ChartSource): PanelAppearance {
     val weight = if (charts.isEmpty()) DefaultChartWeight else
         (charts.sumOf { it.weight } / charts.size).coerceIn(ChartWeightRange)
     require(chartSourceFree(source, null))
-    return withCharts(charts + ChartLane(source, chartSettings(source).color, weight))
+    return withCharts(charts + ChartLane(source, weight))
 }
 
 /** Profile-local choices survive removing a lane. Null means follow the current global value. */
-data class ChartSettings(val color: Long? = null, val intervalMillis: Long? = null, val barWidthDp: Float? = null) {
+data class ChartSettings(val opacityPercent: Int? = null, val intervalMillis: Long? = null, val barWidthDp: Float? = null) {
     init {
-        require(color == null || color in 0..0xFFFFFFFFL)
+        require(opacityPercent == null || opacityPercent in 0..100)
         require(intervalMillis == null || intervalMillis in 250..MaxIntervalMillis)
         require(barWidthDp == null || barWidthDp.isHalfStep(MinChartBarWidthDp, 12f))
     }
 }
 
-fun PanelAppearance.chartSettings(source: ChartSource): ChartSettings =
-    (chartSettings[source] ?: ChartSettings()).let { setting ->
-        charts.firstOrNull { it.source == source }?.let { setting.copy(color = it.color) } ?: setting
-    }
+fun PanelAppearance.chartSettings(source: ChartSource): ChartSettings = chartSettings[source] ?: ChartSettings()
 
 fun PanelAppearance.chartInterval(metric: PanelMetric): Long =
     if (metric == PanelMetric.Audio) equalizerMillis.toLong() else chartSettings(metric.chartSource()).intervalMillis ?: chartMillis
@@ -104,7 +107,6 @@ fun PanelAppearance.chartBarWidth(source: ChartSource): Float = chartSettings(so
 
 fun PanelAppearance.withChartSettings(source: ChartSource, settings: ChartSettings): PanelAppearance = copy(
     chartSettings = if (settings == ChartSettings()) chartSettings - source else chartSettings + (source to settings),
-    charts = charts.map { if (it.source == source) it.copy(color = settings.color) else it },
 )
 
 fun PanelAppearance.withChartRemoved(index: Int): PanelAppearance =

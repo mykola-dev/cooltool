@@ -316,7 +316,7 @@ internal fun ChartLaneCards(
 @Composable
 private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, selected: Boolean, modifier: Modifier) {
     val c = Cockpit.colors
-    val color = Color(draft.chartArgb(lane))
+    val color = Color(draft.chartArgb(lane.source))
     val signed = lane.metric?.let { metric ->
         draft.ranges[metric]?.let { it.minimum < 0 && it.maximum > 0 } ?: (metric == PanelMetric.BatteryCurrent)
     } == true

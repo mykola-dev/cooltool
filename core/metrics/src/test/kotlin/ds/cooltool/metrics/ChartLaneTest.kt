@@ -26,10 +26,11 @@ class ChartLaneTest {
 
     private fun upgraded(text: String) = ProfileCodec.decodeCollection(text).profiles.single().content.appearance
 
-    @Test fun schema39ChartBecomesOneLaneWithItsColor() {
+    @Test fun schema39ChartBecomesOneLaneKeepingItsColorAlphaAsOpacity() {
         val base = PanelAppearance(visibleMetrics = setOf(cpu))
         val history = upgraded(schema39(base, cpu, equalizer = false, color = 0x66123456L))
-        assertEquals(listOf(ChartLane(ChartSource.History(cpu), 0x66123456L)), history.charts)
+        assertEquals(listOf(ChartLane(ChartSource.History(cpu))), history.charts)
+        assertEquals(40, history.chartOpacity(ChartSource.History(cpu)))
         assertEquals(0f, history.chartGapDp)
         // The equalizer won over a remembered sensor; that sensor is not kept.
         val equalizer = upgraded(schema39(base, cpu, equalizer = true, color = null))
@@ -37,9 +38,10 @@ class ChartLaneTest {
         assertTrue(upgraded(schema39(base, null, equalizer = false, color = 0x66123456L)).charts.isEmpty())
     }
 
-    @Test fun lanesRoundTripWithColorsWeightsAndGap() {
-        val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.History(cpu), 0x80FF0000L, 250),
-            ChartLane(ChartSource.Equalizer), ChartLane(ChartSource.History(battery), weight = 50)), chartGapDp = 3.5f)
+    @Test fun lanesRoundTripWithOpacityWeightsAndGap() {
+        val style = PanelAppearance(charts = listOf(ChartLane(ChartSource.History(cpu), 250),
+            ChartLane(ChartSource.Equalizer), ChartLane(ChartSource.History(battery), weight = 50)), chartGapDp = 3.5f,
+            chartOpacityPercent = 35, chartSettings = mapOf(ChartSource.Equalizer to ChartSettings(opacityPercent = 0)))
         val profile = PanelProfile("lanes", "Lanes", content = ProfileContent(style))
         assertEquals(style, ProfileCodec.decode(ProfileCodec.export(profile)).content.appearance)
         val collection = ProfileCollection(profile.id, listOf(profile))
@@ -80,10 +82,12 @@ class ChartLaneTest {
             ChartLane(ChartSource.Equalizer, weight = 100)))
         assertEquals(200, style.withChartAdded(ChartSource.History(battery)).charts.last().weight)
         assertTrue(style.withEqualChartWeights().chartWeightsEqual)
-        val lane = ChartLane(ChartSource.History(cpu))
-        val own = style.withSensorColor(cpu, SensorColorChannel.Color, 0xFF00FF00L)
+        val lane = ChartSource.History(cpu)
+        val own = style.withSensorColor(cpu, SensorColorChannel.Color, 0x2000FF00L)
+        // The sensor's color at the global opacity; its own alpha is not used.
         assertEquals(0x9900FF00L, own.chartArgb(lane))
-        assertEquals(0xFF0000FFL, own.chartArgb(lane.copy(color = 0xFF0000FFL)))
+        assertEquals(0x0000FF00L, own.copy(chartOpacityPercent = 0).chartArgb(lane))
+        assertEquals(0xFF00FF00L, own.withChartSettings(lane, ChartSettings(opacityPercent = 100)).chartArgb(lane))
     }
 
     @Test fun lanesOfDeletedCustomSensorsAreRemoved() {

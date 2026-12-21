@@ -9,7 +9,7 @@ class ProfileDocumentException(val problem: Problem) : IllegalArgumentException(
 /**
  * The JSON form of profiles: the local document (every profile and the custom sensor library) and
  * the portable export (one profile and the library). Writes use [CurrentVersion]; schemas 38
- * through 40 are upgraded without changing profile identities or presentation. Exports carry custom source
+ * through 41 are upgraded without changing profile identities or presentation. Exports carry custom source
  * bindings (a backup for the user's own devices); secrets kept outside profiles, such as the Home
  * Assistant token, never reach a document.
  */
@@ -18,7 +18,7 @@ object ProfileCodec {
     private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 41
+    const val CurrentVersion = 42
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
@@ -27,7 +27,49 @@ object ProfileCodec {
     data class Import(val name: String, val content: ProfileContent)
 
     /** Older schemas, upgraded step by step before normal strict decoding. */
-    private fun upgrade(root: JsonObject): JsonObject = upgradeChartSettings(upgradeCharts(upgradePresentation(root)))
+    private fun upgrade(root: JsonObject): JsonObject =
+        upgradeChartOpacity(upgradeChartSettings(upgradeCharts(upgradePresentation(root))))
+
+    /**
+     * Schema 41 kept an ARGB chart color per lane and per remembered source. Lanes now draw in
+     * their sensor's color, so only the alpha survives, as the source's opacity when it differs
+     * from the new 60% global opacity.
+     */
+    private fun upgradeChartOpacity(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 41L) return root
+        fun opacity(color: JsonElement?): Int? = color?.takeUnless { it == JsonNull }?.jsonPrimitive?.long?.let { argb ->
+            Math.round((argb ushr 24) * 100 / 255.0).toInt().takeIf { it != DefaultChartOpacityPercent }
+        }
+        fun profile(profile: JsonObject): JsonObject {
+            val visual = profile.obj("appearance")
+            val rows = LinkedHashMap<String, JsonObject>()
+            visual.array("chartSettings").forEach { element ->
+                val row = element.jsonObject
+                rows[row.text("source")] = JsonObject(buildMap {
+                    putAll(row - "color")
+                    opacity(row["color"])?.let { put("opacityPercent", JsonPrimitive(it)) }
+                })
+            }
+            val lanes = visual.array("charts").map { element ->
+                val lane = element.jsonObject
+                // A lane's color wins over its remembered one, as it did when drawn.
+                if ("color" in lane) {
+                    val key = lane.text("source")
+                    val row = (rows[key] ?: JsonObject(mapOf("source" to JsonPrimitive(key)))) - "opacityPercent"
+                    rows[key] = JsonObject(row + listOfNotNull(opacity(lane["color"])?.let { "opacityPercent" to JsonPrimitive(it) }))
+                }
+                JsonObject(lane - "color")
+            }
+            val settings = rows.values.filter { it.keys != setOf("source") }
+            return JsonObject(profile + ("appearance" to JsonObject(visual + mapOf("charts" to JsonArray(lanes),
+                "chartSettings" to JsonArray(settings), "chartOpacityPercent" to JsonPrimitive(DefaultChartOpacityPercent)))))
+        }
+        return JsonObject(root.toMutableMap().also {
+            it["schemaVersion"] = JsonPrimitive(42)
+            if ("profile" in root) it["profile"] = profile(root.obj("profile"))
+            if ("profiles" in root) it["profiles"] = JsonArray(root.array("profiles").map { row -> profile(row.jsonObject) })
+        })
+    }
 
     /** Existing lanes retain their ARGB, including transparent colors, as remembered choices. */
     private fun upgradeChartSettings(root: JsonObject): JsonObject {
@@ -341,7 +383,6 @@ object ProfileCodec {
                 appearance.charts.forEach { lane ->
                     addJsonObject {
                         put("source", lane.metric?.storageKey ?: EqualizerChartKey)
-                        lane.color?.let { put("color", it) }
                         if (lane.weight != DefaultChartWeight) put("weight", lane.weight)
                     }
                 }
@@ -351,13 +392,14 @@ object ProfileCodec {
                 appearance.chartSettings.filterValues { it != ChartSettings() }.forEach { (source, setting) ->
                     addJsonObject {
                         put("source", (source as? ChartSource.History)?.metric?.storageKey ?: EqualizerChartKey)
-                        setting.color?.let { put("color", it) }
+                        setting.opacityPercent?.let { put("opacityPercent", it) }
                         setting.intervalMillis?.let { put("intervalMillis", it) }
                         setting.barWidthDp?.let { put("barWidthDp", dimension(it)) }
                     }
                 }
             }
             put("chartBarWidthDp", dimension(appearance.chartBarWidthDp))
+            put("chartOpacityPercent", appearance.chartOpacityPercent)
             put("equalizerSource", appearance.equalizerSource.name)
             put("equalizerFftSize", appearance.equalizerFftSize)
             put("equalizerMillis", appearance.equalizerMillis)
@@ -523,24 +565,24 @@ object ProfileCodec {
         }.filter { it.isNotEmpty() }
         val charts = visual.array("charts").mapNotNull { element ->
             val lane = element.jsonObject
-            require(lane.keys.all { it in setOf("source", "color", "weight") }) { "Unsupported chart fields." }
+            require(lane.keys.all { it in setOf("source", "weight") }) { "Unsupported chart fields." }
             val key = lane.text("source")
             val source = if (key == EqualizerChartKey) ChartSource.Equalizer else {
                 require(key in ids) { "Chart metric must have a row." }
                 // Lanes of sensors this build does not know (from a newer export) are left out.
                 ChartSource.History(known[key]?.takeIf { registry[it].listed } ?: return@mapNotNull null)
             }
-            ChartLane(source, lane.argb("color"), if ("weight" in lane) lane.int("weight") else DefaultChartWeight)
+            ChartLane(source, if ("weight" in lane) lane.int("weight") else DefaultChartWeight)
         }
         val chartSettings = visual.array("chartSettings").mapNotNull { element ->
             val row = element.jsonObject
-            require(row.keys.all { it in setOf("source", "color", "intervalMillis", "barWidthDp") })
+            require(row.keys.all { it in setOf("source", "opacityPercent", "intervalMillis", "barWidthDp") })
             val key = row.text("source")
             val source = if (key == EqualizerChartKey) ChartSource.Equalizer else {
                 require(key in ids) { "Chart metric must have a row." }
                 ChartSource.History(known[key]?.takeIf { registry[it].listed } ?: return@mapNotNull null)
             }
-            source to ChartSettings(row.argb("color"), if ("intervalMillis" in row) row.interval("intervalMillis") else null,
+            source to ChartSettings(if ("opacityPercent" in row) row.int("opacityPercent") else null, if ("intervalMillis" in row) row.interval("intervalMillis") else null,
                 if ("barWidthDp" in row) row.dimension("barWidthDp") else null)
         }.also { rows -> require(rows.map { it.first }.distinct().size == rows.size) }.toMap().filterValues { it != ChartSettings() }
         val appearance = PanelAppearance(
@@ -596,6 +638,7 @@ object ProfileCodec {
             labelHorizontalPaddingDp = visual.int("labelHorizontalPaddingDp"),
             labelVerticalPaddingDp = visual.int("labelVerticalPaddingDp"),
             chartBarWidthDp = visual.dimension("chartBarWidthDp"),
+            chartOpacityPercent = visual.int("chartOpacityPercent"),
             chartMillis = visual.interval("chartMillis"),
             displayUnits = displayUnits,
             cpuRanges = visual.obj("cpuRanges").map { (id, element) ->

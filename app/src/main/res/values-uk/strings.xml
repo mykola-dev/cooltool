@@ -245,7 +245,7 @@
     <string name="eq_slope">Нахил</string>
     <string name="eq_minimum_frequency">Мінімальна частота</string>
     <string name="eq_maximum_frequency">Максимальна частота</string>
-    <string name="chart_color">Колір графіка</string>
+    <string name="chart_opacity">Непрозорість графіка</string>
     <string name="panel_background">Фон панелі</string>
     <string name="unit_bars">поділки</string>
     <string name="unit_value">Значення</string>

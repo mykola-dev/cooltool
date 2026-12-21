@@ -252,7 +252,7 @@
     <string name="eq_slope">Slope</string>
     <string name="eq_minimum_frequency">Minimum frequency</string>
     <string name="eq_maximum_frequency">Maximum frequency</string>
-    <string name="chart_color">Chart color</string>
+    <string name="chart_opacity">Chart opacity</string>
     <string name="panel_background">Panel background</string>
     <string name="unit_bars">bars</string>
     <string name="unit_value">Value</string>

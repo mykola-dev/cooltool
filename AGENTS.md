@@ -58,8 +58,8 @@ source of truth; older design diagrams include proposed modules.
 - Ordinary valid settings live-save. Preserve incomplete input and save-error
   recovery. Custom sensor edits live-save as well: an invalid field keeps the
   last valid definition running. The color chooser retains its explicit Save workflow. Do not add bulk Apply screens.
-- Profile schema 41 is current; preserve supported 38 to 39 presentation, 39 to 40
-  chart-lane and 40 to 41 chart-settings/Audio migrations. Keep strict local/portable codec validation.
+- Profile schema 42 is current; preserve supported 38 to 39 presentation, 39 to 40
+  chart-lane, 40 to 41 chart-settings/Audio and 41 to 42 chart-opacity migrations. Keep strict local/portable codec validation.
 - Custom sensor definitions are one library shared by all profiles (source, recipe,
   base unit and identity). Templates, icons, short labels, display units, ranges,
   alerts, placement, colors and widths stay per profile. IDs are opaque;

@@ -81,6 +81,8 @@ data class PanelAppearance(
     val cpuRanges: Map<CpuMethod, PlotRange> = emptyMap(),
     val readingTemplates: Map<PanelMetric, String> = emptyMap(),
     val chartBarWidthDp: Float = 2f,
+    /** Global chart opacity; a source may override it ([ChartSettings.opacityPercent]). */
+    val chartOpacityPercent: Int = DefaultChartOpacityPercent,
     /** Chart redraw cadence: one history slot per tick holding the current reading, independent of sampling. */
     val chartMillis: Long = 1_000,
     /** Text units other than native, per sensor (see [displayUnitOptions]). */
@@ -195,6 +197,7 @@ data class PanelAppearance(
         require(cpuRanges.keys.all { it.unit != MetricUnit.Percent })
         require(readingTemplates.values.all(ReadingTemplate::isValid))
         require(chartBarWidthDp.isHalfStep(MinChartBarWidthDp, 12f))
+        require(chartOpacityPercent in 0..100)
         require(equalizerFftSize in EqualizerFftSizes && equalizerMillis in EqualizerIntervals)
         require(equalizerPlaybackFftSize in EqualizerFftSizes)
         require(equalizerMinimumHz in EqualizerLowHz until equalizerMaximumHz && equalizerMaximumHz <= EqualizerHighHz)
@@ -250,8 +253,6 @@ data class PanelAppearance(
     fun withSensorEnabled(metric: PanelMetric, enabled: Boolean): PanelAppearance {
         require(metric in registry)
         return copy(disabledMetrics = if (enabled) disabledMetrics - metric else disabledMetrics + metric,
-            chartSettings = if (enabled) chartSettings else chartSettings + charts.filter { it.source == metric.chartSource() }
-                .associate { it.source to chartSettings(it.source).copy(color = it.color) }.filterValues { it != ChartSettings() },
             charts = if (enabled) charts else charts.filter { it.source != metric.chartSource() })
     }
 

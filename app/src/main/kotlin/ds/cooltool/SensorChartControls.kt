@@ -6,19 +6,25 @@ import androidx.compose.ui.unit.dp
 import ds.cooltool.cockpit.component.*
 import ds.cooltool.cockpit.component.vernier.*
 import ds.cooltool.cockpit.icon.CockpitIcon
-import ds.cooltool.designsystem.ColorSettingRow
 import ds.cooltool.metrics.*
 import kotlin.math.roundToInt
 
 internal val LocalChartPanelSpace = staticCompositionLocalOf<ds.cooltool.overlay.PanelSpace?> { null }
 
+/** This source's chart opacity; detent 0 follows the global one. Layout and the sensor edit the same value. */
 @Composable
-internal fun ChartColorControl(draft: PanelAppearance, source: ChartSource, enabled: Boolean, change: (PanelAppearance) -> Unit) {
-    val settings = draft.chartSettings(source)
-    ColorSettingRow(stringResource(R.string.chart_color), settings.color,
-        draft.chartArgb(ChartLane(source)), enabled, icon = CockpitIcon.Chart) {
-        change(draft.withChartSettings(source, settings.copy(color = it)))
-    }
+internal fun ChartOpacityControl(draft: PanelAppearance, source: ChartSource, enabled: Boolean, change: (PanelAppearance) -> Unit) {
+    val setting = draft.chartSettings(source)
+    val stored = setting.opacityPercent?.toFloat() ?: 0f
+    var value by remember(stored) { mutableFloatStateOf(stored) }
+    val global = stringResource(R.string.value_global_number)
+    Vernier(value, { value = it }, stringResource(R.string.chart_opacity), range = VernierRange(0f, 100f),
+        step = 5f, default = 0f, enabled = enabled, icon = CockpitIcon.Opacity,
+        formatter = { if (it == 0f) global.format("${draft.chartOpacityPercent}%") else "${it.roundToInt()}%" },
+        onValueChangeFinished = {
+            if (value != stored) change(draft.withChartSettings(source,
+                setting.copy(opacityPercent = value.roundToInt().takeIf { it > 0 })))
+        })
 }
 
 private enum class Placement { Label, Gauge, Chart }
@@ -63,11 +69,11 @@ internal fun SensorPlacement(
         help = if (full) stringResource(R.string.chart_lanes_full) else null)
 }
 
-/** This source's chart color and bar width. */
+/** This source's chart opacity and bar width. */
 @Composable
 internal fun SensorChartLook(draft: PanelAppearance, metric: PanelMetric, enabled: Boolean, change: (PanelAppearance) -> Unit) {
     val source = metric.chartSource()
-    ChartColorControl(draft, source, enabled, change)
+    ChartOpacityControl(draft, source, enabled, change)
     val setting = draft.chartSettings(source)
     val storedWidth = setting.barWidthDp ?: 0f
     var width by remember(storedWidth) { mutableFloatStateOf(storedWidth) }

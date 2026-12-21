@@ -2,7 +2,7 @@
 
 ## 0.2.0
 
-- Sensor details split into Sensor, Appearance and Advanced tabs, chart cards in Layout with up to five lanes, and Audio RMS/Peak meters.
+- Sensor details split into Sensor, Appearance and Advanced tabs, chart cards in Layout with up to five lanes, Audio RMS/Peak meters, and charts in sensor colors with an adjustable opacity.
 - Percent charts always fill upward.
 - Multi-chart: up to five chart lanes side by side, each with its own source, color and width.
 - Chart gap setting.

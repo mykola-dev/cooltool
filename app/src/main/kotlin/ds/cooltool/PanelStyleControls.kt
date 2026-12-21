@@ -64,6 +64,10 @@ internal fun PanelStyleControls(
         default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) {
         change(draft.copy(chartBarWidthDp = it))
     }
+    SettingVernier(stringResource(R.string.chart_opacity), draft.chartOpacityPercent, 0..100, enabled,
+        default = DefaultChartOpacityPercent, unit = "%", live = true, step = 5, icon = CockpitIcon.Opacity) {
+        change(draft.copy(chartOpacityPercent = it))
+    }
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.style_panel))
     PanelBackgroundColorControl(draft, enabled, change)

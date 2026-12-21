@@ -142,7 +142,7 @@ internal fun BackgroundChart(
     if (appearance.charts.isEmpty()) return
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(appearance.chartGapDp.dp)) {
         appearance.charts.forEach { lane ->
-            val color = Color(appearance.chartArgb(lane))
+            val color = Color(appearance.chartArgb(lane.source))
             val laneModifier = Modifier.weight(lane.weight.toFloat()).fillMaxHeight().clipToBounds()
             when (val source = lane.source) {
                 ChartSource.Equalizer -> EqualizerChart(spectrum.value,

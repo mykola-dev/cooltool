@@ -59,7 +59,7 @@ class ProfileTest {
         val content = ProfileContent(
             PanelAppearance(visibleMetrics = setOf(PanelMetric.MemoryAvailable), textSp = 19f,
                 widthDp = 341, order = metrics.reversed(),
-                gauges = setOf(PanelMetric.BatteryCurrent), charts = listOf(ChartLane(ChartSource.History(PanelMetric.MemoryAvailable), 0x66123456L, 150),
+                gauges = setOf(PanelMetric.BatteryCurrent), charts = listOf(ChartLane(ChartSource.History(PanelMetric.MemoryAvailable), 150),
                     ChartLane(ChartSource.Equalizer, weight = 50)), chartGapDp = 2.5f,
                 ranges = mapOf(PanelMetric.BatteryCurrent to PlotRange(-800.0, 1500.0)),
                 gaugeHeightDp = 77, gaugeWidthDp = 41f,

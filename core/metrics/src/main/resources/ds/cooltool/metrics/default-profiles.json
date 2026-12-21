@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 41,
+    "schemaVersion": 42,
     "activeId": "cooltool",
     "customSensors": [
         {
@@ -368,12 +368,12 @@
                 "gaugeWidthDp": 6,
                 "charts": [
                     {
-                        "source": "cpu_system",
-                        "color": 3422597375
+                        "source": "cpu_system"
                     }
                 ],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Microphone",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -426,7 +426,12 @@
                     ]
                 ],
                 "cpuRanges": {},
-                "chartSettings": [],
+                "chartSettings": [
+                    {
+                        "source": "cpu_system",
+                        "opacityPercent": 80
+                    }
+                ],
                 "audioLevelMode": "RMS",
                 "audioLevelDecayMillis": 1000
             },
@@ -958,12 +963,12 @@
                 "gaugeWidthDp": null,
                 "charts": [
                     {
-                        "source": "network_rx",
-                        "color": 4279736610
+                        "source": "network_rx"
                     }
                 ],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -990,7 +995,12 @@
                     ]
                 ],
                 "cpuRanges": {},
-                "chartSettings": [],
+                "chartSettings": [
+                    {
+                        "source": "network_rx",
+                        "opacityPercent": 100
+                    }
+                ],
                 "audioLevelMode": "RMS",
                 "audioLevelDecayMillis": 1000
             },
@@ -1490,6 +1500,7 @@
                 "charts": [],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -2020,6 +2031,7 @@
                 ],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Microphone",
                 "equalizerFftSize": 4096,
                 "equalizerMillis": 100,
@@ -2541,6 +2553,7 @@
                 "charts": [],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -3065,6 +3078,7 @@
                 "charts": [],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -3588,6 +3602,7 @@
                 "charts": [],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Playback",
                 "equalizerFftSize": 2048,
                 "equalizerMillis": 100,
@@ -4137,12 +4152,12 @@
                 "gaugeWidthDp": 8,
                 "charts": [
                     {
-                        "source": "cpu_system",
-                        "color": 2164260863
+                        "source": "cpu_system"
                     }
                 ],
                 "chartGapDp": 0,
                 "chartBarWidthDp": 2,
+                "chartOpacityPercent": 60,
                 "equalizerSource": "Microphone",
                 "equalizerFftSize": 8192,
                 "equalizerMillis": 16,
@@ -4257,7 +4272,12 @@
                     ]
                 ],
                 "cpuRanges": {},
-                "chartSettings": [],
+                "chartSettings": [
+                    {
+                        "source": "cpu_system",
+                        "opacityPercent": 50
+                    }
+                ],
                 "audioLevelMode": "RMS",
                 "audioLevelDecayMillis": 1000
             },

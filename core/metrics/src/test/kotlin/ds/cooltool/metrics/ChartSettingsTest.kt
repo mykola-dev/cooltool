@@ -7,21 +7,21 @@ import org.junit.Test
 class ChartSettingsTest {
     private val cpu = PanelMetric.CpuSystem.chartSource()
     private val ram = PanelMetric.MemoryAvailable.chartSource()
-    private val choice = ChartSettings(0x12123456L, 5_000, .5f)
+    private val choice = ChartSettings(15, 5_000, .5f)
 
     @Test fun removingDisablingAndReplacingPreserveSourceChoicesAndSlotWeight() {
         val style = PanelAppearance().withChartAdded(cpu).withChartSettings(cpu, choice)
         val removed = style.withChartRemoved(0)
         assertEquals(choice, removed.chartSettings(cpu))
-        assertEquals(choice.color, removed.withChartAdded(cpu).charts.single().color)
+        assertEquals(15, removed.withChartAdded(cpu).chartOpacity(cpu))
         val disabled = style.withSensorEnabled(PanelMetric.CpuSystem, false)
         assertEquals(choice, disabled.chartSettings(cpu))
         val slot = style.copy(charts = style.charts.map { it.copy(weight = 731) })
         val replaced = slot.withChartSource(0, ram)
         assertEquals(731, replaced.charts.single().weight)
-        assertNull(replaced.charts.single().color)
+        assertEquals(replaced.chartOpacityPercent, replaced.chartOpacity(ram))
         assertEquals(choice, replaced.chartSettings(cpu))
-        assertEquals(choice.color, replaced.withChartSource(0, cpu).charts.single().color)
+        assertEquals(15, replaced.withChartSource(0, cpu).chartOpacity(cpu))
         assertThrows(IllegalArgumentException::class.java) { style.withChartAdded(cpu) }
     }
 
@@ -34,22 +34,23 @@ class ChartSettingsTest {
         assertEquals(collection, ProfileCodec.decodeCollection(ProfileCodec.encodeCollection(collection)))
         assertEquals(style, ProfileCodec.decodeBackup(ProfileCodec.exportBackup(collection, AppSettings())).profiles.single().content.appearance)
         val reset = style.withChartSettings(cpu, ChartSettings()).withChartAdded(cpu)
-        assertNull(reset.charts.single().color)
+        assertEquals(DefaultChartOpacityPercent, reset.chartOpacity(cpu))
         assertEquals(2_000L, reset.chartInterval(PanelMetric.CpuSystem))
         assertEquals(4f, reset.chartBarWidth(cpu))
         assertEquals(9_000L, reset.copy(chartMillis = 9_000).chartInterval(PanelMetric.CpuSystem))
     }
 
-    @Test fun schema40LocalPortableAndBackupRetainArgbAndEnableAudioForAnExistingSpectrum() {
+    @Test fun schema40LocalPortableAndBackupRetainAlphaAndEnableAudioForAnExistingSpectrum() {
         val style = PanelAppearance().withChartAdded(ChartSource.Equalizer)
-            .withChartSettings(ChartSource.Equalizer, ChartSettings(color = 0x00123456))
         val profile = PanelProfile("one", "One", content = ProfileContent(style))
         val collection = ProfileCollection("one", listOf(profile))
         fun old(text: String): String {
             val root = Json.parseToJsonElement(text).jsonObject
             fun row(row: JsonObject) = JsonObject(row + mapOf(
                 "metrics" to JsonArray(row.getValue("metrics").jsonArray.filter { it.jsonObject["id"]?.jsonPrimitive?.content != "audio" }),
-                "appearance" to JsonObject(row.getValue("appearance").jsonObject - "chartSettings" - "audioLevelMode" - "audioLevelDecayMillis")))
+                "appearance" to JsonObject(row.getValue("appearance").jsonObject - "chartSettings" - "audioLevelMode" -
+                    "audioLevelDecayMillis" - "chartOpacityPercent" + ("charts" to JsonArray(listOf(JsonObject(mapOf(
+                    "source" to JsonPrimitive("equalizer"), "color" to JsonPrimitive(0x00123456L)))))))))
             return JsonObject(root.toMutableMap().also {
                 it["schemaVersion"] = JsonPrimitive(40)
                 root["profile"]?.let { p -> it["profile"] = row(p.jsonObject) }
@@ -60,10 +61,31 @@ class ChartSettingsTest {
             ProfileCodec.decodeCollection(old(ProfileCodec.encodeCollection(collection))).active.content.appearance,
             ProfileCodec.decodeBackup(old(ProfileCodec.exportBackup(collection, AppSettings()))).profiles.single().content.appearance)
         styles.forEach {
-            assertEquals(0x00123456L, it.charts.single().color)
+            assertEquals(0, it.chartOpacity(ChartSource.Equalizer))
+            assertEquals(DefaultChartOpacityPercent, it.chartOpacityPercent)
             assertTrue(it.hasEqualizer)
-            assertEquals(0x00123456L, it.withChartRemoved(0).withChartAdded(ChartSource.Equalizer).charts.single().color)
+            assertEquals(0, it.withChartRemoved(0).withChartAdded(ChartSource.Equalizer).chartOpacity(ChartSource.Equalizer))
         }
+    }
+
+    @Test fun schema41ColorsBecomeOpacityAndTheLaneColorWins() {
+        val profile = PanelProfile("one", "One", content = ProfileContent(PanelAppearance().withChartAdded(cpu)))
+        val collection = ProfileCollection("one", listOf(profile))
+        val root = Json.parseToJsonElement(ProfileCodec.encodeCollection(collection)).jsonObject
+        val row = root.getValue("profiles").jsonArray.single().jsonObject
+        val visual = row.getValue("appearance").jsonObject - "chartOpacityPercent" + mapOf(
+            "charts" to JsonArray(listOf(JsonObject(mapOf("source" to JsonPrimitive("cpu_system"), "color" to JsonPrimitive(0xCC00B0FFL))))),
+            "chartSettings" to JsonArray(listOf(
+                JsonObject(mapOf("source" to JsonPrimitive("cpu_system"), "color" to JsonPrimitive(0x10FFFFFFL), "intervalMillis" to JsonPrimitive(5_000))),
+                JsonObject(mapOf("source" to JsonPrimitive("memory_available"), "color" to JsonPrimitive(0x99FF0000L))))))
+        val old = JsonObject(root + mapOf("schemaVersion" to JsonPrimitive(41),
+            "profiles" to JsonArray(listOf(JsonObject(row + ("appearance" to JsonObject(visual))))))).toString()
+        val style = ProfileCodec.decodeCollection(old).active.content.appearance
+        assertEquals(listOf(ChartLane(cpu)), style.charts)
+        assertEquals(ChartSettings(80, 5_000), style.chartSettings(cpu))
+        // 0x99 is the old default: it follows the global opacity.
+        assertEquals(ChartSettings(), style.chartSettings(ram))
+        assertEquals(DefaultChartOpacityPercent, style.chartOpacityPercent)
     }
 
     @Test fun rememberedCustomSettingsRemapOnRestoreAndDisappearOnTextOrDeletion() {
@@ -81,7 +103,8 @@ class ChartSettingsTest {
     @Test fun malformedRememberedValuesAreRejected() {
         assertThrows(IllegalArgumentException::class.java) { ChartSettings(intervalMillis = 249) }
         assertThrows(IllegalArgumentException::class.java) { ChartSettings(barWidthDp = .25f) }
-        assertThrows(IllegalArgumentException::class.java) { ChartSettings(color = -1) }
+        assertThrows(IllegalArgumentException::class.java) { ChartSettings(opacityPercent = 101) }
+        assertThrows(IllegalArgumentException::class.java) { PanelAppearance(chartOpacityPercent = -1) }
         assertThrows(IllegalArgumentException::class.java) { ChartSource.History(PanelMetric.Audio) }
     }
 }

@@ -20,7 +20,6 @@ import ds.cooltool.cockpit.component.CtButtonStyle
 import ds.cooltool.cockpit.component.CtCheckboxRow
 import ds.cooltool.cockpit.component.CtDialog
 import ds.cooltool.designsystem.AddSectionAction
-import ds.cooltool.designsystem.ColorSettingRow
 import androidx.compose.ui.unit.dp
 import ds.cooltool.access.Access
 import ds.cooltool.access.runtime.LocalAccess
@@ -77,7 +76,7 @@ internal fun PanelChartControls(
     val lane = draft.charts.getOrNull(index)
     if (lane != null) {
         // The selected lane's settings follow its cards directly.
-        ChartColorControl(draft, lane.source, enabled, change)
+        ChartOpacityControl(draft, lane.source, enabled, change)
     }
     if (choosing) ChartChooser(draft, enabled, othersShown, dismiss = { choosing = false }, change = change,
         added = { source, slot -> requestFor(source); selected = slot })
