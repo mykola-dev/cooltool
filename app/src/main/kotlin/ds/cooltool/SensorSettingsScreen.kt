@@ -45,6 +45,7 @@ internal fun SensorSettingsScreen(
     setActiveGnss: (Boolean) -> Unit,
     /** Collected once by the host, which also shows it in the top bar. */
     reading: State<MetricSample>,
+    initialPage: SensorDetailPage = SensorDetailPage.General,
     selectDocument: () -> Unit = {},
     /** Opens Sensors › General, where the Process run interval lives. */
     openGeneral: () -> Unit = {},
@@ -59,16 +60,29 @@ internal fun SensorSettingsScreen(
     val needs = (sampling.draft ?: sampling.saved)?.let { accessRequirements(metric, it, registry) }.orEmpty() +
         listOfNotNull(inputs.missingAccess)
     val on = metric !in draft.disabledMetrics
+    val customSession = ds.cooltool.custom.LocalCustomEdits.current
+    // Keep an incomplete custom definition while its General tab is out of composition.
+    val customFields = remember(metric, customSession.resets) {
+        registry.customSensor(metric)?.let { mutableStateOf(ds.cooltool.custom.CustomFields.from(it, draft.ranges[metric])) }
+    }
+    val pending = customFields?.value?.errors()?.isNotEmpty() == true
+    LaunchedEffect(metric, pending) {
+        customSession.pending = if (pending) metric else customSession.pending.takeUnless { it == metric }
+    }
+    DisposableEffect(metric) { onDispose { if (customSession.pending == metric) customSession.pending = null } }
     if (metric == PanelMetric.Clock) ClockCadenceFollowsText(sampling, samplingEditor)
-    SensorAppearanceControls(metric, appearance, appearanceEditor, inputs, enabled,
+    SensorAppearanceControls(metric, appearance, appearanceEditor, inputs, enabled, initialPage,
         source = {
-            if (on) AccessGate(needs, enabled = enabled)
-            SensorSourceControls(sampling, samplingEditor, metric, enabled)
+            if (metric == PanelMetric.Audio) EqualizerControls(draft, enabled, appearanceEditor::change, general = true)
+            else {
+                if (on) AccessGate(needs, enabled = enabled)
+                SensorSourceControls(sampling, samplingEditor, metric, enabled)
+            }
         },
         textUnits = { if (metric == PanelMetric.CpuSystem) CpuUnitsControls(sampling, samplingEditor, enabled) },
-        measurement = { SensorMeasurementControls(sampling, samplingEditor, metric, reading, enabled, registry, openGeneral) },
+        measurement = { if (metric != PanelMetric.Audio) SensorMeasurementControls(sampling, samplingEditor, metric, reading, enabled, registry, openGeneral) },
         advanced = {
-            if (metric.isCustom) CustomSensorControls(metric, appearance, appearanceEditor, enabled, selectDocument, previewCustom)
+            if (metric.isCustom) CustomSensorControls(metric, appearance, appearanceEditor, enabled, selectDocument, previewCustom, customFields)
         },
         name = { if (metric.isCustom) CustomNameField(metric, appearance, appearanceEditor, enabled) },
         // Switching on asks for what is missing right away; refused, the sensor stays on and the gate shows.

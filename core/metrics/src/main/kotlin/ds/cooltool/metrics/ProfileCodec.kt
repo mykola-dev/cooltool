@@ -9,7 +9,7 @@ class ProfileDocumentException(val problem: Problem) : IllegalArgumentException(
 /**
  * The JSON form of profiles: the local document (every profile and the custom sensor library) and
  * the portable export (one profile and the library). Writes use [CurrentVersion]; schemas 38
- * and 39 are upgraded without changing profile identities or presentation. Exports carry custom source
+ * through 40 are upgraded without changing profile identities or presentation. Exports carry custom source
  * bindings (a backup for the user's own devices); secrets kept outside profiles, such as the Home
  * Assistant token, never reach a document.
  */
@@ -18,7 +18,7 @@ object ProfileCodec {
     private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 40
+    const val CurrentVersion = 41
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
@@ -27,7 +27,29 @@ object ProfileCodec {
     data class Import(val name: String, val content: ProfileContent)
 
     /** Older schemas, upgraded step by step before normal strict decoding. */
-    private fun upgrade(root: JsonObject): JsonObject = upgradeCharts(upgradePresentation(root))
+    private fun upgrade(root: JsonObject): JsonObject = upgradeChartSettings(upgradeCharts(upgradePresentation(root)))
+
+    /** Existing lanes retain their ARGB, including transparent colors, as remembered choices. */
+    private fun upgradeChartSettings(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 40L) return root
+        fun profile(profile: JsonObject): JsonObject {
+            val visual = profile.obj("appearance")
+            val rows = profile.array("metrics")
+            val audio = buildJsonObject {
+                put("id", "audio"); put("label", false); put("gauge", false); put("refresh", JsonNull)
+                put("enabled", visual.array("charts").any { it.jsonObject.text("source") == EqualizerChartKey })
+            }
+            return JsonObject(profile + mapOf("metrics" to JsonArray(
+                if (rows.any { it.jsonObject.text("id") == "audio" }) rows else rows + audio),
+                "appearance" to JsonObject(visual + mapOf("chartSettings" to JsonArray(emptyList()),
+                    "audioLevelMode" to JsonPrimitive("RMS"), "audioLevelDecayMillis" to JsonPrimitive(DefaultSpectrumDecayMillis)))))
+        }
+        return JsonObject(root.toMutableMap().also {
+            it["schemaVersion"] = JsonPrimitive(41)
+            if ("profile" in root) it["profile"] = profile(root.obj("profile"))
+            if ("profiles" in root) it["profiles"] = JsonArray(root.array("profiles").map { row -> profile(row.jsonObject) })
+        })
+    }
 
     /**
      * Schema 39 had one chart: a sensor or the equalizer (a sensor stayed stored but unused while
@@ -325,6 +347,16 @@ object ProfileCodec {
                 }
             }
             put("chartGapDp", dimension(appearance.chartGapDp))
+            putJsonArray("chartSettings") {
+                appearance.chartSettings.filterValues { it != ChartSettings() }.forEach { (source, setting) ->
+                    addJsonObject {
+                        put("source", (source as? ChartSource.History)?.metric?.storageKey ?: EqualizerChartKey)
+                        setting.color?.let { put("color", it) }
+                        setting.intervalMillis?.let { put("intervalMillis", it) }
+                        setting.barWidthDp?.let { put("barWidthDp", dimension(it)) }
+                    }
+                }
+            }
             put("chartBarWidthDp", dimension(appearance.chartBarWidthDp))
             put("equalizerSource", appearance.equalizerSource.name)
             put("equalizerFftSize", appearance.equalizerFftSize)
@@ -334,6 +366,8 @@ object ProfileCodec {
             put("equalizerMaximumHz", appearance.equalizerMaximumHz)
             put("equalizerSlopeTenthsDb", appearance.equalizerSlopeTenthsDb)
             put("equalizerDecayMillis", appearance.equalizerDecayMillis)
+            put("audioLevelMode", appearance.audioLevelMode.name)
+            put("audioLevelDecayMillis", appearance.audioLevelDecayMillis)
             put("bypassTouches", appearance.bypassTouches)
             put("chartMillis", appearance.chartMillis)
             put("labelHorizontalAlignment", appearance.labelHorizontalAlignment.name)
@@ -498,7 +532,21 @@ object ProfileCodec {
             }
             ChartLane(source, lane.argb("color"), if ("weight" in lane) lane.int("weight") else DefaultChartWeight)
         }
+        val chartSettings = visual.array("chartSettings").mapNotNull { element ->
+            val row = element.jsonObject
+            require(row.keys.all { it in setOf("source", "color", "intervalMillis", "barWidthDp") })
+            val key = row.text("source")
+            val source = if (key == EqualizerChartKey) ChartSource.Equalizer else {
+                require(key in ids) { "Chart metric must have a row." }
+                ChartSource.History(known[key]?.takeIf { registry[it].listed } ?: return@mapNotNull null)
+            }
+            source to ChartSettings(row.argb("color"), if ("intervalMillis" in row) row.interval("intervalMillis") else null,
+                if ("barWidthDp" in row) row.dimension("barWidthDp") else null)
+        }.also { rows -> require(rows.map { it.first }.distinct().size == rows.size) }.toMap().filterValues { it != ChartSettings() }
         val appearance = PanelAppearance(
+            chartSettings = chartSettings,
+            audioLevelMode = AudioLevelMode.valueOf(visual.text("audioLevelMode")),
+            audioLevelDecayMillis = visual.int("audioLevelDecayMillis"),
             equalizerPlaybackFftSize = visual.int("equalizerPlaybackFftSize"),
             equalizerSource = EqualizerSource.valueOf(visual.text("equalizerSource")),
             equalizerFftSize = visual.int("equalizerFftSize"),

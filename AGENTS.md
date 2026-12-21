@@ -58,8 +58,8 @@ source of truth; older design diagrams include proposed modules.
 - Ordinary valid settings live-save. Preserve incomplete input and save-error
   recovery. Custom sensor edits live-save as well: an invalid field keeps the
   last valid definition running. The color chooser retains its explicit Save workflow. Do not add bulk Apply screens.
-- Profile schema 40 is current; preserve existing data with the supported 38 to 39
-  presentation and 39 to 40 chart-lane migrations. Keep strict local/portable codec validation.
+- Profile schema 41 is current; preserve supported 38 to 39 presentation, 39 to 40
+  chart-lane and 40 to 41 chart-settings/Audio migrations. Keep strict local/portable codec validation.
 - Custom sensor definitions are one library shared by all profiles (source, recipe,
   base unit and identity). Templates, icons, short labels, display units, ranges,
   alerts, placement, colors and widths stay per profile. IDs are opaque;
@@ -91,10 +91,11 @@ source of truth; older design diagrams include proposed modules.
   overflows to the panel edge, others only into their own Spaces. Constructor
   gauge captions stay visible even when live captions are off. Text outline
   draws on the panel only, never in the editor.
-  Chart lanes (up to 4, side by side by weight) own the single panel background;
+  Chart lanes (up to 5, side by side by weight) live in Layout and own the single panel background;
   preserve color/gradient alpha.
 - History uses fixed-width sample-order sticks, exactly one physical pixel
   between slots, newest at right, clipped overflow and up to 8192 slots.
+  Per-source intervals add independent slots; interval/width/ARGB choices survive removal.
   No time expiry or adaptive squeezing; missing samples leave gaps, signed
   values use the zero baseline. Equalizer has separate capture/redraw cadence.
 - Reading templates allow exactly one `{value}`, literals and escaped braces;

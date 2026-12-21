@@ -13,6 +13,42 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CatalogMonitorTest {
+    @Test fun historyLanesAdvanceOnTheirOwnIntervalsWithoutChangingSampling() = runTest {
+        val fast = PanelMetric.CpuHeadroom
+        val slow = PanelMetric.BatteryLevel
+        var acquisitions = 0
+        val source = object : MetricSource {
+            override val metrics = setOf(fast, slow)
+            override fun frames(request: StateFlow<SourceRequest>) = flow {
+                while (true) {
+                    acquisitions++
+                    emit(metrics.associateWith { MetricSample.number(42.0, testScheduler.currentTime) })
+                    delay(2_000)
+                }
+            }
+        }
+        val style = MutableStateFlow(PanelAppearance(visibleMetrics = emptySet(), charts = listOf(
+            ChartLane(fast.chartSource()), ChartLane(slow.chartSource())), chartSettings = mapOf(
+            fast.chartSource() to ChartSettings(intervalMillis = 250), slow.chartSource() to ChartSettings(intervalMillis = 750))))
+        val monitor = CatalogMonitor(listOf(source, unused(source.metrics)), style, MutableStateFlow(SamplingSettings()),
+            MonotonicClock { testScheduler.currentTime }, backgroundScope)
+        var latest = PanelSnapshot()
+        val panel = backgroundScope.launch { monitor.panel.collect { latest = it } }
+        runCurrent()
+        advanceTimeBy(1_500); runCurrent()
+        assertEquals(7, latest.histories.getValue(fast).size)
+        assertEquals(3, latest.histories.getValue(slow).size)
+        assertEquals(1, acquisitions)
+        advanceTimeBy(250); runCurrent()
+        val before = latest.histories.getValue(slow).size
+        style.value = style.value.withChartSettings(fast.chartSource(), ChartSettings(intervalMillis = 500))
+        runCurrent()
+        assertEquals(before, latest.histories.getValue(slow).size)
+        advanceTimeBy(500); runCurrent()
+        assertEquals(before + 1, latest.histories.getValue(slow).size)
+        panel.cancel()
+    }
+
     @Test fun unplacedDetailCanDisableAndReenableItsSourceWithoutPanelDemand() = runTest {
         val metric = PanelMetric.GnssSatellites
         val style = MutableStateFlow(PanelAppearance.fresh())

@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 40,
+    "schemaVersion": 41,
     "activeId": "cooltool",
     "customSensors": [
         {
@@ -425,7 +425,10 @@
                         "memory"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -799,6 +802,13 @@
                     "refresh": null,
                     "labelSpaces": 2,
                     "icon": "Cpu"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
                 }
             ]
         },
@@ -979,7 +989,10 @@
                         "battery"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -1320,6 +1333,13 @@
                     "enabled": false,
                     "refresh": null,
                     "icon": "Chart"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
                 }
             ]
         },
@@ -1500,7 +1520,10 @@
                     ]
                 ],
                 "labelRows": [],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -1836,6 +1859,13 @@
                     "enabled": false,
                     "refresh": null,
                     "icon": "Chart"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
                 }
             ]
         },
@@ -2015,7 +2045,10 @@
                         "battery"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -2351,6 +2384,13 @@
                     "enabled": false,
                     "refresh": null,
                     "icon": "Chart"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": true,
+                    "refresh": null
                 }
             ]
         },
@@ -2526,7 +2566,10 @@
                         "battery"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -2862,6 +2905,13 @@
                     "enabled": false,
                     "refresh": null,
                     "icon": "Chart"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
                 }
             ]
         },
@@ -3039,7 +3089,10 @@
                         "custom_d79baa523c0e4ffc879ee9b7f5c43f83"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -3377,6 +3430,13 @@
                     "millis": 60000,
                     "readingTemplate": "BTC: {value}",
                     "icon": "Chart"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
                 }
             ]
         },
@@ -3570,7 +3630,10 @@
                         "custom_de7912f4dac74d4dae49699d1f12a727"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -3916,6 +3979,13 @@
                     "enabled": false,
                     "refresh": null,
                     "icon": "Chart"
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
+                    "refresh": null
                 }
             ]
         },
@@ -4186,7 +4256,10 @@
                         "custom_0a5af1998086434194ac7242bf451134"
                     ]
                 ],
-                "cpuRanges": {}
+                "cpuRanges": {},
+                "chartSettings": [],
+                "audioLevelMode": "RMS",
+                "audioLevelDecayMillis": 1000
             },
             "sampling": {
                 "globalMillis": 2000,
@@ -4554,6 +4627,13 @@
                     "label": true,
                     "gauge": true,
                     "enabled": true,
+                    "refresh": null
+                },
+                {
+                    "id": "audio",
+                    "label": false,
+                    "gauge": false,
+                    "enabled": false,
                     "refresh": null
                 }
             ]

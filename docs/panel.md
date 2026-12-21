@@ -2,7 +2,7 @@
 
 The panel is one non-focusable overlay window with no touch actions, dragging
 or long-press modes. Everything about it is set in the Panel tab: **Layout**,
-**Style**, **Chart** and **Position**. All of it belongs to the active profile
+**Style** and **Position**. All of it belongs to the active profile
 except the position, which is stored per device.
 
 ## Layout
@@ -68,17 +68,19 @@ the status-bar height (24 dp fallback) and three times that width.
 
 ## Chart
 
-The chart owns the panel's background. It is split into up to four **lanes**,
+The Charts cards live in **Layout**, alongside labels and gauges. The chart owns
+the panel's background. It is split into up to five **lanes**,
 side by side from left to right; each draws its own source in its own color.
 
 - The **Charts** header works like the layout editor: + opens a checklist of
-  sources (every plottable sensor and **Equalizer**), each source at most once;
+  sources (every plottable sensor, with **Audio** drawing the spectrum), each source at most once;
   while a lane is held, + becomes the trash. With no lanes there is no chart.
   The last lane cannot be removed while the panel has no labels or gauges.
 - Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
-  its **Chart color** and, for the equalizer lane, the equalizer settings
-  follow the cards. A second tap on a selected sensor lane opens
-  that sensor's settings. Sources change through the + checklist. A long press
+  its **Chart color** follows the cards. A second tap on any selected lane opens
+  its sensor's **Chart** tab, including Audio. Sources change through the + checklist.
+  At capacity, adding asks which lane to replace; its position and weight stay,
+  and cancelling changes nothing. A long press
   lifts a lane to reorder it or drop it on the trash.
 - Each lane takes a share of the chart width by its weight; new lanes get the
   average. A long press on the gap between two cards moves width between them
@@ -86,8 +88,12 @@ side by side from left to right; each draws its own source in its own color.
 - A lane's color follows its sensor's own color, else the sensor's plot color,
   at 60% opacity, until set; Reset returns to following. The equalizer's default
   is its own color. Colors keep their alpha.
-- **Layout** holds **Chart gap** (0–32 dp, half-dp steps, default 0) and the
-  chart bar width in half-dp steps, shared by every lane.
+- **Layout** holds **Chart gap** (0–32 dp, half-dp steps, default 0). **Style**
+  holds global bar width and history interval. A sensor's **Chart** tab has
+  its own interval and width, with a leftmost **Global** detent showing the
+  resolved value. Color (including alpha), interval and width are remembered
+  per profile/source when removed or switched off; Reset resumes inheritance.
+  Both color entry points edit the same value.
 - Editor cards show a made-up, still sample chart (seeded fractal noise per
   source), never readings; the equalizer card does not start capture.
 - **History** draws fixed-width sticks in sample order with exactly one physical
@@ -96,13 +102,16 @@ side by side from left to right; each draws its own source in its own color.
   samples leave gaps; signed values use the zero baseline. In Percent units,
   bars grow from the bottom (0%) to the top (100%), including signal and
   temperature sensors whose native ranges contain negative values. **Chart update
-  interval** sets how often every history lane adds a slot (it holds the current
-  reading), independently of sampling. A sensor that leaves the chart releases
+  interval** sets how often each history lane adds a slot (it holds the current
+  reading), independently of sampling and other lanes. The sensor's Chart tab
+  alone shows approximate visible duration using the running panel's measured
+  width, lane weights, pixel gap and bar width; unknown geometry is omitted.
+  A sensor that leaves the chart releases
   its history; switching a sensor off removes its lane.
 
 ### Equalizer
 
-At most one lane is the equalizer; its settings show in that lane's section. The
+At most one lane is the equalizer; its settings live in **Audio › Chart**. The
 spectrum has its own capture and redraw cadence, independent of sampling.
 Bass is on the left.
 
@@ -123,6 +132,16 @@ Bass is on the left.
   call it screen sharing and show its sharing indicator although no video is
   captured. Only players that allow capture are included.
 - Nothing is recorded: only the latest spectrum is kept.
+
+Audio is also a sensor entry. **General** owns source/access settings; **Label**
+and **Gauge** enable its numeric level and meter. **Gauge** selects RMS or Peak
+and a separate linear release time (immediate attack). PCM backends use
+unwindowed samples; Playback uses Android's optional
+[peak/RMS measurements](https://developer.android.com/reference/android/media/audiofx/Visualizer#MEASUREMENT_MODE_PEAK_RMS).
+Levels are percent of digital full-scale amplitude, not acoustic dB SPL.
+The output mix may exceed 100%; the gauge clips while text keeps the measured
+value. Unsupported measurements remain unavailable. Label, gauge and spectrum
+share the existing service-owned capture and permission lifecycle.
 
 ## Position
 

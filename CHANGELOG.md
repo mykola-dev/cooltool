@@ -2,8 +2,9 @@
 
 ## 0.2.0
 
+- Sensor detail tabs, Layout chart cards, five lanes with remembered settings, and shared-capture Audio RMS/Peak meters.
 - Percent charts always fill upward.
-- Multi-chart: up to four chart lanes side by side, each with its own source, color and width.
+- Multi-chart: up to five chart lanes side by side, each with its own source, color and width.
 - Chart gap setting.
 - Tap a selected chart card again to open its sensor settings.
 - Panel and Advanced keep their tab and scroll when you come back.

@@ -28,7 +28,10 @@ fun ProfileContent.saveCustomSensor(
     val charts = when {
         !chart -> style.charts.filter { it.source != lane }
         style.charts.any { it.source == lane } -> style.charts
-        else -> (style.charts + ChartLane(lane)).takeLast(MaxChartLanes)
+        else -> {
+            require(style.charts.size < MaxChartLanes) { "Choose a chart slot to replace first." }
+            style.charts + ChartLane(lane, style.chartSettings(lane).color)
+        }
     }
     val labels = (style.visibleMetrics - sensor.id) + if (label) setOf(sensor.id) else emptySet()
     return copy(appearance = style.copy(
@@ -37,6 +40,7 @@ fun ProfileContent.saveCustomSensor(
             if (gauges.isEmpty() && charts.isEmpty()) setOf(PanelMetric.BatteryLevel) else emptySet()
         },
         gauges = gauges, charts = charts,
+        chartSettings = if (numeric) style.chartSettings else style.chartSettings - lane,
         ranges = (style.ranges - sensor.id) + if (range != null) mapOf(sensor.id to range) else emptyMap(),
         displayUnits = if (!numeric) style.displayUnits - sensor.id else style.displayUnits,
         alerts = if (!numeric) style.alerts - sensor.id else style.alerts,
@@ -76,6 +80,7 @@ fun PanelAppearance.withCustomDefinition(sensor: CustomSensor, range: PlotRange?
     return copy(
         registry = definitions,
         gauges = gauges - id, charts = charts.filter { it.metric != id }, ranges = ranges - id,
+        chartSettings = chartSettings - ChartSource.History(id),
         alerts = alerts - id,
         gaugeWidths = gaugeWidths - id, displayUnits = displayUnits - id,
         palette = palette.copy(sensors = palette.sensors.mapValues { (key, colors) ->
@@ -99,6 +104,7 @@ fun PanelAppearance.withoutCustomSensor(id: PanelMetric): PanelAppearance {
             if (remainingGauges.isEmpty() && remainingCharts.isEmpty()) setOf(PanelMetric.BatteryLevel) else emptySet()
         },
         gauges = remainingGauges, charts = remainingCharts, ranges = ranges - id,
+        chartSettings = chartSettings - ChartSource.History(id),
         alerts = alerts - id,
         readingTemplates = readingTemplates - id, gaugeWidths = gaugeWidths - id,
         sensorIcons = sensorIcons - id,

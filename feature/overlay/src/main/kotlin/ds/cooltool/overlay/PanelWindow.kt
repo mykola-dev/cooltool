@@ -378,7 +378,7 @@ internal class PanelWindow(
         val orientation = if (width > height) PanelOrientation.Landscape else PanelOrientation.Portrait
         availablePanelWidth = width
         val travel = PositionTravel.within(width / density, height / density, panelWidth / density, panelHeight / density)
-        return PanelSpace(orientation, travel)
+        return PanelSpace(orientation, travel, panelWidth, density)
     }
 
     private fun placeWindow(panelWidth: Int = view.width, panelHeight: Int = view.height) {

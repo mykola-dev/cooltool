@@ -30,9 +30,6 @@ internal fun AppearanceScreen(
     if (page == PanelPage.Layout) {
         PanelLayoutEditor(draft, snapshot, enabled, editor::change)
     }
-    if (page == PanelPage.Chart) {
-        PanelChartControls(draft, enabled, editor::change)
-    }
     if (page == PanelPage.Style) {
         PanelStyleControls(draft, enabled, editor::change)
     }

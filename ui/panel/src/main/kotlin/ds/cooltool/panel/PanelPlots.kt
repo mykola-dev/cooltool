@@ -145,8 +145,10 @@ internal fun BackgroundChart(
             val color = Color(appearance.chartArgb(lane))
             val laneModifier = Modifier.weight(lane.weight.toFloat()).fillMaxHeight().clipToBounds()
             when (val source = lane.source) {
-                ChartSource.Equalizer -> EqualizerChart(spectrum.value, appearance, color, laneModifier)
-                is ChartSource.History -> HistoryChart(snapshot, appearance, source.metric, color, laneModifier)
+                ChartSource.Equalizer -> EqualizerChart(spectrum.value,
+                    appearance.copy(chartBarWidthDp = appearance.chartBarWidth(source)), color, laneModifier)
+                is ChartSource.History -> HistoryChart(snapshot,
+                    appearance.copy(chartBarWidthDp = appearance.chartBarWidth(source)), source.metric, color, laneModifier)
             }
         }
     }

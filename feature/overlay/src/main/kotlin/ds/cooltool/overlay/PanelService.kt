@@ -27,7 +27,7 @@ import androidx.core.content.ContextCompat
 import timber.log.Timber
 import ds.cooltool.access.runtime.MicrophoneAccess
 import ds.cooltool.access.runtime.OverlayAccess
-import ds.cooltool.metrics.hasEqualizer
+import ds.cooltool.metrics.hasAudio
 import ds.cooltool.metrics.EqualizerFrame
 import ds.cooltool.metrics.EqualizerSource
 import ds.cooltool.metrics.EqualizerState
@@ -71,7 +71,7 @@ class PanelService : Service() {
         super.onCreate()
         audioScope.launch {
             combine(graph.panelAppearance, audioVisible, audioRevision) { style, visible, revision ->
-                AudioSession(style.equalizerSource.takeIf { style.hasEqualizer }, visible, revision,
+                AudioSession(style.equalizerSource.takeIf { style.hasAudio }, visible, revision,
                     if (style.equalizerSource == EqualizerSource.PlaybackAlt) style.equalizerPlaybackFftSize else style.equalizerFftSize,
                     style.equalizerMillis.toLong())
             }.distinctUntilChanged().collectLatest { (source, visible, _, fftSize, intervalMillis) ->

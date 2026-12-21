@@ -131,7 +131,7 @@ private fun fixed(range: PlotRange) = ScalePolicy(true, range, adjustable = fals
 private val BatteryCurrentStops = linearStops(100.0, 5_000.0, 100.0) + linearStops(5_500.0, 30_000.0, 500.0)
 
 fun scalePolicy(metric: PanelMetric): ScalePolicy? = when (metric) {
-    PanelMetric.BatteryLevel, PanelMetric.CpuHeadroom, PanelMetric.CpuProcess, PanelMetric.CpuSystem ->
+    PanelMetric.BatteryLevel, PanelMetric.CpuHeadroom, PanelMetric.CpuProcess, PanelMetric.CpuSystem, PanelMetric.Audio ->
         fixed(PlotRange(0.0, 100.0))
     PanelMetric.MemoryAvailable, PanelMetric.MemoryTotal -> fixed(PlotRange(0.0, 8192.0))
     PanelMetric.StorageAvailable, PanelMetric.StorageTotal -> fixed(PlotRange(0.0, 131_072.0))

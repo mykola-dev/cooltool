@@ -29,7 +29,7 @@ import ds.cooltool.designsystem.SettingsGeometry
 import ds.cooltool.designsystem.LocalBottomBarInset
 
 internal enum class PanelPage(@androidx.annotation.StringRes val title: Int) {
-    Layout(R.string.page_layout), Style(R.string.page_style), Chart(R.string.page_chart), Position(R.string.page_position);
+    Layout(R.string.page_layout), Style(R.string.page_style), Position(R.string.page_position);
 
     fun editToFinish(appearanceDirty: Boolean, positionDirty: Boolean): PanelPage? = when {
         this == Position && appearanceDirty -> Layout
@@ -41,7 +41,11 @@ internal enum class PanelPage(@androidx.annotation.StringRes val title: Int) {
 /** After the screen's 240 ms entry fade, with a little slack. */
 private const val PreloadDelayMillis = 300L
 
-internal val LocalOpenSensorSettings = staticCompositionLocalOf<(PanelMetric) -> Unit> { {} }
+internal enum class SensorDetailPage(val title: Int) {
+    General(R.string.page_general), Label(R.string.place_label), Gauge(R.string.gauge), Chart(R.string.page_chart)
+}
+
+internal val LocalOpenSensorSettings = staticCompositionLocalOf<(PanelMetric, SensorDetailPage) -> Unit> { { _, _ -> } }
 
 /** Appearance pages share one draft; position has a separate edit transaction. */
 @Composable

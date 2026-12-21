@@ -58,6 +58,11 @@ internal class EqualizerCapture(private val context: Context) {
             val size = playbackFftSize() ?: throw UnsupportedOperationException()
             check(effect.setCaptureSize(size) == Visualizer.SUCCESS)
             val fft = ByteArray(effect.captureSize)
+            // Optional level support must never disable a working spectrum backend.
+            val levelsSupported = try {
+                effect.setMeasurementMode(Visualizer.MEASUREMENT_MODE_PEAK_RMS) == Visualizer.SUCCESS
+            } catch (_: RuntimeException) { false }
+            val measurement = Visualizer.MeasurementPeakRms()
             check(effect.setEnabled(true) == Visualizer.SUCCESS)
             while (currentCoroutineContext().isActive) {
                 if (!permitted()) throw SecurityException()
@@ -65,7 +70,11 @@ internal class EqualizerCapture(private val context: Context) {
                 check(effect.getFft(fft) == Visualizer.SUCCESS)
                 val rate = effect.samplingRate / 1000
                 check(rate > 0)
-                publish(EqualizerFrame(EqualizerSource.Playback, EqualizerState.Ready, visualizerPower(fft), rate))
+                val level = try {
+                    if (levelsSupported && effect.getMeasurementPeakRms(measurement) == Visualizer.SUCCESS)
+                        ds.cooltool.metrics.visualizerLevel(measurement.mRms, measurement.mPeak) else null
+                } catch (_: RuntimeException) { null }
+                publish(EqualizerFrame(EqualizerSource.Playback, EqualizerState.Ready, visualizerPower(fft), rate, level = level))
                 delay((intervalMillis - (SystemClock.elapsedRealtime() - started)).coerceAtLeast(1))
             }
         } finally {
@@ -125,7 +134,7 @@ internal class EqualizerCapture(private val context: Context) {
                     } else {
                         val pcm = FloatArray(ring.size) { ring[(cursor + it) % ring.size] }
                         publish(EqualizerFrame(source, EqualizerState.Ready,
-                            microphonePower(pcm), recorder.sampleRate))
+                            microphonePower(pcm), recorder.sampleRate, level = ds.cooltool.metrics.audioLevel(pcm)))
                     }
                     lastFrame = now
                 }

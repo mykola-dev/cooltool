@@ -18,7 +18,7 @@ class DefaultProfilesTest {
     fun onlyPlacedSensorsAreSwitchedOn() {
         defaults.profiles.forEach { profile ->
             val style = profile.content.appearance
-            val placed = style.visibleMetrics + style.gauges + style.historyMetrics
+            val placed = style.visibleMetrics + style.gauges + style.charts.map { it.metric ?: PanelMetric.Audio }
             val on = style.listedSensors.filterNot { it in style.disabledMetrics }.toSet()
             assertEquals(profile.name, placed.filter { it in style.listedSensors }.toSet(), on)
         }

@@ -17,7 +17,8 @@ enum class PanelState {
     Off, Starting, Attached, Suspended, Stopping, PermissionRequired, StartFailed,
 }
 
-data class PanelSpace(val orientation: PanelOrientation, val travel: PositionTravel)
+data class PanelSpace(val orientation: PanelOrientation, val travel: PositionTravel,
+    val panelWidthPx: Int = 0, val density: Double = 1.0)
 
 /** App-process owner of the actual service state; calls are serialized on main. */
 class PanelControl(context: Context) {

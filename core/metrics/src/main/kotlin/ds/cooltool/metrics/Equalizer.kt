@@ -34,7 +34,45 @@ data class EqualizerFrame(
     val sampleRateHz: Int = 0,
     /** Why there is no spectrum, for the Chart page. */
     val problem: Problem? = null,
+    /** Digital full-scale amplitude when the backend exposes level measurements. */
+    val level: AudioLevel? = null,
 )
+
+enum class AudioLevelMode { RMS, Peak }
+
+data class AudioLevel(val rms: Float, val peak: Float) {
+    init { require(rms.isFinite() && peak.isFinite() && rms >= 0f && peak >= 0f) }
+}
+
+/** Android Visualizer reports millibels relative to full scale; a mixed session can exceed it. */
+fun visualizerLevel(rmsMillibels: Int, peakMillibels: Int): AudioLevel? {
+    fun amplitude(millibels: Int) = 10.0.pow(millibels / 2000.0).toFloat()
+    val rms = amplitude(rmsMillibels)
+    val peak = amplitude(peakMillibels)
+    return if (rms.isFinite() && peak.isFinite()) AudioLevel(rms, peak) else null
+}
+
+/** Unwindowed PCM amplitude. Silence is a measured zero; absent capture never is. */
+fun audioLevel(pcm: FloatArray): AudioLevel {
+    require(pcm.isNotEmpty() && pcm.all { it.isFinite() && it in -1f..1f })
+    var squares = 0.0
+    var peak = 0f
+    pcm.forEach { value -> squares += value.toDouble() * value; peak = maxOf(peak, kotlin.math.abs(value)) }
+    return AudioLevel(kotlin.math.sqrt(squares / pcm.size).toFloat(), peak)
+}
+
+/** Immediate attack and linear full-scale release; reset on capture/backend/mode changes. */
+class AudioLevelDecay {
+    private var previous = 0f
+    private var at: Long? = null
+    fun reset() { previous = 0f; at = null }
+    fun update(value: Float, now: Long, decayMillis: Int): Float {
+        val elapsed = at?.let { (now - it).coerceAtLeast(0) } ?: 0L
+        previous = if (decayMillis == 0 || at == null) value else maxOf(value, previous - elapsed.toFloat() / decayMillis)
+        at = now
+        return previous.coerceAtLeast(0f)
+    }
+}
 
 /** Android Visualizer's packed signed 8-bit complex FFT, including DC/Nyquist. */
 fun visualizerPower(fft: ByteArray): List<Float> {

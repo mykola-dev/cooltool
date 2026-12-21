@@ -106,6 +106,9 @@ fun ProfileContent.withCustomIds(mapping: Map<PanelMetric, PanelMetric>): Profil
             visibleMetrics = style.visibleMetrics.map(::remap).toSet(),
             gauges = style.gauges.map(::remap).toSet(),
             charts = style.charts.map { lane -> lane.metric?.let { lane.copy(source = ChartSource.History(remap(it))) } ?: lane },
+            chartSettings = style.chartSettings.mapKeys { (source, _) ->
+                if (source is ChartSource.History) ChartSource.History(remap(source.metric)) else source
+            },
             ranges = style.ranges.remapped(), readingTemplates = style.readingTemplates.remapped(),
             sensorIcons = style.sensorIcons.remapped(),
             shortLabels = style.shortLabels.remapped(), gaugeWidths = style.gaugeWidths.remapped(),

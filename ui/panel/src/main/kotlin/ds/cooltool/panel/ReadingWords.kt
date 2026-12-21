@@ -145,6 +145,7 @@ fun sensorTitleRes(metric: PanelMetric): Int? = when (metric) {
     PanelMetric.GnssSatellites -> R.string.sensor_gnss_satellites
     PanelMetric.CpuProcess -> R.string.sensor_cpu_process
     PanelMetric.Notifications -> R.string.sensor_notifications
+    PanelMetric.Audio -> R.string.sensor_audio
     else -> null
 }
 

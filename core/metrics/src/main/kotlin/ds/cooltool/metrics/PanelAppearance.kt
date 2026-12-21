@@ -38,6 +38,7 @@ value class PanelMetric private constructor(val storageKey: String) {
         val DiskRead = PanelMetric("disk_read")
         val DiskWrite = PanelMetric("disk_write")
         val Notifications = PanelMetric("notifications")
+        val Audio = PanelMetric("audio")
 
         /** Built-ins only; dynamic consumers use SensorRegistry.ids. */
         val entries = listOf(
@@ -45,7 +46,7 @@ value class PanelMetric private constructor(val storageKey: String) {
             BatteryVoltage, BatteryTemperature, BatteryPlugged, WifiSignal, CellSignal, NetworkRx, NetworkTx,
             DataUsage, NetworkTransport, StorageAvailable, StorageTotal, Clock,
             CpuTemperature, GpuTemperature, SkinTemperature, AmbientTemperature, DiskRead, DiskWrite,
-            CpuFrequency, CpuHeadroom, GnssSatellites, CpuProcess, Notifications,
+            CpuFrequency, CpuHeadroom, GnssSatellites, CpuProcess, Notifications, Audio,
         )
 
         private val builtIns = entries.associateBy { it.storageKey }
@@ -71,6 +72,7 @@ data class PanelAppearance(
     val gauges: Set<PanelMetric> = emptySet(),
     /** Chart lanes, left to right; empty is no chart. */
     val charts: List<ChartLane> = emptyList(),
+    val chartSettings: Map<ChartSource, ChartSettings> = emptyMap(),
     /** Space between neighbouring chart lanes. */
     val chartGapDp: Float = 0f,
     val ranges: Map<PanelMetric, PlotRange> = emptyMap(),
@@ -127,6 +129,8 @@ data class PanelAppearance(
     val equalizerSlopeTenthsDb: Int = EqualizerSlopeTenthsDb,
     /** Full-height fall time; zero preserves legacy direct frames. New profiles use 1000 ms. */
     val equalizerDecayMillis: Int = 0,
+    val audioLevelMode: AudioLevelMode = AudioLevelMode.RMS,
+    val audioLevelDecayMillis: Int = DefaultSpectrumDecayMillis,
     val font: PanelFont = PanelFont.System,
     val cornerRadiusDp: Float = 0f,
     /** Gap between label rows; label columns sit side by side without a gap. */
@@ -179,6 +183,8 @@ data class PanelAppearance(
         require(gauges.all { supportsPlot(it, registry) })
         require(charts.size <= MaxChartLanes && charts.map { it.source }.distinct().size == charts.size)
         require(historyMetrics.all { it in registry && supportsPlot(it, registry) })
+        require(chartSettings.keys.all { it == ChartSource.Equalizer ||
+            (it is ChartSource.History && it.metric in registry && supportsPlot(it.metric, registry)) })
         require(chartGapDp.isHalfStep(0f, MaxChartGapDp))
         require(ranges.keys.all { supportsPlot(it, registry) })
         require(gaugeWidthDp == null || gaugeWidthDp.isHalfStep(1f, 48f))
@@ -194,6 +200,7 @@ data class PanelAppearance(
         require(equalizerMinimumHz in EqualizerLowHz until equalizerMaximumHz && equalizerMaximumHz <= EqualizerHighHz)
         require(equalizerSlopeTenthsDb in 0..45)
         require(equalizerDecayMillis in 0..MaxSpectrumDecayMillis)
+        require(audioLevelDecayMillis in 0..MaxSpectrumDecayMillis)
         require(chartMillis in 250..MaxIntervalMillis)
         require(displayUnits.all { (metric, unit) -> unit in displayUnitOptions(metric, registry) })
         require(labelColumnWidthsDp.all { it in LabelColumnWidthRange })
@@ -236,14 +243,16 @@ data class PanelAppearance(
 
     /** New profiles: only sensors placed on the panel (label, gauge or chart) stay on; every other listed one is off. */
     fun withUnplacedSensorsDisabled(): PanelAppearance {
-        val placed = visibleMetrics + gauges + historyMetrics
+        val placed = visibleMetrics + gauges + charts.map { it.metric ?: PanelMetric.Audio }
         return copy(disabledMetrics = listedSensors.filterNot { it in placed }.toSet())
     }
 
     fun withSensorEnabled(metric: PanelMetric, enabled: Boolean): PanelAppearance {
         require(metric in registry)
         return copy(disabledMetrics = if (enabled) disabledMetrics - metric else disabledMetrics + metric,
-            charts = if (enabled) charts else charts.filter { it.metric != metric })
+            chartSettings = if (enabled) chartSettings else chartSettings + charts.filter { it.source == metric.chartSource() }
+                .associate { it.source to chartSettings(it.source).copy(color = it.color) }.filterValues { it != ChartSettings() },
+            charts = if (enabled) charts else charts.filter { it.source != metric.chartSource() })
     }
 
     fun withGauge(metric: PanelMetric, included: Boolean): PanelAppearance = copy(
@@ -255,7 +264,7 @@ data class PanelAppearance(
     }
 
     internal fun withUnusedSensorDisabled(metric: PanelMetric): PanelAppearance =
-        if (metric !in visibleMetrics && metric !in gauges && metric !in historyMetrics) {
+        if (metric !in visibleMetrics && metric !in gauges && charts.none { it.source == metric.chartSource() }) {
             withSensorEnabled(metric, false)
         } else this
 
@@ -367,7 +376,9 @@ data class PanelAppearance(
     fun samplingIntervals(settings: SamplingSettings): Map<PanelMetric, Long> {
         val plots = (gauges + historyMetrics) - disabledMetrics
         val labels = visibleMetrics - disabledMetrics
-        val result = (labels + plots).associateWith { settings.effectiveMillis(it, registry) }.toMutableMap()
+        val result = (labels + plots).associateWith {
+            if (it == PanelMetric.Audio) equalizerMillis.toLong() else settings.effectiveMillis(it, registry)
+        }.toMutableMap()
         capacityUsers().forEach { metric ->
             val total = capacityMetric(metric)?.takeIf { it != metric }
             if (total != null && total !in labels && total !in plots) {

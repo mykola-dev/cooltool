@@ -31,6 +31,14 @@ internal fun PanelStyleControls(
     draft: PanelAppearance, enabled: Boolean,
     change: (PanelAppearance) -> Unit,
 ) {
+    SettingsSectionHeader(stringResource(R.string.charts))
+    SettingVernier(stringResource(R.string.chart_bar_width), draft.chartBarWidthDp, 1..12, enabled,
+        default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) {
+        change(draft.copy(chartBarWidthDp = it))
+    }
+    IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, enabled,
+        default = AppearanceDefaults.chartMillis, icon = CockpitIcon.Time) { change(draft.copy(chartMillis = it)) }
+    SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.style_typography))
     CtDropdown(stringResource(R.string.style_font), draft.font, PanelFont.entries.map { CtOption(it, it.label(), fontFamily = it.family()) },
         { change(draft.copy(font = it)) }, enabled = enabled)

@@ -51,7 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import ds.cooltool.cockpit.effect.screenEnter
 import ds.cooltool.designsystem.LocalBottomBarInset
-import ds.cooltool.metrics.hasEqualizer
+import ds.cooltool.metrics.hasAudio
 import ds.cooltool.metrics.PanelSnapshot
 import ds.cooltool.metrics.MetricSample
 import ds.cooltool.metrics.SampleState
@@ -93,7 +93,7 @@ class MainActivity : ComponentActivity() {
         model.playbackConsentStopRevision = null
         if (result.resultCode == RESULT_OK && result.data != null &&
             requestedAt != null && requestedAt == graph.panelControl.stopRevision &&
-            graph.appearanceEditor.state.value.effective.hasEqualizer &&
+            graph.appearanceEditor.state.value.effective.hasAudio &&
             graph.appearanceEditor.state.value.effective.equalizerSource == EqualizerSource.PlaybackAlt) {
             projectionRequestError = null
             model.pendingPlaybackConsent = PendingPlaybackConsent(result.resultCode, result.data!!, requestedAt)
@@ -119,7 +119,7 @@ class MainActivity : ComponentActivity() {
 
     private fun requestPlaybackSharing() {
         val style = graph.appearanceEditor.state.value.effective
-        if (equalizerRequestPending || Build.VERSION.SDK_INT < 29 || !style.hasEqualizer ||
+        if (equalizerRequestPending || Build.VERSION.SDK_INT < 29 || !style.hasAudio ||
             style.equalizerSource != EqualizerSource.PlaybackAlt || graph.panelControl.projectionActive.value ||
             model.pendingPlaybackConsent != null) return
         equalizerRequestPending = true
@@ -141,7 +141,7 @@ class MainActivity : ComponentActivity() {
     private fun startApprovedPlaybackIfReady() {
         val pending = model.pendingPlaybackConsent ?: return
         val style = graph.appearanceEditor.state.value.effective
-        if (pending.stopRevision != graph.panelControl.stopRevision || !style.hasEqualizer ||
+        if (pending.stopRevision != graph.panelControl.stopRevision || !style.hasAudio ||
             style.equalizerSource != EqualizerSource.PlaybackAlt) {
             model.pendingPlaybackConsent = null
             return
@@ -221,7 +221,7 @@ class MainActivity : ComponentActivity() {
                 derivedStateOf { appearanceState.value.let { (it.draft ?: it.saved)?.registry } }
             }
             val equalizerRequest by remember {
-                derivedStateOf { appearanceState.value.effective.let { it.hasEqualizer to it.equalizerSource } }
+                derivedStateOf { appearanceState.value.effective.let { it.hasAudio to it.equalizerSource } }
             }
             val gnssActive by graph.gnssSource.activeState.collectAsStateWithLifecycle()
             val accessStates by graph.accessManager.state.collectAsStateWithLifecycle()
@@ -380,6 +380,7 @@ class MainActivity : ComponentActivity() {
             ds.cooltool.cockpit.theme.CockpitTheme {
             ds.cooltool.update.UpdateDialog(update, graph.updater::update, graph.updater::skip, graph.updater::dismiss)
             CompositionLocalProvider(LocalAccess provides accessUi, LocalDataUsage provides dataUsage,
+                LocalChartPanelSpace provides space,
                 ds.cooltool.custom.LocalCustomEdits provides customEdits,
                 ds.cooltool.homeassistant.LocalHomeAssistant provides homeAssistantUi) {
                 // Profile errors are toasts, never a banner above the tabs; a load failure offers Retry.
@@ -483,8 +484,9 @@ class MainActivity : ComponentActivity() {
                         // Keeps the page, scroll and selection while a sensor opened from it is shown.
                         sensorsStateHolder.SaveableStateProvider("panel") {
                         Column(Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()) {
-                            CompositionLocalProvider(LocalOpenSensorSettings provides { metric ->
+                            CompositionLocalProvider(LocalOpenSensorSettings provides { metric, page ->
                                 graph.positionEditor.cancel()
+                                model.sensorPage = page
                                 model.sensorMetric = metric
                             }, LocalBottomBarInset provides insets.calculateBottomPadding(),
                                 LocalEqualizerFrames provides graph.panelControl.equalizer, LocalEqualizerAccess provides ::requestEqualizerAudio,
@@ -512,7 +514,7 @@ class MainActivity : ComponentActivity() {
                             CompositionLocalProvider(LocalBottomBarInset provides insets.calculateBottomPadding()) {
                             SensorsSettingsScreen(
                                  appearance, graph.appearanceEditor, sampling, graph.samplingEditor, settingsEnabled,
-                                 openSensor = { model.sensorMetric = it },
+                                 openSensor = { model.sensorPage = SensorDetailPage.General; model.sensorMetric = it },
                                  requestedPage = model.requestedSensorsPage,
                                  pageShown = { model.requestedSensorsPage = null },
                                  catalog = graph.monitor.catalog,
@@ -624,12 +626,18 @@ class MainActivity : ComponentActivity() {
                         }
                         model.sensorMetric?.let { metric ->
                             gnssStartError?.let { ds.cooltool.cockpit.component.CtErrorBox(it) }
-                            CompositionLocalProvider(ds.cooltool.custom.LocalSettingsScroll provides scrollState) {
+                            CompositionLocalProvider(ds.cooltool.custom.LocalSettingsScroll provides scrollState,
+                                LocalEqualizerFrames provides graph.panelControl.equalizer, LocalEqualizerAccess provides ::requestEqualizerAudio,
+                                LocalPlaybackProjection provides (projectionActive || model.pendingPlaybackConsent != null),
+                                LocalPlaybackProjectionRequest provides ::requestPlaybackSharing,
+                                LocalEqualizerRequestPending provides equalizerRequestPending,
+                                LocalPlaybackProjectionError provides projectionRequestError) {
                             SensorSettingsScreen(
                                 metric, appearance, graph.appearanceEditor,
                                 sampling, graph.samplingEditor, settingsEnabled,
                                 { on -> if (on) prepareActiveGnss() },
                                 reading = sensorReading,
+                                initialPage = model.sensorPage,
                                 selectDocument = {
                                     try { customDocument.launch(arrayOf("text/*", "application/octet-stream", "application/json")) }
                                     catch (_: ActivityNotFoundException) { gnssStartError = getString(R.string.picker_unavailable) }

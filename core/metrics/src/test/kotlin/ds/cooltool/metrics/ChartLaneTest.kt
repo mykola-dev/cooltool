@@ -48,7 +48,9 @@ class ChartLaneTest {
 
     @Test fun lanesAreLimitedUniqueAndOnlyForPlottableSensors() {
         val lanes = listOf(cpu, battery, PanelMetric.BatteryLevel, PanelMetric.MemoryAvailable).map { ChartLane(ChartSource.History(it)) }
-        assertThrows(IllegalArgumentException::class.java) { PanelAppearance(charts = lanes + ChartLane(ChartSource.Equalizer)) }
+        assertEquals(5, PanelAppearance(charts = lanes + ChartLane(ChartSource.Equalizer)).charts.size)
+        assertThrows(IllegalArgumentException::class.java) { PanelAppearance(charts = lanes + ChartLane(ChartSource.Equalizer) +
+            ChartLane(ChartSource.History(PanelMetric.NetworkRx))) }
         assertThrows(IllegalArgumentException::class.java) {
             PanelAppearance(charts = listOf(ChartLane(ChartSource.Equalizer), ChartLane(ChartSource.Equalizer)))
         }

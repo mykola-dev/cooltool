@@ -32,11 +32,14 @@ every profile with its revision and the shared custom sensor library commit
 together. Editors capture the profile ID and revision and write only if both
 still match, so a stale editor cannot overwrite a newer revision.
 
-Schema 40 is current. Older data (local, exports and backups) is upgraded step
+Schema 41 is current. Older data (local, exports and backups) is upgraded step
 by step. Schema 38 copies the former shared custom-sensor presentation into
 every profile; explicit per-profile values win. Schema 39's single chart (a
 sensor or the equalizer, and one chart color) becomes one chart lane with that
-color; a sensor remembered while the equalizer was on is dropped. The local upgrade is validated and persisted
+color; a sensor remembered while the equalizer was on is dropped. Schema 40 keeps
+every lane/color/weight and adds remembered per-source chart settings and Audio
+level controls. An existing spectrum enables Audio without adding a label or
+gauge. The local upgrade is validated and persisted
 atomically on first access, and a malformed original is left untouched. Other
 versions are rejected.
 
@@ -48,7 +51,7 @@ no storage permission. A profile file is UTF-8 JSON:
 ```json
 {
   "format": "cooltool.profile",
-  "schemaVersion": 40,
+  "schemaVersion": 41,
   "customSensors": [],
   "profile": { "name": "…", "appearance": {}, "sampling": {}, "positions": {}, "metrics": [] }
 }
@@ -71,7 +74,7 @@ no storage permission. A profile file is UTF-8 JSON:
 ## Whole-app backup
 
 Profiles › **Backup** shows the profile and custom sensor counts with **Back up**
-and **Restore**. Back up writes one `cooltool.backup` document (schema 40, at most
+and **Restore**. Back up writes one `cooltool.backup` document (schema 41, at most
 4 MiB): `activeProfile` (list index), `customSensors`, `profiles` (portable, in
 list order) and `settings`:
 

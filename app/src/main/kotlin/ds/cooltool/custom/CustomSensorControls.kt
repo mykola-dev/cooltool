@@ -44,13 +44,16 @@ import kotlinx.coroutines.flow.filterNotNull
 internal fun CustomSensorControls(
     metric: PanelMetric, state: AppearanceEditState, editor: AppearanceEditor, enabled: Boolean,
     selectDocument: () -> Unit, preview: suspend (CustomSensor) -> CustomPreview,
+    retainedFields: MutableState<CustomFields>? = null,
 ) {
     val draft = state.draft ?: return
     val sensor = draft.registry.customSensor(metric) ?: return
     val editable = enabled && state.error != AppearanceError.Conflict && (!state.saving || editor.liveSave)
     val session = LocalCustomEdits.current
     // Reset in the top bar bumps the counter, so even unsaved invalid fields reload from the preset.
-    var fields by remember(metric, session.resets) { mutableStateOf(CustomFields.from(sensor, draft.ranges[metric])) }
+    val fieldsState: MutableState<CustomFields> = retainedFields ?:
+        remember(metric, session.resets) { mutableStateOf(CustomFields.from(sensor, draft.ranges[metric])) }
+    var fields by fieldsState
     // While the URL field has focus the edit stays local: nothing is saved, so no half-typed address is requested.
     var urlFocused by remember(metric) { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
@@ -65,7 +68,7 @@ internal fun CustomSensorControls(
     // An invalid field keeps the edit local; the top bar still offers Reset for it.
     val unsaved = errors.isNotEmpty()
     LaunchedEffect(metric, unsaved) { session.pending = if (unsaved) metric else session.pending.takeUnless { it == metric } }
-    DisposableEffect(metric) { onDispose { if (session.pending == metric) session.pending = null } }
+    DisposableEffect(metric) { onDispose { if (retainedFields == null && session.pending == metric) session.pending = null } }
     fun update(input: CustomFields) {
         val current = editor.state.value.draft
         val saved = current?.registry?.customSensors?.firstOrNull { it.id == metric }

@@ -138,7 +138,7 @@ internal fun ChartLaneCards(
     fun laneWidthPx(lane: ChartLane) = usable * lane.weight / total.toFloat()
     val resizeLabel = stringResource(R.string.chart_widen) to stringResource(R.string.chart_narrow)
     val words = ds.cooltool.panel.readingWords()
-    val equalizerTitle = stringResource(R.string.chart_equalizer)
+    val equalizerTitle = stringResource(R.string.sensor_audio)
     fun title(lane: ChartLane) = lane.metric?.let { words.title(it, draft.registry) } ?: equalizerTitle
     val moveEarlier = stringResource(R.string.move_earlier)
     val moveLater = stringResource(R.string.move_later)
@@ -223,10 +223,9 @@ internal fun ChartLaneCards(
                                 } else LaneCard(draft, lane, title(lane), selected = index == selected && drag == null,
                                     Modifier.fillMaxSize()
                                         // A tap selects; a second tap on the selected sensor lane opens its settings.
-                                        .clickable(enabled, onClickLabel = if (index == selected && lane.metric != null)
+                                        .clickable(enabled, onClickLabel = if (index == selected)
                                             sensorSettingsLabel else selectLabel, role = Role.Button) {
-                                            val metric = lane.metric
-                                            if (index == selected && metric != null) openSensor(metric) else select(index)
+                                            if (index == selected) openSensor(lane.metric ?: PanelMetric.Audio, SensorDetailPage.Chart) else select(index)
                                         }
                                         .semantics {
                                             this.selected = index == selected
@@ -324,7 +323,7 @@ private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, sel
     val bars = remember(lane.source, signed) { SampleChart(lane.source, signed) }
     Box(modifier.constructorCard().clipToBounds()) {
         Canvas(Modifier.fillMaxSize().padding(SettingsGeometry.cardPadding)) {
-            val width = draft.chartBarWidthDp.dp.toPx().coerceAtLeast(1f)
+            val width = draft.chartBarWidth(lane.source).dp.toPx().coerceAtLeast(1f)
             val step = width + 1f
             val count = (size.width / step).toInt()
             val gradient = ds.cooltool.panel.plotGradient(color, size.height)

@@ -1,4 +1,5 @@
 <resources>
+    <string name="sensor_audio">Audio</string>
     <string name="custom_sensor_untitled">Custom sensor %1$d</string>
     <string name="sensor_cpu_system">CPU usage</string>
     <string name="sensor_memory">RAM usage</string>

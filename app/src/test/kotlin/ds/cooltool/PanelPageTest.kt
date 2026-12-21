@@ -5,7 +5,7 @@ import org.junit.Test
 
 class PanelPageTest {
     @Test fun cleanSessionsAllowEveryPageInApprovedOrder() {
-        assertEquals(listOf(R.string.page_layout, R.string.page_style, R.string.page_chart, R.string.page_position), PanelPage.entries.map { it.title })
+        assertEquals(listOf(R.string.page_layout, R.string.page_style, R.string.page_position), PanelPage.entries.map { it.title })
         assertTrue(PanelPage.entries.all { it.editToFinish(appearanceDirty = false, positionDirty = false) == null })
     }
 

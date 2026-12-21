@@ -57,6 +57,8 @@ internal fun PanelLayoutEditor(
     SettingsSectionDivider()
     LayoutMetricStrip(draft, snapshot, gauge = false, enabled, change)
     SettingsSectionDivider()
+    PanelChartControls(draft, enabled, change)
+    SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.gauges_position))
     ds.cooltool.cockpit.component.CtSegmented(GaugePlacementSegments, draft.gaugePlacement,
         { change(draft.copy(gaugePlacement = it)) }, stringResource(R.string.gauges_position), fill = true, iconOnly = true, enabled = enabled)
@@ -349,7 +351,7 @@ private fun LayoutMetricCard(
             .then(if (surfaceOutside) Modifier else Modifier.constructorCard())
             .clip(ds.cooltool.cockpit.theme.Cockpit.shapes.regular)
             .clickable(enabled = enabled, role = Role.Button) {
-                if (television) menu = true else openSensor(metric)
+                if (television) menu = true else openSensor(metric, if (gauge) SensorDetailPage.Gauge else SensorDetailPage.Label)
             }
             .semantics {
                 if (metric in draft.disabledMetrics) stateDescription = sensorOff
@@ -393,7 +395,7 @@ private fun LayoutMetricCard(
         }
         ds.cooltool.cockpit.component.CtMenu(menu, { menu = false }) {
             if (television) ds.cooltool.cockpit.component.CtMenuItem(stringResource(R.string.tv_sensor_settings), {
-                menu = false; openSensor(metric)
+                menu = false; openSensor(metric, if (gauge) SensorDetailPage.Gauge else SensorDetailPage.Label)
             })
             fun move(row: Int, position: Int) {
                 change(draft.moveCard(metric, gauge, row, position)); menu = false

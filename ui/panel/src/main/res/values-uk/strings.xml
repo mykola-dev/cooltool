@@ -1,4 +1,5 @@
 <resources>
+    <string name="sensor_audio">Аудіо</string>
     <string name="custom_sensor_untitled">Власний сенсор %1$d</string>
     <string name="sensor_cpu_system">Завантаження процесора</string>
     <string name="sensor_memory">Оперативна пам\'ять</string>

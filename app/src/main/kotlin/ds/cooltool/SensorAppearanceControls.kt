@@ -3,6 +3,9 @@ package ds.cooltool
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.platform.LocalContext
 import ds.cooltool.cockpit.component.CtIconButton
 import ds.cooltool.cockpit.component.CtIconDropdown
@@ -25,6 +28,7 @@ import kotlin.math.roundToInt
 internal fun SensorAppearanceControls(
     metric: PanelMetric, state: AppearanceEditState, editor: AppearanceEditor,
     inputs: SensorControlInputs, enabled: Boolean,
+    initialPage: SensorDetailPage = SensorDetailPage.General,
     /** Permission requests and source choices, directly under the switch. */
     source: @Composable () -> Unit = {},
     /** Extra units choice for the text label (the CPU method's raw/percent text). */
@@ -48,10 +52,27 @@ internal fun SensorAppearanceControls(
     val editable = enabled && state.error != AppearanceError.Conflict && (!state.saving || editor.liveSave)
     val on = metric !in draft.disabledMetrics
     // Availability describes the last attempt, including Disabled. Enabling must allow a fresh attempt.
-    AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable) {
+    val onlyChart = draft.charts.size == 1 && draft.charts.single().source == metric.chartSource() &&
+        draft.visibleMetrics.isEmpty() && draft.gauges.isEmpty()
+    AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable && (!on || !onlyChart)) {
         editor.change(draft.withSensorEnabled(metric, it))
         onEnabledChange(it)
     }
+    val plot = supportsPlot(metric, draft.registry)
+    val pages = SensorDetailPage.entries.filter { plot || it == SensorDetailPage.General || it == SensorDetailPage.Label }
+    var page by rememberSaveable(metric) { mutableStateOf(initialPage.takeIf { it in pages } ?: SensorDetailPage.General) }
+    androidx.compose.runtime.LaunchedEffect(pages) { if (page !in pages) page = SensorDetailPage.General }
+    ds.cooltool.cockpit.component.CtTabs(pages.map { item ->
+        stringResource(item.title) + if (when (item) {
+            SensorDetailPage.Label -> metric in draft.visibleMetrics
+            SensorDetailPage.Gauge -> metric in draft.gauges
+            SensorDetailPage.Chart -> draft.charts.any { it.source == metric.chartSource() }
+            else -> false
+        }) " ·" else ""
+    }, pages.indexOf(page).coerceAtLeast(0), { page = pages[it] }, enabled = editable)
+    val tabState = rememberSaveableStateHolder()
+    tabState.SaveableStateProvider(page.name) {
+    if (page == SensorDetailPage.General) {
     source()
     if (hasAmountChoice(metric)) {
         val labels = if (metric == PanelMetric.CpuHeadroom) stringResource(R.string.amount_usage) to stringResource(R.string.amount_headroom)
@@ -80,6 +101,15 @@ internal fun SensorAppearanceControls(
         draft.palette.text ?: DefaultSensorArgb, editable, icon = CockpitIcon.Palette) {
         editor.change(draft.withSensorColor(metric, SensorColorChannel.Color, it))
     }
+    if (plot) {
+        SettingsSectionDivider()
+        ScaleSection(draft, metric, inputs, editable, editor::change)
+        AlertSection(draft, metric, inputs.alertRange, editable, editor::change)
+    }
+    advanced()
+    measurement()
+    }
+    if (page == SensorDetailPage.Label) {
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.text_label))
     AppearanceToggle(stringResource(R.string.show_text_label), metric in draft.visibleMetrics, editable) {
@@ -89,6 +119,8 @@ internal fun SensorAppearanceControls(
     TextStateSection(draft, metric, editable, editor::change)
     DisplayUnitControls(draft, metric, editable, editor::change)
     textUnits()
+    }
+    if (page == SensorDetailPage.Gauge && plot) {
     SettingsSectionDivider()
     if (supportsPlot(metric, draft.registry)) {
         SettingsSectionHeader(stringResource(R.string.gauge))
@@ -97,17 +129,17 @@ internal fun SensorAppearanceControls(
         }
         SensorGaugeWidth(draft, metric, editable, editor::change)
         SettingsSectionDivider()
-        ScaleSection(draft, metric, inputs, editable, editor::change)
-        AlertSection(draft, metric, inputs.alertRange, editable, editor::change)
+        if (metric == PanelMetric.Audio) AudioLevelControls(draft, editable, editor::change)
     }
-    advanced()
+    }
+    if (page == SensorDetailPage.Chart && plot) SensorChartControls(draft, metric, editable, editor::change)
+    }
     if (state.error == AppearanceError.Save) {
         ds.cooltool.cockpit.component.CtErrorBox(stringResource(R.string.appearance_not_saved), stringResource(R.string.action_retry), editor::apply, actionEnabled = !state.saving)
     }
     if (state.error == AppearanceError.Conflict) {
         ds.cooltool.cockpit.component.CtErrorBox(stringResource(R.string.profile_changed_elsewhere), stringResource(R.string.action_reload_profile), editor::reloadSaved, actionEnabled = !state.saving)
     }
-    measurement()
 }
 
 /** This sensor's bar width; detent 0 follows the panel's gauge width. */

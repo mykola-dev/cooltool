@@ -1,5 +1,14 @@
 # Built-in sensors
 
+Sensor details have **General**, **Label**, **Gauge** and **Chart** tabs with a
+shared master switch and reading header. Unsupported plot tabs are omitted.
+General retains source/measurement, shared appearance, scale, alerts and custom
+source editors. Sensor-list entries open General; Layout label/gauge cards open
+their matching tab, and a second tap on a selected chart opens Chart. Returning
+to Layout preserves its card selection and scroll. Enabled presentation tabs
+have a compact dot beside their title. Audio uses the same details structure;
+see [Audio and spectrum](panel.md#equalizer).
+
 The catalog lives in `MetricCatalog` (`:core:metrics`). Each sensor has a stable
 storage key, a short label, a unit, a recommended and a minimum interval, and a
 plain-language source description shown on its page (`SourceDescriptions` in

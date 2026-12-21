@@ -16,6 +16,7 @@ private val shellLinkMetrics = setOf(
 fun accessRequirements(
     metric: PanelMetric, sampling: SamplingSettings, registry: SensorRegistry = SensorRegistry.BuiltIn,
 ): Set<Access> = when {
+    metric == PanelMetric.Audio -> setOf(Access.Microphone, Access.Overlay)
     metric in shellLinkMetrics -> setOf(Access.ShellLink)
     metric == PanelMetric.CpuSystem -> if (sampling.cpuMethod.shellLink) setOf(Access.ShellLink) else emptySet()
     metric == PanelMetric.GnssSatellites -> setOf(Access.PreciseLocation)

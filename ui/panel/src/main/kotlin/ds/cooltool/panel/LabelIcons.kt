@@ -48,6 +48,7 @@ fun PanelMetric.panelIcon(): CockpitIcon? = if (this !in PanelMetric.entries) nu
     PanelMetric.GpuTemperature -> CockpitIcon.Gpu
     PanelMetric.DiskRead, PanelMetric.DiskWrite -> CockpitIcon.Storage
     PanelMetric.Notifications -> CockpitIcon.Mail
+    PanelMetric.Audio -> CockpitIcon.Speaker
     else -> CockpitIcon.Gauge
 }
 

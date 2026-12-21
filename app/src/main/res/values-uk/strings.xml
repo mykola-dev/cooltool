@@ -1,4 +1,12 @@
 <resources>
+    <string name="sensor_audio">Аудіо</string>
+    <string name="show_chart">Показувати графік</string>
+    <string name="show_spectrum">Показувати спектр</string>
+    <string name="chart_replace">Замінити графік</string>
+    <string name="audio_level">Рівень аудіо</string>
+    <string name="audio_level_rms">RMS</string>
+    <string name="audio_level_peak">Пік</string>
+    <string name="chart_visible_duration">Приблизна видима історія: %1$s с</string>
     <string name="tv_sensor_settings">Налаштування сенсора</string>
     <string name="tv_column_width">Ширина колонки</string>
     <string name="tv_add_space">Додати проміжок</string>

@@ -41,7 +41,7 @@ class CatalogMonitor(
         val viewed = inspecting.keys + if (catalogs > 0) panel.listedSensors else emptyList()
         viewed.forEach { metric ->
             if (metric in panel.registry && metric !in panel.disabledMetrics) {
-                val millis = sampling.effectiveMillis(metric, panel.registry)
+                val millis = if (metric == PanelMetric.Audio) panel.equalizerMillis.toLong() else sampling.effectiveMillis(metric, panel.registry)
                 // The editor shows Auto bounds and Percent text, both of which need the measured total.
                 (listOf(metric) + listOfNotNull(capacityMetric(metric))).forEach {
                     intervals[it] = minOf(intervals[it] ?: Long.MAX_VALUE, millis)
@@ -178,6 +178,9 @@ class CatalogMonitor(
     private val shared: Flow<PanelSnapshot> = flow {
         val histories = mutableMapOf<PanelMetric, PanelHistory>()
         var tickCount = 0L
+        val laneTicks = mutableMapOf<PanelMetric, Long>()
+        val deadlines = mutableMapOf<PanelMetric, Long>()
+        var previousIntervals = emptyMap<PanelMetric, Long>()
         var lastSnapshot = PanelSnapshot()
         var lastReadings = emptyMap<PanelMetric, MetricSample>()
         var lastSampling: SamplingSettings? = null
@@ -185,9 +188,27 @@ class CatalogMonitor(
         val derivations = DerivedReadings()
         // The chart redraws on its own cadence, only while a lane shows a history.
         val ticks = combine(appearance, panelConsumers, interactive) { style, consumers, awake ->
-            style.chartMillis.takeIf { awake && consumers > 0 && style.historyMetrics.isNotEmpty() }
-        }.distinctUntilChanged().flatMapLatest { millis ->
-            flow { emit(tickCount); if (millis == null) awaitCancellation() else while (true) { delay(millis); emit(++tickCount) } }
+            if (awake && consumers > 0) style.historyMetrics.filter { it !in style.disabledMetrics }
+                .associateWith(style::chartInterval) else emptyMap()
+        }.distinctUntilChanged().flatMapLatest { intervals ->
+            val now = clock.millis()
+            deadlines.keys.retainAll(intervals.keys)
+            intervals.forEach { (metric, millis) ->
+                if (previousIntervals[metric] != millis) deadlines[metric] = now + millis
+            }
+            previousIntervals = intervals
+            if (intervals.isEmpty()) flow { emit(emptyMap<PanelMetric, Long>()); awaitCancellation() }
+            else combine(intervals.map { (metric, millis) ->
+                flow {
+                    emit(metric to laneTicks.getOrPut(metric) { ++tickCount })
+                    while (true) {
+                        delay((deadlines.getValue(metric) - clock.millis()).coerceAtLeast(0))
+                        deadlines[metric] = clock.millis() + millis
+                        laneTicks[metric] = ++tickCount
+                        emit(metric to tickCount)
+                    }
+                }
+            }) { frames -> frames.toMap() }
         }
         emitAll(combine(
             combine(sources.map(::worker) + customReadings) { frames ->
@@ -234,7 +255,8 @@ class CatalogMonitor(
             histories.keys.retainAll(selected.toSet())
             val now = clock.millis()
             PanelSnapshot(displayed.filterKeys { it !in style.disabledMetrics },
-                selected.associateWith { histories.getOrPut(it, ::PanelHistory).update(it, displayed, now, tick) },
+                selected.associateWith { histories.getOrPut(it, ::PanelHistory).update(it, displayed, now,
+                    tick[it] ?: laneTicks.getOrPut(it) { ++tickCount }) },
                 sampling.cpuMethod)
                 .also {
                     lastSnapshot = it

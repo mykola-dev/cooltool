@@ -77,23 +77,7 @@ internal fun PanelChartControls(
     val lane = draft.charts.getOrNull(index)
     if (lane != null) {
         // The selected lane's settings follow its cards directly.
-        ColorSettingRow(stringResource(R.string.chart_color), lane.color, draft.chartArgb(lane.copy(color = null)), enabled,
-            icon = CockpitIcon.Chart) { color ->
-            change(draft.copy(charts = draft.charts.toMutableList().also { it[index] = it[index].copy(color = color) }))
-        }
-        // The equalizer's settings belong to its lane; history lanes share the redraw below.
-        if (lane.source == ChartSource.Equalizer) {
-            EqualizerControls(draft, enabled, change)
-            EqualizerIntervalVernier(draft.equalizerMillis, enabled) { change(draft.copy(equalizerMillis = it)) }
-        }
-    }
-    if (draft.historyMetrics.isNotEmpty()) {
-        SettingsSectionDivider()
-        SettingsSectionHeader(stringResource(R.string.chart_redraw))
-        IntervalVernier(stringResource(R.string.chart_update_interval), draft.chartMillis, enabled, default = AppearanceDefaults.chartMillis,
-            icon = CockpitIcon.Time) {
-            change(draft.copy(chartMillis = it))
-        }
+        ChartColorControl(draft, lane.source, enabled, change)
     }
     SettingsSectionDivider()
     SettingsSectionHeader(stringResource(R.string.chart_layout))
@@ -101,22 +85,21 @@ internal fun PanelChartControls(
         default = AppearanceDefaults.chartGapDp, live = true, icon = CockpitIcon.Spacing, minimum = 0f) {
         change(draft.copy(chartGapDp = it))
     }
-    SettingVernier(stringResource(R.string.chart_bar_width), draft.chartBarWidthDp, 1..12, enabled,
-        default = AppearanceDefaults.chartBarWidthDp, live = true, icon = CockpitIcon.Width, minimum = MinChartBarWidthDp) { change(draft.copy(chartBarWidthDp = it)) }
     if (choosing) ChartChooser(draft, enabled, othersShown, dismiss = { choosing = false }, change = change,
-        added = { source -> requestFor(source); selected = draft.charts.size })
+        added = { source, slot -> requestFor(source); selected = slot })
 }
 
 /** Checklist of every chart source, like the label and gauge choosers: checked sources have a lane. */
 @Composable
 private fun ChartChooser(
     draft: PanelAppearance, enabled: Boolean, othersShown: Boolean,
-    dismiss: () -> Unit, change: (PanelAppearance) -> Unit, added: (ChartSource) -> Unit,
+    dismiss: () -> Unit, change: (PanelAppearance) -> Unit, added: (ChartSource, Int) -> Unit,
 ) {
     // Clear all turns into Undo until the chooser closes or another box is toggled.
     var beforeClear by remember { mutableStateOf<PanelAppearance?>(null) }
+    var replacing by remember { mutableStateOf<ChartSource?>(null) }
     val words = ds.cooltool.panel.readingWords()
-    val equalizer = stringResource(R.string.chart_equalizer)
+    val equalizer = stringResource(R.string.sensor_audio)
     CtDialog(onDismissRequest = dismiss, title = stringResource(R.string.charts),
         actions = {
             val undo = beforeClear
@@ -140,12 +123,17 @@ private fun ChartChooser(
                 CtCheckboxRow(title, checked, { include ->
                     beforeClear = null
                     if (include && !checked && draft.charts.size < MaxChartLanes) {
-                        change(draft.withChartAdded(source)); added(source)
+                        change(draft.withChartAdded(source)); added(source, draft.charts.size)
+                    } else if (include && !checked) {
+                        replacing = source
                     } else if (!include && checked) change(draft.withChartRemoved(at))
-                }, enabled = enabled && if (checked) draft.charts.size > 1 || othersShown else draft.charts.size < MaxChartLanes)
+                }, enabled = enabled && (!checked || draft.charts.size > 1 || othersShown))
             }
         }
     }
+    replacing?.let { source -> ChartReplacement(draft, source, enabled, { replacing = null }, { next ->
+        change(next); added(source, next.charts.indexOfFirst { it.source == source })
+    }) }
 }
 
 /**
@@ -153,7 +141,8 @@ private fun ChartChooser(
  * microphone allows the configured sizes. Both require Android audio access.
  */
 @Composable
-private fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit) {
+internal fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit, general: Boolean) {
+    if (general) {
     SettingsSectionHeader(stringResource(R.string.audio_source))
     CtSegmented(listOf(EqualizerSource.Microphone, EqualizerSource.Playback, EqualizerSource.PlaybackAlt)
         .map { CtSegment(it, it.label()) }, draft.equalizerSource,
@@ -191,6 +180,10 @@ private fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change: 
             CtErrorBox(frame.problem?.text() ?: stringResource(R.string.audio_unavailable), stringResource(R.string.action_retry), request)
         }
     }
+    }
+    if (!general) {
+    val alt = draft.equalizerSource == EqualizerSource.PlaybackAlt
+    val unsupported = alt && android.os.Build.VERSION.SDK_INT < 29
     val pcm = draft.equalizerSource != EqualizerSource.Playback
     val playbackSize = remember { playbackFftSize() }
     val fftSizes = if (pcm) EqualizerFftSizes else listOfNotNull(playbackSize)
@@ -212,10 +205,11 @@ private fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change: 
     EqualizerValueVernier(stringResource(R.string.eq_maximum_frequency), draft.equalizerMaximumHz,
         (EqualizerFrequencyStops + draft.equalizerMaximumHz).distinct().sorted().filter { it > draft.equalizerMinimumHz },
         EqualizerHighHz, enabled, CockpitIcon.Frequency, { "$it Hz" }) { change(draft.copy(equalizerMaximumHz = it)) }
+    }
 }
 
 @Composable
-private fun EqualizerIntervalVernier(millis: Int, enabled: Boolean, select: (Int) -> Unit) {
+internal fun EqualizerIntervalVernier(millis: Int, enabled: Boolean, select: (Int) -> Unit) {
     EqualizerValueVernier(stringResource(R.string.chart_update_interval), millis, EqualizerIntervals,
         EQUALIZER_INTERVAL_MILLIS.toInt(), enabled, CockpitIcon.Time, { "$it ms" }, select)
 }
