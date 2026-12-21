@@ -2,13 +2,14 @@
 
 ## 0.2.0
 
-- Sensor details split into Sensor, Appearance and Advanced tabs, chart cards in Layout with up to five lanes, Audio RMS/Peak meters, and charts in sensor colors with an adjustable opacity.
+- Redesigned sensor details: Sensor, Appearance and Advanced tabs.
+- Multi-chart: up to five chart lanes side by side.
+- Chart editor in Layout.
+- Charts use sensor colors with adjustable opacity.
+- Per-sensor chart interval, bar width and opacity.
+- Audio is now a sensor with a level label and RMS/Peak gauge.
 - Percent charts always fill upward.
-- Multi-chart: up to five chart lanes side by side, each with its own source, color and width.
-- Chart gap setting.
-- Tap a selected chart card again to open its sensor settings.
-- Panel and Advanced keep their tab and scroll when you come back.
-- Smoother tab switching in Panel settings.
+- Minor UI improvements.
 
 ## 0.1.2
 
