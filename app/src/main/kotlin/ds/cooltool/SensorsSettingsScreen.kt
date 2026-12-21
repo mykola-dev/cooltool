@@ -47,7 +47,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
-internal enum class SensorsPage(@androidx.annotation.StringRes val title: Int) { Sensors(R.string.tab_sensors), General(R.string.page_general) }
+internal enum class SensorsPage(@androidx.annotation.StringRes val title: Int) { Sensors(R.string.tab_sensors), Defaults(R.string.page_defaults) }
 
 /** Global defaults and the catalog have separate pages; per-sensor values are never bulk-replaced. */
 @Composable
@@ -62,7 +62,7 @@ internal fun SensorsSettingsScreen(
     /** The user's predefined-sensor order (storage keys), shared by every profile; [arrangeBuiltIn] stores a new one. */
     builtInOrder: List<String>,
     arrangeBuiltIn: (List<String>) -> Unit,
-    /** A page another screen asked for (a sensor page's link to General); [pageShown] consumes it. */
+    /** A page another screen asked for (a sensor page's link to Defaults); [pageShown] consumes it. */
     requestedPage: SensorsPage? = null,
     pageShown: () -> Unit = {},
 ) {
@@ -124,7 +124,7 @@ internal fun SensorsSettingsScreen(
                     ds.cooltool.cockpit.component.CtErrorBox(stringResource(R.string.profile_changed_elsewhere), stringResource(R.string.action_reload_profile), editor::reloadSaved, actionEnabled = !appearance.saving)
                 }
             }
-            if (draft == null || SensorsPage.entries[index] == SensorsPage.General) {
+            if (draft == null || SensorsPage.entries[index] == SensorsPage.Defaults) {
                 ds.cooltool.cockpit.component.CtSettingsColumn(
                     Modifier.fillMaxSize().verticalScroll(rememberScrollState())
                         .padding(bottom = LocalBottomBarInset.current),

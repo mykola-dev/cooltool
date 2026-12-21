@@ -91,7 +91,7 @@ side by side from left to right; each draws its own source in its own color.
   spectrum's default is its own), without that color's alpha, at the chart
   opacity: the source's own, else the global one (default 60%).
 - **Style › Charts** holds global bar width, **Chart gap** (0–32 dp, half-dp
-  steps, default 0) and chart opacity; **Sensors › General** holds the global
+  steps, default 0) and chart opacity; **Sensors › Defaults** holds the global
   history interval. A sensor's **Appearance** tab has its own width
   and opacity and **Advanced** its own interval, with a leftmost **Global**
   detent showing the resolved value. Opacity, interval and width are remembered

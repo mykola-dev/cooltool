@@ -113,7 +113,7 @@ private fun PanelFontStyleSwitch(draft: PanelAppearance, enabled: Boolean, chang
     Spacer(Modifier.height(12.dp))
 }
 
-/** Default sensor colors; lives on Sensors › General next to the measurement defaults. */
+/** Default sensor colors; lives on Sensors › Defaults next to the measurement defaults. */
 @Composable
 internal fun SensorDefaultControls(
     draft: PanelAppearance, enabled: Boolean,

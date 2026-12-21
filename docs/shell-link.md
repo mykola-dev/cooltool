@@ -68,7 +68,7 @@ A sensor or method that needs Shell Link while it is stopped shows *Needs Shell
 Link*, never a zero, and its access gate opens the Shell Link screen.
 
 Every sensor that starts a program (Process sources and the three thermal
-sensors) shares the **Process run interval** in Sensors › General (default 10 s,
+sensors) shares the **Process run interval** in Sensors › Defaults (default 10 s,
 5 s to 10 min); its page shows that instead of its own interval. File reads
 through Shell Link keep their own intervals.
 

@@ -17,7 +17,7 @@ preserves its card selection and scroll. Audio uses the same details structure;
 see [Audio and spectrum](panel.md#equalizer). Detail tabs use the same
 full-width fixed tab strip as the main screens; only their content scrolls.
 
-Sensors opens on the sensor list; the second tab, **Sensors › General**, holds global sampling controls and the global chart update
+Sensors opens on the sensor list; the second tab, **Sensors › Defaults**, holds global sampling controls and the global chart update
 interval. The chart interval adds history slots independently of sampling;
 a sensor's Advanced tab can override it.
 

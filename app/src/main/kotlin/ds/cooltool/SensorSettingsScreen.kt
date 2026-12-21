@@ -48,7 +48,7 @@ internal fun SensorSettingsScreen(
     initialPage: SensorDetailPage = SensorDetailPage.Sensor,
     status: @Composable () -> Unit = {},
     selectDocument: () -> Unit = {},
-    /** Opens Sensors › General, where the Process run interval lives. */
+    /** Opens Sensors › Defaults, where the Process run interval lives. */
     openGeneral: () -> Unit = {},
     previewCustom: suspend (CustomSensor) -> CustomPreview = { CustomPreview(MetricSample.unavailable("No preview", Brief.Unsupported)) },
 ) {

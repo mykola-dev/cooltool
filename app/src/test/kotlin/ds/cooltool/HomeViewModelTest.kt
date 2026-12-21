@@ -22,7 +22,7 @@ class HomeViewModelTest {
             tab = SettingsTab.Sensors
             sensorMetric = sensor
             entityPickerOpen = true
-            requestedSensorsPage = SensorsPage.General
+            requestedSensorsPage = SensorsPage.Defaults
             playbackConsentStopRevision = 17
         }
         val restored = HomeViewModel(saved)

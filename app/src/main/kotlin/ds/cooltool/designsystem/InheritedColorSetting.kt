@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 
 /**
  * A per-sensor color: the swatch shows the override or the inherited default; the Reset
- * icon button returns the sensor to the default (set in Sensors › General).
+ * icon button returns the sensor to the default (set in Sensors › Defaults).
  */
 @Composable
 fun SensorColorSetting(

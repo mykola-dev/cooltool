@@ -637,7 +637,7 @@ class MainActivity : ComponentActivity() {
                                         graph.appearanceEditor.cancel()
                                         graph.samplingEditor.cancel()
                                         model.sensorMetric = null
-                                        model.requestedSensorsPage = SensorsPage.General
+                                        model.requestedSensorsPage = SensorsPage.Defaults
                                     }
                                 },
                                 previewCustom = { sensor ->
