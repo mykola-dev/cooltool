@@ -93,7 +93,9 @@ side by side from left to right; each draws its own source in its own color.
 - **History** draws fixed-width sticks in sample order with exactly one physical
   pixel between slots, newest at the right of its lane, up to 8192 slots,
   clipped at the edge. There is no time expiry or adaptive squeezing. Missing
-  samples leave gaps; signed values use the zero baseline. **Chart update
+  samples leave gaps; signed values use the zero baseline. In Percent units,
+  bars grow from the bottom (0%) to the top (100%), including signal and
+  temperature sensors whose native ranges contain negative values. **Chart update
   interval** sets how often every history lane adds a slot (it holds the current
   reading), independently of sampling. A sensor that leaves the chart releases
   its history; switching a sensor off removes its lane.

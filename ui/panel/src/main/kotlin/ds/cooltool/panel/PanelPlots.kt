@@ -158,6 +158,8 @@ private fun HistoryChart(
 ) {
     val chartRange = remember(snapshot, metric, appearance) { snapshot.rangeFor(metric, appearance) }
     val chartHistory = remember(snapshot, metric) { snapshot.historyFor(metric) }
+    val percent = appearance.displayUnits[metric] == DisplayUnit.Percent ||
+        appearance.registry[metric].unit == MetricUnit.Percent
     val method by remember(snapshot, metric) { snapshot.methodFor(metric) }
     val words = readingWords()
     val description = stringResource(R.string.chart_description,
@@ -167,7 +169,7 @@ private fun HistoryChart(
         val history = chartHistory.value
         if (history.isEmpty()) return@Canvas
         val gradient = plotGradient(color, size.height)
-        visibleHistorySticks(history, range, size.width, appearance.chartBarWidthDp.dp.toPx()).forEach { stick ->
+        visibleHistorySticks(history, range, size.width, appearance.chartBarWidthDp.dp.toPx(), percent).forEach { stick ->
             val bar = stick.bar
             val x = stick.centerX
             drawLine(
@@ -177,7 +179,7 @@ private fun HistoryChart(
                 strokeWidth = stick.width,
             )
         }
-        if (range.minimum < 0 && range.maximum > 0) {
+        if (!percent && range.minimum < 0 && range.maximum > 0) {
             val y = (1 - range.fraction(0.0)).toFloat() * size.height
             drawLine(color, Offset(0f, y), Offset(size.width, y), 1.dp.toPx())
         }

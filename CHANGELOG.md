@@ -2,6 +2,7 @@
 
 ## 0.2.0
 
+- Percent charts always fill upward.
 - Multi-chart: up to four chart lanes side by side, each with its own source, color and width.
 - Chart gap setting.
 - Tap a selected chart card again to open its sensor settings.

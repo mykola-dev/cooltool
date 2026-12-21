@@ -4,6 +4,44 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HistoryBarsTest {
+    @Test fun wifiPercentBarsGrowUpAndSwitchBackToNativeDbmWithoutChangingHistory() {
+        val range = PlotRange(-100.0, -30.0)
+        val history = listOf(ChartPoint(0, -100.0), ChartPoint(1, -65.0), ChartPoint(2, null),
+            ChartPoint(3, -30.0))
+        val bars = visibleHistorySticks(history, range, 100f, 4f, percent = true).map { it.bar }
+        assertEquals(listOf(HistoryBar(3, 0.0, 0.0), HistoryBar(2, .5, 0.0), HistoryBar(0, 1.0, 0.0)), bars)
+        val native = visibleHistorySticks(history, range, 100f, 4f).map { it.bar }
+        assertEquals(bars.map { it.value }, native.map { it.value })
+        assertTrue(native.all { it.baseline == 1.0 })
+    }
+
+    @Test fun everyBuiltInPercentChoiceUsesTheSameBottomToTopGeometry() {
+        val readings = mapOf(PanelMetric.MemoryTotal to MetricSample.number(8192.0, 0),
+            PanelMetric.StorageTotal to MetricSample.number(65536.0, 0))
+        val metrics = PanelMetric.entries.filter { DisplayUnit.Percent in displayUnitOptions(it) ||
+            MetricCatalog[it].unit == MetricUnit.Percent }
+        assertTrue(PanelMetric.WifiSignal in metrics && PanelMetric.CellSignal in metrics)
+        metrics.forEach { metric ->
+            val range = requireNotNull(plotRange(metric, readings, PanelAppearance())) { metric.toString() }
+            val history = listOf(range.minimum, (range.minimum + range.maximum) / 2, range.maximum)
+                .mapIndexed { i, value -> ChartPoint(i.toLong(), value) }
+            val bars = visibleHistorySticks(history, range, 100f, 4f, percent = true).map { it.bar }
+            listOf(0.0, .5, 1.0).zip(bars).forEach { (expected, bar) ->
+                assertEquals(metric.toString(), expected, bar.value, 1e-12)
+            }
+            assertTrue(metric.toString(), bars.all { it.baseline == 0.0 })
+        }
+    }
+
+    @Test fun percentWithCustomSignedOrPositiveBoundsClampsGeometryAndKeepsMissingSlots() {
+        listOf(PlotRange(-80.0, -20.0), PlotRange(-20.0, 80.0), PlotRange(3.5, 4.2)).forEach { range ->
+            val history = listOf(ChartPoint(0, range.minimum - 10), ChartPoint(1, Double.NaN),
+                ChartPoint(2, null), ChartPoint(3, range.maximum + 10))
+            val bars = visibleHistorySticks(history, range, 100f, 4f, percent = true).map { it.bar }
+            assertEquals(listOf(HistoryBar(3, 0.0, 0.0), HistoryBar(0, 1.0, 0.0)), bars)
+        }
+    }
+
     @Test fun clippingBeforeNormalizationPreservesAllVisibleSlotsAndGaps() {
         val history = List(MAX_CHART_HISTORY_SAMPLES) { i ->
             ChartPoint(i.toLong(), if (i % 7 == 0) null else (i % 13 - 6).toDouble())
