@@ -132,6 +132,8 @@ fun Vernier(
     onValueChangeFinished: (() -> Unit)? = null,
     /** Replaces the computed range caption (and shows it), for wheels over non-numeric detents. */
     rangeLabel: String? = null,
+    /** Replaces the formatted [default] beside Reset, for a detent whose own text says more than its value. */
+    resetText: String? = null,
     /** Leading glyph in the title color, vertically centred against the title block. */
     icon: CockpitIcon? = null,
 ) {
@@ -253,6 +255,7 @@ fun Vernier(
         job = scope.launch { settle(range.clamp(physics.quantize(target)), hit) }
     }
 
+    val defaultText = resetText?.let(::compactVernierUnits) ?: default?.let(format)
     val reset = default?.let { d -> { setValue(d) } }
     val resetEnabled = enabled && default != null && emitted != default
 
@@ -277,14 +280,14 @@ fun Vernier(
                 CtText(title, type.body)
                 if (showRange || rangeLabel != null) CtText(rangeText, type.dataSmall, color = c.fg3)
             }
-            if (default != null) ResetAction(format(default), resetEnabled, title) { reset?.invoke() }
+            if (defaultText != null) ResetAction(defaultText, resetEnabled, title) { reset?.invoke() }
         }
 
         val focus = remember { MutableInteractionSource() }
         val focused by focus.collectIsFocusedAsState()
         val increase = stringResource(R.string.increase)
         val decrease = stringResource(R.string.decrease)
-        val resetTo = default?.let { stringResource(R.string.reset_to, format(it)) }
+        val resetTo = defaultText?.let { stringResource(R.string.reset_to, it) }
         val bodyShape = CockpitShapes.regular
         Box(
             Modifier.fillMaxWidth().height(72.dp)

@@ -34,8 +34,8 @@ and scheduling are independent of rendering.
   deadline.
 - The sensor master switch gates every source. A switched-off sensor is never read.
 - Each sensor has an interval: Global (the profile's global interval, default
-  2 s), Recommended, or its own value between 250 ms and 10 minutes, within the
-  sensor's minimum. Sensors that run a program through Shell Link share the
+  2 s), Recommended, or its own value between 250 ms and 10 minutes (1 hour for
+  HTTP and Home Assistant), within the sensor's minimum. Sensors that run a program through Shell Link share the
   Process run interval instead (default 10 s, minimum 5 s).
 - Event-driven sources (battery broadcast, signal, connectivity callbacks, GNSS,
   ambient temperature, notifications) publish when the world changes.

@@ -13,6 +13,9 @@ class IntervalStopsTest {
         assertTrue(stops.all { it in 250L..600_000L })
         assertEquals(stops, intervalStops(86_400_000))
         assertTrue(1_700L in intervalStops(1_700))
+        val network = intervalStops(60_000, 3_600_000)
+        assertEquals(stops, network.filter { it <= 600_000 })
+        assertEquals(3_600_000L, network.last())
         assertEquals(stops.sorted(), stops)
         assertEquals(stops.size, intervalStops(2_000).distinct().size)
     }

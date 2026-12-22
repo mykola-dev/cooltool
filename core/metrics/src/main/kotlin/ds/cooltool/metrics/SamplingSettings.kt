@@ -2,8 +2,11 @@ package ds.cooltool.metrics
 
 import kotlinx.coroutines.flow.Flow
 
-/** The longest configurable refresh interval, 10 minutes. */
+/** The longest configurable refresh interval, 10 minutes; see [MaxNetworkIntervalMillis] for network sensors. */
 const val MaxIntervalMillis = 600_000L
+
+/** The longest interval of a sensor read over the network (HTTP, Home Assistant), 1 hour. */
+const val MaxNetworkIntervalMillis = 3_600_000L
 
 /** The shortest Process run interval, 5 s: each run starts a system program. */
 const val MinProcessMillis = 5_000L
@@ -15,7 +18,7 @@ sealed interface RefreshRate {
     data object Global : RefreshRate
     data object Recommended : RefreshRate
     data class Custom(val millis: Long) : RefreshRate {
-        init { require(millis in 250..MaxIntervalMillis) }
+        init { require(millis in 250..MaxNetworkIntervalMillis) }
     }
 }
 
@@ -60,7 +63,8 @@ data class SamplingSettings(
                 metric == PanelMetric.CpuSystem -> maxOf(MetricCatalog[metric].minimumMillis, cpuMethod.minimumMillis)
                 else -> registry[metric].minimumMillis
             },
-        )
+        // A long interval kept from a network source does not outlive a switch to a local one.
+        ).coerceAtMost(if (metric in registry) registry[metric].maximumMillis else MaxIntervalMillis)
 }
 
 /** The clock's pattern when a profile has none: 24-hour time with seconds. */

@@ -49,8 +49,6 @@ data class CustomSensor(
             else -> 5_000
         },
         when {
-            homeAssistant -> 1_000
-            http -> 10_000
             recipe?.sourceKind == CustomSourceKind.Document -> 5_000
             recipe?.sourceKind == CustomSourceKind.Derived -> 250
             recipe != null -> 1_000

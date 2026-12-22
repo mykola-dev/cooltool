@@ -162,7 +162,7 @@ private fun ProcessIntervalBox(openGeneral: () -> Unit, enabled: Boolean) {
 
 /**
  * One wheel: detent 0 follows the global interval and is the default; the rest are the sensor's own.
- * An independent sensor (Http) has no such detent and no stop below its minimum.
+ * An independent sensor (HTTP, Home Assistant) has no such detent and no stop below its minimum.
  */
 @Composable
 private fun SensorIntervalControls(
@@ -172,9 +172,9 @@ private fun SensorIntervalControls(
     val independent = registry[metric].independent
     val global = !independent && draft.selection(metric) == RefreshRate.Global
     val recommended = draft.copy(overrides = draft.overrides - metric).requestedMillis(metric, registry)
-    IntervalVernier(stringResource(R.string.update_interval), if (global) null else draft.requestedMillis(metric, registry), enabled,
+    IntervalVernier(stringResource(R.string.update_interval), if (global) null else draft.requestedMillis(metric, registry).coerceAtMost(registry[metric].maximumMillis), enabled,
         default = recommended, global = !independent, globalMillis = draft.globalMillis,
-        minimum = if (independent) registry[metric].minimumMillis else 0,
+        minimum = if (independent) registry[metric].minimumMillis else 0, maximum = registry[metric].maximumMillis,
         icon = ds.cooltool.cockpit.icon.CockpitIcon.Time) {
         change(draft.copy(overrides = if (it == null) draft.overrides - metric else draft.overrides + (metric to RefreshRate.Custom(it))))
     }
@@ -227,17 +227,18 @@ internal fun IntervalVernier(
  * only seeds the detents around the sensor's recommended cadence.
  */
 @Composable
-private fun IntervalVernier(
+internal fun IntervalVernier(
     title: String, millis: Long?, enabled: Boolean, default: Long?, global: Boolean, globalMillis: Long?,
-    icon: ds.cooltool.cockpit.icon.CockpitIcon? = null, minimum: Long = 0, help: String? = null, select: (Long?) -> Unit,
+    icon: ds.cooltool.cockpit.icon.CockpitIcon? = null, minimum: Long = 0, maximum: Long = MaxIntervalMillis,
+    help: String? = null, select: (Long?) -> Unit,
 ) {
-    val stops: List<Long?> = remember(millis, default, global, minimum) {
+    val stops: List<Long?> = remember(millis, default, global, minimum, maximum) {
         (if (global) listOf(null) else emptyList()) +
-            (intervalStops((millis ?: default ?: 1_000).coerceAtLeast(minimum)) +
-                listOfNotNull(default).flatMap(::intervalStops)).filter { it >= minimum }.distinct().sorted()
+            (intervalStops((millis ?: default ?: 1_000).coerceAtLeast(minimum), maximum) +
+                listOfNotNull(default).flatMap { intervalStops(it, maximum) }).filter { it >= minimum }.distinct().sorted()
     }
     var index by remember(stops) {
-        mutableStateOf(if (millis == null) 0 else stops.indexOf(millis.coerceIn(250, MaxIntervalMillis)).coerceAtLeast(0))
+        mutableStateOf(if (millis == null) 0 else stops.indexOf(millis.coerceIn(250, maximum)).coerceAtLeast(0))
     }
     val resetIndex = if (global) 0 else default?.let { stops.indexOf(it).takeIf { i -> i >= 0 } }
     val globalText = stringResource(R.string.value_global)
@@ -249,6 +250,7 @@ private fun IntervalVernier(
         formatter = { stops[it.roundToInt().coerceIn(0, stops.lastIndex)]?.let(::formatInterval)
             ?: globalMillis?.let { g -> globalNumber.format(formatInterval(g)) } ?: globalText },
         rangeLabel = stops.filterNotNull().let { "${formatInterval(it.first())} – ${formatInterval(it.last())}" },
+        resetText = globalMillis?.takeIf { global }?.let(::formatInterval),
         enabled = enabled, pxPerStep = 24.dp, icon = icon, help = help,
         onValueChangeFinished = { if (stops[index] != millis) select(stops[index]) },
     )

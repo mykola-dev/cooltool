@@ -612,7 +612,7 @@ object ProfileCodec {
                 rates[metric] = when (row.text("refresh")) {
                     "global" -> RefreshRate.Global
                     "recommended" -> RefreshRate.Recommended
-                    "custom" -> RefreshRate.Custom(row.interval("millis"))
+                    "custom" -> RefreshRate.Custom(row.interval("millis", maximum = MaxNetworkIntervalMillis))
                     else -> error("Unknown refresh mode.")
                 }
             }
@@ -766,8 +766,8 @@ object ProfileCodec {
     private fun JsonObject.array(key: String) = getValue(key).jsonArray
     private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.also { require(it.isString) }.content
     private fun JsonObject.number(key: String) = getValue(key).jsonPrimitive.also { require(!it.isString) }.long
-    private fun JsonObject.interval(key: String, minimum: Long = 250): Long =
-        number(key).also { require(it in minimum..MaxIntervalMillis) }
+    private fun JsonObject.interval(key: String, minimum: Long = 250, maximum: Long = MaxIntervalMillis): Long =
+        number(key).also { require(it in minimum..maximum) }
     private fun JsonObject.range() = PlotRange(finite("min"), finite("max"))
 
     /** `{"below": x, "above": y}`; a missing threshold is Off, so `{}` turns every alert off. */

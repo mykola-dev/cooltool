@@ -193,6 +193,7 @@ private fun SensorGaugeWidth(draft: PanelAppearance, metric: PanelMetric, enable
         // Same one-decimal half-step text as the panel's Gauge width.
         formatter = { v -> if (v == 0f) globalNumber.format("${"%.1f".format(global)}dp") else "${"%.1f".format(v)}dp" },
         rangeLabel = "${GaugeWidthRange.first} – ${GaugeWidthRange.last}dp",
+        resetText = "${"%.1f".format(global)}dp",
         icon = CockpitIcon.Width,
         onValueChangeFinished = {
             if (preview != stored) change(draft.copy(gaugeWidths =

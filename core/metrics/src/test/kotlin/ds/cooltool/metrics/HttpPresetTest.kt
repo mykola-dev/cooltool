@@ -58,12 +58,13 @@ class HttpPresetTest {
         assertTrue(CustomPresets.of("kyiv-temperature") === preset)
     }
 
-    @Test fun anHttpSensorRefreshesOnItsOwnAndNeverFasterThanTenSeconds() {
+    @Test fun anHttpSensorRefreshesOnItsOwnBetweenOneSecondAndAnHour() {
         val sensor = CustomPresets.KyivTemperature.sensor()
         val registry = SensorRegistry(listOf(sensor))
         val descriptor = registry[sensor.id]
         assertEquals(60_000L, descriptor.recommendedMillis)
-        assertEquals(10_000L, descriptor.minimumMillis)
+        assertEquals(1_000L, descriptor.minimumMillis)
+        assertEquals(3_600_000L, descriptor.maximumMillis)
         assertTrue(descriptor.independent)
         val global = SamplingSettings(globalMillis = 1_000)
         // Global (the old default) reads as 60 s for it, the other custom sensors follow the global interval.
@@ -71,28 +72,33 @@ class HttpPresetTest {
         assertEquals(60_000L, global.effectiveMillis(sensor.id, registry))
         assertEquals(60_000L, global.copy(overrides = mapOf(sensor.id to RefreshRate.Global)).effectiveMillis(sensor.id, registry))
         assertEquals(60_000L, global.copy(overrides = mapOf(sensor.id to RefreshRate.Recommended)).effectiveMillis(sensor.id, registry))
-        assertEquals(10_000L, global.copy(overrides = mapOf(sensor.id to RefreshRate.Custom(250))).effectiveMillis(sensor.id, registry))
+        assertEquals(1_000L, global.copy(overrides = mapOf(sensor.id to RefreshRate.Custom(250))).effectiveMillis(sensor.id, registry))
         assertEquals(600_000L, global.copy(overrides = mapOf(sensor.id to RefreshRate.Custom(600_000))).effectiveMillis(sensor.id, registry))
         assertEquals(MaxIntervalMillis, global.copy(overrides = mapOf(sensor.id to RefreshRate.Custom(MaxIntervalMillis))).effectiveMillis(sensor.id, registry))
+        val hourly = global.copy(overrides = mapOf(sensor.id to RefreshRate.Custom(MaxNetworkIntervalMillis)))
+        assertEquals(3_600_000L, hourly.effectiveMillis(sensor.id, registry))
         val file = CustomPresets.SwapFree.sensor()
         val fileRegistry = SensorRegistry(listOf(file))
         assertFalse(fileRegistry[file.id].independent)
         assertEquals(1_000L, global.effectiveMillis(file.id, fileRegistry))
+        // The same sensor switched to a local source falls back to the local maximum.
+        val local = SensorRegistry(listOf(file.copy(id = sensor.id)))
+        assertEquals(MaxIntervalMillis, hourly.effectiveMillis(sensor.id, local))
     }
 
-    @Test fun refreshIntervalsStopAtTenMinutes() {
+    @Test fun refreshIntervalsStopAtTenMinutesAndNetworkOnesAtAnHour() {
         assertEquals(600_000L, MaxIntervalMillis)
         RefreshRate.Custom(600_000)
         SamplingSettings(globalMillis = 600_000)
-        assertThrows(IllegalArgumentException::class.java) { RefreshRate.Custom(600_001) }
+        assertThrows(IllegalArgumentException::class.java) { RefreshRate.Custom(3_600_001) }
         assertThrows(IllegalArgumentException::class.java) { SamplingSettings(globalMillis = 600_001) }
         // The capped interval survives the local store.
         val sensor = PanelMetric.Clock
         val content = ProfileContent(PanelAppearance.fresh(),
-            SamplingSettings(overrides = mapOf(sensor to RefreshRate.Custom(600_000))))
+            SamplingSettings(overrides = mapOf(sensor to RefreshRate.Custom(3_600_000))))
         val collection = ProfileCollection("one", listOf(PanelProfile("one", "One", content = content)))
         val encoded = ProfileCodec.encodeCollection(collection)
-        assertEquals(RefreshRate.Custom(600_000), ProfileCodec.decodeCollection(encoded).active.content.sampling.selection(sensor))
+        assertEquals(RefreshRate.Custom(3_600_000), ProfileCodec.decodeCollection(encoded).active.content.sampling.selection(sensor))
         assertEquals(collection, ProfileCodec.decodeCollection(encoded))
     }
 

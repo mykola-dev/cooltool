@@ -21,6 +21,7 @@ internal fun ChartOpacityControl(draft: PanelAppearance, source: ChartSource, en
     Vernier(value, { value = it }, stringResource(R.string.chart_opacity), range = VernierRange(0f, 100f),
         step = 5f, default = 0f, enabled = enabled, icon = CockpitIcon.Opacity,
         formatter = { if (it == 0f) global.format("${draft.chartOpacityPercent}%") else "${it.roundToInt()}%" },
+        rangeLabel = "5 – 100%", resetText = "${draft.chartOpacityPercent}%",
         onValueChangeFinished = {
             if (value != stored) change(draft.withChartSettings(source,
                 setting.copy(opacityPercent = value.roundToInt().takeIf { it > 0 })))
@@ -81,6 +82,7 @@ internal fun SensorChartLook(draft: PanelAppearance, metric: PanelMetric, enable
     Vernier(width, { width = it }, stringResource(R.string.chart_bar_width), range = VernierRange(0f, 12f),
         step = .5f, default = 0f, enabled = enabled, icon = CockpitIcon.Width,
         formatter = { if (it == 0f) global.format("${draft.chartBarWidthDp}dp") else "${it}dp" },
+        rangeLabel = "0.5 – 12dp", resetText = "${draft.chartBarWidthDp}dp",
         onValueChangeFinished = {
             if (width != storedWidth) change(draft.withChartSettings(source, setting.copy(barWidthDp = width.takeIf { it > 0f })))
         })
@@ -96,18 +98,10 @@ internal fun SensorChartTiming(draft: PanelAppearance, metric: PanelMetric, enab
         EqualizerControls(draft, enabled, change, general = false)
         return
     }
-    val stops = (listOf(250L, 500L, 1_000L, 2_000L, 5_000L, 10_000L, 30_000L, 60_000L) +
-        listOfNotNull(setting.intervalMillis)).distinct().sorted()
-    val stored = setting.intervalMillis?.let { stops.indexOf(it) + 1 } ?: 0
-    var value by remember(stored, stops) { mutableIntStateOf(stored) }
-    val global = stringResource(R.string.value_global_number)
-    fun label(millis: Long) = if (millis < 1000) "$millis ms" else "${millis / 1000.0} s"
-    Vernier(value.toFloat(), { value = it.roundToInt().coerceIn(0, stops.size) }, stringResource(R.string.chart_update_interval),
-        range = VernierRange(0f, stops.size.toFloat()), default = 0f, enabled = enabled, pxPerStep = 20.dp,
-        formatter = { v -> v.roundToInt().let { if (it == 0) global.format(label(draft.chartMillis)) else label(stops[it - 1]) } },
-        icon = CockpitIcon.Time, onValueChangeFinished = {
-            if (value != stored) change(draft.withChartSettings(source, setting.copy(intervalMillis = stops.getOrNull(value - 1))))
-        })
+    IntervalVernier(stringResource(R.string.chart_update_interval), setting.intervalMillis, enabled, default = null,
+        global = true, globalMillis = draft.chartMillis, icon = CockpitIcon.Time) {
+        change(draft.withChartSettings(source, setting.copy(intervalMillis = it)))
+    }
     LocalChartPanelSpace.current?.takeIf { it.panelWidthPx > 0 }?.let { geometry ->
         val lane = draft.charts.getOrNull(index)
         if (lane != null) {

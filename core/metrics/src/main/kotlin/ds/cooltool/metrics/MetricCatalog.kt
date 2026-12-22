@@ -34,6 +34,8 @@ data class MetricDescriptor(
      * [SamplingSettings.processMillis] interval; file reads through Shell Link are not members.
      */
     val runsPrograms: Boolean = false,
+    /** The longest interval this sensor can use. */
+    val maximumMillis: Long = if (independent) MaxNetworkIntervalMillis else MaxIntervalMillis,
 )
 
 /** Stable IDs are stored, never ordinal indices. No Android or renderer dependencies. */
