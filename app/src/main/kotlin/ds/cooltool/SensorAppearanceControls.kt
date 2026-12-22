@@ -6,7 +6,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -30,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import ds.cooltool.panel.panelIcon
 import ds.cooltool.panel.sensorIcon
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 /** Already scoped to one stable ID; never a second sensor dropdown. */
@@ -61,15 +65,22 @@ internal fun SensorAppearanceControls(
     val pages = SensorDetailPage.entries
     val pager = key(metric) { rememberPagerState(pages.indexOf(initialPage)) { pages.size } }
     val scope = rememberCoroutineScope()
+    // Hidden tabs stay composed, so leaving one ends its text edit (and saves it) by dropping focus.
+    val focusManager = LocalFocusManager.current
+    if (!ds.cooltool.cockpit.theme.isTelevision) LaunchedEffect(pager) {
+        snapshotFlow { pager.currentPage }.drop(1).collect { focusManager.clearFocus() }
+    }
     Column(Modifier.fillMaxSize()) {
     ds.cooltool.cockpit.component.CtTabs(pages.map { stringResource(it.title) }, pager.currentPage,
         onSelect = { scope.launch { pager.animateScrollToPage(it) } },
         modifier = Modifier.cockpitTabBar(), enabled = editable,
         inkPosition = { pager.currentPage + pager.currentPageOffsetFraction })
-    HorizontalPager(pager, Modifier.weight(1f), userScrollEnabled = editable) { index ->
+    HorizontalPager(pager, Modifier.weight(1f), beyondViewportPageCount = preloadedPages(pager),
+        userScrollEnabled = editable) { index ->
     val page = pages[index]
     val scroll = rememberScrollState()
-    CompositionLocalProvider(ds.cooltool.custom.LocalSettingsScroll provides scroll) {
+    CompositionLocalProvider(ds.cooltool.custom.LocalSettingsScroll provides scroll,
+        ds.cooltool.custom.LocalSettingsPageShown provides (pager.currentPage == index)) {
     ds.cooltool.cockpit.component.CtSettingsColumn(
         Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = LocalBottomBarInset.current),
         spacing = 12.dp, obscuredBottom = LocalBottomBarInset.current,

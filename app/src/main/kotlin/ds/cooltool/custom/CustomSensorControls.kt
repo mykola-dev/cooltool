@@ -322,7 +322,9 @@ private fun SourcePreview(sensor: CustomSensor, preview: suspend (CustomSensor) 
     var result by remember(sensor.id) { mutableStateOf<CustomPreview?>(null) }
     var requested by remember(sensor.id) { mutableStateOf<CustomSensor?>(null) }
     val identity = sensor.readIdentity()
-    LaunchedEffect(identity) {
+    val shown = LocalSettingsPageShown.current
+    LaunchedEffect(identity, shown) {
+        if (!shown) return@LaunchedEffect
         delay(400)
         requested = sensor
     }

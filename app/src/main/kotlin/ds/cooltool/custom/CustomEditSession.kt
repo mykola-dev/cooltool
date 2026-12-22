@@ -1,5 +1,6 @@
 package ds.cooltool.custom
 
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -20,3 +21,6 @@ internal val LocalCustomEdits = staticCompositionLocalOf { CustomEditSession() }
 
 /** The scroll state of the open settings page, for controls that keep themselves in place while content above changes. */
 internal val LocalSettingsScroll = staticCompositionLocalOf<androidx.compose.foundation.ScrollState?> { null }
+
+/** False in a tab composed ahead of time but not shown yet: it must not start one-shot source reads. */
+internal val LocalSettingsPageShown = compositionLocalOf { true }

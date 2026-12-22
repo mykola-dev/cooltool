@@ -49,7 +49,7 @@ TV safe margins. The application declares an optional Leanback feature, an
 optional touchscreen, a TV launcher category and a vector banner. Banner text
 is outlined from the already bundled OFL Chakra Petch Bold font.
 Page content scrolls behind the bottom bar and its cradle as on phones; bringing
-a focused control into view keeps it above the bar instead. Panel pages are not
+a focused control into view keeps it above the bar instead. Panel pages and sensor detail tabs are not
 composed beyond the visible one on TV, so focus search cannot enter a hidden page.
 
 ## Overlay behavior
