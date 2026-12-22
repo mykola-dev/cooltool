@@ -615,7 +615,6 @@ class MainActivity : ComponentActivity() {
                         Column(Modifier.padding(top = insets.calculateTopPadding()).then(screen).fillMaxSize()) {
                         model.sensorMetric?.let { metric ->
                             CompositionLocalProvider(LocalBottomBarInset provides insets.calculateBottomPadding(),
-                                ds.cooltool.custom.LocalSettingsScroll provides scrollState,
                                 LocalEqualizerFrames provides graph.panelControl.equalizer, LocalEqualizerAccess provides ::requestEqualizerAudio,
                                 LocalPlaybackProjection provides (projectionActive || model.pendingPlaybackConsent != null),
                                 LocalPlaybackProjectionRequest provides ::requestPlaybackSharing,

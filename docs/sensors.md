@@ -15,7 +15,8 @@ Plot-only controls are omitted for text sensors. Sensor-list entries open
 Sensor; Layout label, gauge and chart cards open Appearance. Returning to Layout
 preserves its card selection and scroll. Audio uses the same details structure;
 see [Audio and spectrum](panel.md#equalizer). Detail tabs use the same
-full-width fixed tab strip as the main screens; only their content scrolls.
+full-width fixed tab strip as the main screens and switch by tap or swipe; only
+their content scrolls.
 
 Sensors opens on the sensor list; the second tab, **Sensors › Defaults**, holds global sampling controls and the global chart update
 interval. The chart interval adds history slots independently of sampling;

@@ -5,7 +5,11 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import ds.cooltool.cockpit.component.CtIconButton
 import ds.cooltool.cockpit.component.CtIconDropdown
 import ds.cooltool.cockpit.component.CtSegment
@@ -26,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import ds.cooltool.panel.panelIcon
 import ds.cooltool.panel.sensorIcon
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /** Already scoped to one stable ID; never a second sensor dropdown. */
 @Composable
@@ -54,21 +59,22 @@ internal fun SensorAppearanceControls(
     val on = metric !in draft.disabledMetrics
     val plot = supportsPlot(metric, draft.registry)
     val pages = SensorDetailPage.entries
-    var page by rememberSaveable(metric) { mutableStateOf(initialPage) }
+    val pager = key(metric) { rememberPagerState(pages.indexOf(initialPage)) { pages.size } }
+    val scope = rememberCoroutineScope()
     Column(Modifier.fillMaxSize()) {
-    ds.cooltool.cockpit.component.CtTabs(pages.map { stringResource(it.title) }, pages.indexOf(page), { page = pages[it] },
-        modifier = Modifier.cockpitTabBar(), enabled = editable)
-    val scroll = ds.cooltool.custom.LocalSettingsScroll.current ?: rememberScrollState()
-    // Each tab starts at its top; the first composition keeps a restored position.
-    var shownPage by rememberSaveable(metric) { mutableStateOf(page) }
-    androidx.compose.runtime.LaunchedEffect(page) { if (page != shownPage) { shownPage = page; scroll.scrollTo(0) } }
+    ds.cooltool.cockpit.component.CtTabs(pages.map { stringResource(it.title) }, pager.currentPage,
+        onSelect = { scope.launch { pager.animateScrollToPage(it) } },
+        modifier = Modifier.cockpitTabBar(), enabled = editable,
+        inkPosition = { pager.currentPage + pager.currentPageOffsetFraction })
+    HorizontalPager(pager, Modifier.weight(1f), userScrollEnabled = editable) { index ->
+    val page = pages[index]
+    val scroll = rememberScrollState()
+    CompositionLocalProvider(ds.cooltool.custom.LocalSettingsScroll provides scroll) {
     ds.cooltool.cockpit.component.CtSettingsColumn(
-        Modifier.weight(1f).fillMaxWidth().verticalScroll(scroll).padding(bottom = LocalBottomBarInset.current),
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(bottom = LocalBottomBarInset.current),
         spacing = 12.dp, obscuredBottom = LocalBottomBarInset.current,
     ) {
     status()
-    val tabState = rememberSaveableStateHolder()
-    tabState.SaveableStateProvider(page.name) {
     if (page == SensorDetailPage.Sensor) {
     AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable) {
         editor.change(draft.withSensorEnabled(metric, it))
@@ -150,12 +156,13 @@ internal fun SensorAppearanceControls(
         it()
     }
     }
-    }
     if (state.error == AppearanceError.Save) {
         ds.cooltool.cockpit.component.CtErrorBox(stringResource(R.string.appearance_not_saved), stringResource(R.string.action_retry), editor::apply, actionEnabled = !state.saving)
     }
     if (state.error == AppearanceError.Conflict) {
         ds.cooltool.cockpit.component.CtErrorBox(stringResource(R.string.profile_changed_elsewhere), stringResource(R.string.action_reload_profile), editor::reloadSaved, actionEnabled = !state.saving)
+    }
+    }
     }
     }
     }
