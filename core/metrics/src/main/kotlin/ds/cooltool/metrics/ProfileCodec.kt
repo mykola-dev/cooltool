@@ -9,7 +9,7 @@ class ProfileDocumentException(val problem: Problem) : IllegalArgumentException(
 /**
  * The JSON form of profiles: the local document (every profile and the custom sensor library) and
  * the portable export (one profile and the library). Writes use [CurrentVersion]; schemas 38
- * through 44 are upgraded without changing profile identities or presentation. Exports carry custom source
+ * through 45 are upgraded without changing profile identities or presentation. Exports carry custom source
  * bindings (a backup for the user's own devices); secrets kept outside profiles, such as the Home
  * Assistant token, never reach a document.
  */
@@ -18,7 +18,7 @@ object ProfileCodec {
     private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 45
+    const val CurrentVersion = 46
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
@@ -28,8 +28,33 @@ object ProfileCodec {
 
     /** Older schemas, upgraded step by step before normal strict decoding. */
     private fun upgrade(root: JsonObject): JsonObject =
-        upgradeSensorColors(upgradeAudioLevel(upgradePanelOpacity(upgradeChartOpacity(upgradeChartSettings(
-            upgradeCharts(upgradePresentation(root)))))))
+        upgradeNetworkInterval(upgradeSensorColors(upgradeAudioLevel(upgradePanelOpacity(upgradeChartOpacity(
+            upgradeChartSettings(upgradeCharts(upgradePresentation(root))))))))
+
+    /**
+     * Until schema 45 HTTP and Home Assistant sensors had no shared interval, only a fixed 60 s
+     * default that Reset stored as their own value. Those now follow the new Network interval.
+     */
+    private fun upgradeNetworkInterval(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 45L) return root
+        val kinds = setOf(CustomSourceKind.Http.name, CustomSourceKind.HomeAssistant.name)
+        val network = root.array("customSensors").map { it.jsonObject }.filter {
+            ((it["recipe"] as? JsonObject)?.get("sourceKind") as? JsonPrimitive)?.contentOrNull in kinds
+        }.map { it.text("id") }.toSet()
+        fun profile(profile: JsonObject) = JsonObject(profile + mapOf(
+            "sampling" to JsonObject(profile.obj("sampling") + ("networkMillis" to JsonPrimitive(DefaultNetworkMillis))),
+            "metrics" to JsonArray(profile.array("metrics").map { element ->
+                val row = element.jsonObject
+                if (row.text("id") in network && "millis" in row && row.number("millis") == DefaultNetworkMillis)
+                    JsonObject(row - "millis" + ("refresh" to JsonNull)) else row
+            }),
+        ))
+        return JsonObject(root.toMutableMap().also {
+            it["schemaVersion"] = JsonPrimitive(46)
+            if ("profile" in root) it["profile"] = profile(root.obj("profile"))
+            if ("profiles" in root) it["profiles"] = JsonArray(root.array("profiles").map { row -> profile(row.jsonObject) })
+        })
+    }
 
     /**
      * Until schema 44 a sensor got a random color when first placed. Sensors off the panel without
@@ -515,6 +540,7 @@ object ProfileCodec {
             val sampling = content.sampling
             put("globalMillis", sampling.globalMillis)
             put("processMillis", sampling.processMillis)
+            put("networkMillis", sampling.networkMillis)
             put("cpuPolicy", sampling.cpuPolicy)
             put("cpuMethod", sampling.cpuMethod.id)
             put("cpuShowRaw", sampling.cpuShowRaw)
@@ -755,7 +781,8 @@ object ProfileCodec {
                 sampling.bool("cpuShowRaw"),
                 requireNotNull(MemoryMethod.entries.singleOrNull { it.id == sampling.text("memoryMethod") }) { "Unknown RAM method." },
                 requireNotNull(DiskMethod.entries.singleOrNull { it.id == sampling.text("diskMethod") }) { "Unknown disk method." },
-                network, sampling.interval("processMillis", minimum = MinProcessMillis), notifications),
+                network, sampling.interval("processMillis", minimum = MinProcessMillis), notifications,
+                sampling.interval("networkMillis", minimum = MinNetworkMillis, maximum = MaxNetworkIntervalMillis)),
             PanelPositions(position("portrait"), position("landscape")),
         ))
         // Definitions are shared; row presentation belongs to this profile.

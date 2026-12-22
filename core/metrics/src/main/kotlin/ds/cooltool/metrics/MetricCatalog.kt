@@ -27,15 +27,15 @@ data class MetricDescriptor(
     val listed: Boolean = true,
     /** A text sensor whose readings carry a positive/negative state for two-color mode. */
     val twoState: Boolean = false,
-    /** Never follows the global interval: a stored Global reads as [recommendedMillis]. */
-    val independent: Boolean = false,
+    /** Read over the network: its Global is [SamplingSettings.networkMillis], not the general interval. */
+    val network: Boolean = false,
     /**
      * Every reading starts a system program through Shell Link. Such sensors share the one
      * [SamplingSettings.processMillis] interval; file reads through Shell Link are not members.
      */
     val runsPrograms: Boolean = false,
     /** The longest interval this sensor can use. */
-    val maximumMillis: Long = if (independent) MaxNetworkIntervalMillis else MaxIntervalMillis,
+    val maximumMillis: Long = if (network) MaxNetworkIntervalMillis else MaxIntervalMillis,
 )
 
 /** Stable IDs are stored, never ordinal indices. No Android or renderer dependencies. */

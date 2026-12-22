@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 45,
+    "schemaVersion": 46,
     "activeId": "cooltool",
     "customSensors": [
         {
@@ -473,6 +473,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": false,
@@ -820,8 +821,7 @@
                     "label": true,
                     "gauge": false,
                     "enabled": true,
-                    "refresh": "custom",
-                    "millis": 60000,
+                    "refresh": null,
                     "icon": "Chart"
                 },
                 {
@@ -1048,6 +1048,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": true,
@@ -1586,6 +1587,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": true,
@@ -2115,6 +2117,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": true,
@@ -2643,6 +2646,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": true,
@@ -3170,6 +3174,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": true,
@@ -3499,8 +3504,7 @@
                     "label": true,
                     "gauge": false,
                     "enabled": true,
-                    "refresh": "custom",
-                    "millis": 60000,
+                    "refresh": null,
                     "readingTemplate": "BTC: {value}",
                     "icon": "Chart"
                 },
@@ -3718,6 +3722,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy0",
                 "cpuMethod": "kernel_time",
                 "cpuShowRaw": true,
@@ -4352,6 +4357,7 @@
             "sampling": {
                 "globalMillis": 2000,
                 "processMillis": 10000,
+                "networkMillis": 60000,
                 "cpuPolicy": "policy7",
                 "cpuMethod": "load_average",
                 "cpuShowRaw": false,
@@ -4705,8 +4711,7 @@
                     "label": true,
                     "gauge": false,
                     "enabled": true,
-                    "refresh": "custom",
-                    "millis": 60000,
+                    "refresh": null,
                     "readingTemplate": "BTC: {value}",
                     "icon": "Chart"
                 },

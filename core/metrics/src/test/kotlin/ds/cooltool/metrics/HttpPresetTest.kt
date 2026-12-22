@@ -65,7 +65,7 @@ class HttpPresetTest {
         assertEquals(60_000L, descriptor.recommendedMillis)
         assertEquals(1_000L, descriptor.minimumMillis)
         assertEquals(3_600_000L, descriptor.maximumMillis)
-        assertTrue(descriptor.independent)
+        assertTrue(descriptor.network)
         val global = SamplingSettings(globalMillis = 1_000)
         // Global (the old default) reads as 60 s for it, the other custom sensors follow the global interval.
         assertEquals(60_000L, global.requestedMillis(sensor.id, registry))
@@ -79,7 +79,7 @@ class HttpPresetTest {
         assertEquals(3_600_000L, hourly.effectiveMillis(sensor.id, registry))
         val file = CustomPresets.SwapFree.sensor()
         val fileRegistry = SensorRegistry(listOf(file))
-        assertFalse(fileRegistry[file.id].independent)
+        assertFalse(fileRegistry[file.id].network)
         assertEquals(1_000L, global.effectiveMillis(file.id, fileRegistry))
         // The same sensor switched to a local source falls back to the local maximum.
         val local = SensorRegistry(listOf(file.copy(id = sensor.id)))

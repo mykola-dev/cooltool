@@ -27,7 +27,7 @@ class BitcoinPresetTest {
         }
     }
 
-    @Test fun presetSeedsWithOneMinuteCadenceOutsidePanelAndSurvivesLocalProfiles() {
+    @Test fun presetSeedsOnTheNetworkIntervalOutsidePanelAndSurvivesLocalProfiles() {
         assertEquals("bitcoin-usd", preset.key)
         val before = ProfileContent(PanelAppearance.fresh())
         val seeded = before.withCustomPresets(listOf(CustomPresets.BitcoinUsd))
@@ -35,7 +35,7 @@ class BitcoinPresetTest {
         assertEquals(CustomSourceKind.Http, sensor.recipe!!.sourceKind)
         assertEquals(CustomSourceKind.Http, sensor.binding!!.kind)
         assertEquals("https://api.kraken.com/0/public/Ticker?pair=XBTUSD", sensor.binding!!.location)
-        assertEquals(RefreshRate.Custom(60_000), seeded.sampling.selection(sensor.id))
+        assertEquals(60_000L, seeded.sampling.effectiveMillis(sensor.id, seeded.appearance.registry))
         assertFalse(sensor.id in seeded.appearance.requestedMetrics)
         assertFalse(sensor.id in seeded.appearance.disabledMetrics)
         val profile = PanelProfile("one", "One", content = seeded)

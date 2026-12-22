@@ -318,6 +318,7 @@
     <string name="update_interval">Інтервал оновлення</string>
     <string name="process_interval">Інтервал запуску процесів</string>
     <string name="process_interval_help">Для сенсорів, які запускають системні програми через Shell Link. Коротші інтервали витрачають більше заряду.</string>
+    <string name="network_interval">Мережевий інтервал</string>
     <string name="measurement_not_loaded">Не вдалося завантажити налаштування вимірювання.</string>
     <string name="measurement_not_saved">Не вдалося зберегти налаштування вимірювання. Діють попередні; ваші правки збережено тут.</string>
     <string name="reload_saved_settings">Перезавантажити збережені налаштування</string>

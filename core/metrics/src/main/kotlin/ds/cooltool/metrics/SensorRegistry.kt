@@ -45,7 +45,7 @@ data class CustomSensor(
             else -> "Custom RE2/J extraction"
         },
         "User-declared source/units; no calibration or inferred sign", when {
-            homeAssistant || http -> 60_000
+            homeAssistant || http -> DefaultNetworkMillis
             else -> 5_000
         },
         when {
@@ -54,7 +54,7 @@ data class CustomSensor(
             recipe != null -> 1_000
             else -> 250
         },
-        independent = http || homeAssistant,
+        network = http || homeAssistant,
         runsPrograms = recipe?.sourceKind == CustomSourceKind.Process,
     )
 

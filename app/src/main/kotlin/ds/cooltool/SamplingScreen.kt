@@ -162,19 +162,19 @@ private fun ProcessIntervalBox(openGeneral: () -> Unit, enabled: Boolean) {
 
 /**
  * One wheel: detent 0 follows the global interval and is the default; the rest are the sensor's own.
- * An independent sensor (HTTP, Home Assistant) has no such detent and no stop below its minimum.
+ * For HTTP and Home Assistant that is the Network interval, and no stop is below their minimum.
  */
 @Composable
 private fun SensorIntervalControls(
     draft: SamplingSettings, metric: PanelMetric, registry: SensorRegistry,
     enabled: Boolean, change: (SamplingSettings) -> Unit,
 ) {
-    val independent = registry[metric].independent
-    val global = !independent && draft.selection(metric) == RefreshRate.Global
+    val network = registry[metric].network
+    val global = draft.selection(metric) == RefreshRate.Global
     val recommended = draft.copy(overrides = draft.overrides - metric).requestedMillis(metric, registry)
     IntervalVernier(stringResource(R.string.update_interval), if (global) null else draft.requestedMillis(metric, registry).coerceAtMost(registry[metric].maximumMillis), enabled,
-        default = recommended, global = !independent, globalMillis = draft.globalMillis,
-        minimum = if (independent) registry[metric].minimumMillis else 0, maximum = registry[metric].maximumMillis,
+        default = recommended, global = true, globalMillis = draft.globalMillis(metric, registry),
+        minimum = if (network) registry[metric].minimumMillis else 0, maximum = registry[metric].maximumMillis,
         icon = ds.cooltool.cockpit.icon.CockpitIcon.Time) {
         change(draft.copy(overrides = if (it == null) draft.overrides - metric else draft.overrides + (metric to RefreshRate.Custom(it))))
     }
@@ -195,6 +195,11 @@ internal fun GlobalSamplingControls(state: SamplingEditState, editor: SamplingEd
         default = DefaultProcessMillis, minimum = MinProcessMillis, icon = ds.cooltool.cockpit.icon.CockpitIcon.Time,
         help = stringResource(R.string.process_interval_help)) {
         editor.change(draft.copy(processMillis = it))
+    }
+    IntervalVernier(stringResource(R.string.network_interval), draft.networkMillis, enabled && state.draft != null && !state.conflict,
+        default = DefaultNetworkMillis, minimum = MinNetworkMillis, maximum = MaxNetworkIntervalMillis,
+        icon = ds.cooltool.cockpit.icon.CockpitIcon.Time) {
+        editor.change(draft.copy(networkMillis = it))
     }
     SamplingSaveStatus(state, editor)
 }
@@ -217,8 +222,10 @@ private fun SamplingSaveStatus(state: SamplingEditState, editor: SamplingEditor)
 @Composable
 internal fun IntervalVernier(
     title: String, millis: Long, enabled: Boolean, default: Long? = null,
-    icon: ds.cooltool.cockpit.icon.CockpitIcon? = null, minimum: Long = 0, help: String? = null, select: (Long) -> Unit,
-) = IntervalVernier(title, millis, enabled, default, global = false, globalMillis = null, icon = icon, minimum = minimum, help = help) {
+    icon: ds.cooltool.cockpit.icon.CockpitIcon? = null, minimum: Long = 0, maximum: Long = MaxIntervalMillis,
+    help: String? = null, select: (Long) -> Unit,
+) = IntervalVernier(title, millis, enabled, default, global = false, globalMillis = null, icon = icon,
+    minimum = minimum, maximum = maximum, help = help) {
     it?.let(select)
 }
 

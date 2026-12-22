@@ -58,9 +58,10 @@ source of truth; older design diagrams include proposed modules.
 - Ordinary valid settings live-save. Preserve incomplete input and save-error
   recovery. Custom sensor edits live-save as well: an invalid field keeps the
   last valid definition running. The color chooser retains its explicit Save workflow. Do not add bulk Apply screens.
-- Profile schema 45 is current; preserve supported 38 to 39 presentation, 39 to 40
+- Profile schema 46 is current; preserve supported 38 to 39 presentation, 39 to 40
   chart-lane, 40 to 41 chart-settings/Audio, 41 to 42 chart-opacity, 42 to 43
-  panel-opacity removal, 43 to 44 Audio dBFS and 44 to 45 sensor-color migrations. Keep strict local/portable codec validation.
+  panel-opacity removal, 43 to 44 Audio dBFS, 44 to 45 sensor-color and 45 to 46 network-interval
+  migrations. Keep strict local/portable codec validation.
 - Every sensor has a fixed starting color (`SensorColors.kt`), stored once when it joins a
   profile. Placement never changes colors; a reset color stays on the global default.
 - Custom sensor definitions are one library shared by all profiles (source, recipe,

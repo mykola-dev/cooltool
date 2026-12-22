@@ -146,7 +146,7 @@ class HomeAssistantTest {
         assertEquals(sensor.binding, imported.appearance.registry.customSensors.single().binding)
         assertFalse(imported.appearance.requestedMetrics.any { it.isCustom })
         assertEquals(60_000, sensor.descriptor().recommendedMillis)
-        assertTrue(sensor.descriptor().independent)
+        assertTrue(sensor.descriptor().network)
     }
 
     @Test fun iconsFollowTheAttributeThenTheDeviceClassThenTheDomain() {

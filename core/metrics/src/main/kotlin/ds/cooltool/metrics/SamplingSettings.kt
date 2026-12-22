@@ -14,6 +14,12 @@ const val MinProcessMillis = 5_000L
 /** The Process run interval new profiles start with, 10 s. */
 const val DefaultProcessMillis = 10_000L
 
+/** The shortest interval of a network sensor, 1 s. */
+const val MinNetworkMillis = 1_000L
+
+/** The Network interval new profiles start with, 1 minute. */
+const val DefaultNetworkMillis = 60_000L
+
 sealed interface RefreshRate {
     data object Global : RefreshRate
     data object Recommended : RefreshRate
@@ -38,20 +44,26 @@ data class SamplingSettings(
     val processMillis: Long = DefaultProcessMillis,
     /** The Notifications sensor's count and filters. */
     val notifications: NotificationSettings = NotificationSettings(),
+    /** What Global means for sensors read over the network, see [MetricDescriptor.network]. */
+    val networkMillis: Long = DefaultNetworkMillis,
 ) {
     init {
         require(globalMillis in 250..MaxIntervalMillis)
         require(processMillis in MinProcessMillis..MaxIntervalMillis)
+        require(networkMillis in MinNetworkMillis..MaxNetworkIntervalMillis)
         require(cpuPolicy.matches(Regex("policy[0-9]+")))
         require(storageVolume == "internal" || storageVolume.matches(Regex("external[0-9]+")))
         require(ClockPatterns.isValid(clockPattern)) { "Invalid date/time pattern." }
     }
     fun selection(metric: PanelMetric) = overrides[metric] ?: RefreshRate.Global
+    /** The interval a sensor on Global follows: network sensors have their own. */
+    fun globalMillis(metric: PanelMetric, registry: SensorRegistry): Long =
+        if (metric in registry && registry[metric].network) networkMillis else globalMillis
     fun requestedMillis(metric: PanelMetric): Long = requestedMillis(metric, SensorRegistry.BuiltIn)
     fun requestedMillis(metric: PanelMetric, registry: SensorRegistry): Long =
         // A per-sensor interval stored for a member stays in storage but is ignored.
         if (metric in registry && registry[metric].runsPrograms) processMillis else when (val rate = selection(metric)) {
-        RefreshRate.Global -> if (metric in registry && registry[metric].independent) registry[metric].recommendedMillis else globalMillis
+        RefreshRate.Global -> globalMillis(metric, registry)
         RefreshRate.Recommended -> if (metric == PanelMetric.CpuSystem) cpuMethod.recommendedMillis else registry[metric].recommendedMillis
         is RefreshRate.Custom -> rate.millis
     }

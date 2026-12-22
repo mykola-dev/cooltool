@@ -74,7 +74,8 @@ interval. While Shell Link is stopped they show Needs Shell Link.
   (`HTTP 503`). Errors and logs never contain the URL.
 - While the URL field has focus nothing is requested; the address saves on focus
   loss or Done.
-- Interval: independent of Global, 1 s to 1 h, default 60 s.
+- Interval: 1 s to 1 h; Global follows the shared **Network interval** (Sensors ›
+  Defaults, default 1 minute), not the general one.
 
 ### Home Assistant
 
@@ -99,7 +100,8 @@ interval. While Shell Link is stopped they show Needs Shell Link.
   as Open/Closed).
 - `unavailable`, `unknown`, a missing attribute or an unexpected word is a
   failure, never a zero or a guessed state.
-- Interval: independent of Global, 1 s to 1 h, default 60 s.
+- Interval: 1 s to 1 h; Global follows the shared **Network interval** (Sensors ›
+  Defaults, default 1 minute), not the general one.
 
 ### Derived
 

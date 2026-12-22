@@ -36,7 +36,8 @@ and scheduling are independent of rendering.
 - Each sensor has an interval: Global (the profile's global interval, default
   2 s), Recommended, or its own value between 250 ms and 10 minutes (1 hour for
   HTTP and Home Assistant), within the sensor's minimum. Sensors that run a program through Shell Link share the
-  Process run interval instead (default 10 s, minimum 5 s).
+  Process run interval instead (default 10 s, minimum 5 s). For HTTP and Home
+  Assistant sensors Global is the profile's Network interval (default 1 minute).
 - Event-driven sources (battery broadcast, signal, connectivity callbacks, GNSS,
   ambient temperature, notifications) publish when the world changes.
 - Changing a source, method, binding or unit resets the sample age and history.

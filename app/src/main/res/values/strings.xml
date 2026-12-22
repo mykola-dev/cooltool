@@ -326,6 +326,7 @@
     <string name="update_interval">Update interval</string>
     <string name="process_interval">Process run interval</string>
     <string name="process_interval_help">Sensors that run system programs through Shell Link. Shorter intervals use more battery.</string>
+    <string name="network_interval">Network interval</string>
     <string name="measurement_not_loaded">Could not load measurement settings.</string>
     <string name="measurement_not_saved">Could not save measurement settings. Previous settings remain active; your edits are retained.</string>
     <string name="reload_saved_settings">Reload saved settings</string>

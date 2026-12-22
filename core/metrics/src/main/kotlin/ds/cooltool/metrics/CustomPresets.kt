@@ -18,7 +18,7 @@ data class CustomPreset(
     val range: PlotRange? = if (recipe.valueKind == CustomValueKind.Number) DefaultCustomPlotRange else null,
     /** A Cockpit icon name for the sensor's default icon; null keeps the generic gauge. */
     val icon: String? = null,
-    /** The sensor's own update interval when added; null follows the global interval. Process presets follow the Process run interval instead. */
+    /** The sensor's own update interval when added; null follows the global (or network) interval. Process presets follow the Process run interval instead. */
     val refreshMillis: Long? = null,
 ) {
     val unit get() = if (recipe.valueKind == CustomValueKind.Text) MetricUnit.Text else MetricUnit.Scalar
@@ -117,7 +117,7 @@ object CustomPresets {
             pattern = """(?s)"XXBTZUSD"\s*:\s*\{[^}]*"c"\s*:\s*\[\s*"([0-9]+)(?:\.[0-9]+)?"\s*,""",
             valueKind = CustomValueKind.Text, decimals = 0,
             steps = listOf(RecipeStep("^([0-9]+)[0-9]{3}$", "\$1k"), RecipeStep("^[0-9]{1,3}$", "0k"))),
-        icon = "Chart", refreshMillis = 60_000,
+        icon = "Chart",
     )
 
     private const val TopPattern = """(?m)^(?:\s*(?:top|toybox)[ \t]+[0-9.]+\s*\n)*\s*(\S+)[ \t]+[0-9.]+"""
