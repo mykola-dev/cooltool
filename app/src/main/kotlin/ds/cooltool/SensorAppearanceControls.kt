@@ -138,16 +138,18 @@ internal fun SensorAppearanceControls(
     }
     if (page == SensorDetailPage.Advanced) {
     measurement()
-    // Audio's capture interval, level mode and release drive its text, gauge and spectrum alike.
+    // Audio by what each setting drives: everything, then its label and gauge, then its spectrum.
     if (metric == PanelMetric.Audio) {
         SettingsSectionHeader(stringResource(R.string.measurement))
         EqualizerIntervalVernier(draft.equalizerMillis, editable) { editor.change(draft.copy(equalizerMillis = it)) }
+        SettingsSectionDivider()
+        SettingsSectionHeader(stringResource(R.string.label_and_gauge))
         AudioLevelControls(draft, editable, editor::change)
     }
     if (plot) {
         SettingsSectionDivider()
         SettingsSectionHeader(stringResource(
-            if (metric == PanelMetric.Audio) R.string.equalizer_fft_size else R.string.page_chart))
+            if (metric == PanelMetric.Audio) R.string.chart_equalizer else R.string.page_chart))
         SensorChartTiming(draft, metric, editable, editor::change)
     }
     sourceDetails?.let {

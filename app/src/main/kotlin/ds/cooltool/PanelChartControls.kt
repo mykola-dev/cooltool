@@ -28,6 +28,7 @@ import ds.cooltool.access.runtime.AccessBanner
 import ds.cooltool.cockpit.component.CtStateTone
 import ds.cooltool.cockpit.component.CtSegment
 import ds.cooltool.cockpit.component.CtSegmented
+import ds.cooltool.cockpit.component.CtSubheader
 import ds.cooltool.cockpit.icon.CockpitIcon
 import ds.cooltool.cockpit.component.CtErrorBox
 import ds.cooltool.cockpit.text.CtText
@@ -169,12 +170,13 @@ internal fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change:
     val pcm = draft.equalizerSource != EqualizerSource.Playback
     val playbackSize = remember { playbackFftSize() }
     val fftSizes = if (pcm) EqualizerFftSizes else listOfNotNull(playbackSize)
+    CtSubheader(stringResource(R.string.fft_size))
     CtSegmented(if (fftSizes.isEmpty()) listOf(CtSegment(0, stringResource(R.string.value_unavailable))) else
         fftSizes.map { CtSegment(it, if (it % 1024 == 0) "${it / 1024}K" else "$it") },
         if (alt) draft.equalizerPlaybackFftSize else if (pcm) draft.equalizerFftSize else playbackSize ?: 0,
         onSelect = { change(if (alt) draft.copy(equalizerPlaybackFftSize = it) else draft.copy(equalizerFftSize = it)) },
         contentDescription = stringResource(R.string.fft_size), enabled = enabled && pcm && !unsupported, fill = true)
-    SettingVernier(stringResource(R.string.eq_decay), draft.equalizerDecayMillis, 0..MaxSpectrumDecayMillis, enabled,
+    SettingVernier(stringResource(R.string.spectrum_decay), draft.equalizerDecayMillis, 0..MaxSpectrumDecayMillis, enabled,
         default = DefaultSpectrumDecayMillis, unit = "ms", step = 50, icon = CockpitIcon.Time) { change(draft.copy(equalizerDecayMillis = it)) }
     EqualizerValueVernier(stringResource(R.string.eq_slope), draft.equalizerSlopeTenthsDb, (0..45).toList(),
         EqualizerSlopeTenthsDb, enabled, CockpitIcon.Chart, {

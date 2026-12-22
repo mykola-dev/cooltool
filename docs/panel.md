@@ -141,8 +141,9 @@ Bass is on the left.
 Audio is also a sensor entry. **Sensor** owns source/access settings, the
 Show on panel Label / Gauge / Chart, units (dBFS or %) and the scale;
 **Advanced › Measurement** holds the update interval (capture cadence for text,
-gauge and spectrum alike) and selects RMS or Peak with a separate linear release
-time (immediate attack); **Advanced › Equalizer FFT size** holds the spectrum settings. PCM backends use
+gauge and spectrum alike); **Label and gauge** selects RMS or Peak and the linear
+level decay (immediate attack); **Equalizer** holds the spectrum settings,
+including its own decay. PCM backends use
 unwindowed samples; Playback uses Android's optional
 [peak/RMS measurements](https://developer.android.com/reference/android/media/audiofx/Visualizer#MEASUREMENT_MODE_PEAK_RMS).
 Levels are dBFS (decibels relative to digital full scale), not acoustic dB SPL;

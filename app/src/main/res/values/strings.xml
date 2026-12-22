@@ -245,8 +245,9 @@
     <string name="screen_sharing_explanation">Android asks to share your screen. CoolTool captures audio only.</string>
     <string name="audio_unavailable">Audio unavailable</string>
     <string name="fft_size">FFT size</string>
-    <string name="equalizer_fft_size">Equalizer FFT size</string>
-    <string name="eq_decay">Decay</string>
+    <string name="label_and_gauge">Label and gauge</string>
+    <string name="level_decay">Level decay</string>
+    <string name="spectrum_decay">Spectrum decay</string>
     <string name="eq_slope">Slope</string>
     <string name="eq_minimum_frequency">Minimum frequency</string>
     <string name="eq_maximum_frequency">Maximum frequency</string>

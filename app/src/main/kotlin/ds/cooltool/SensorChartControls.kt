@@ -130,7 +130,7 @@ internal fun AudioLevelControls(draft: PanelAppearance, enabled: Boolean, change
     CtSegmented(AudioLevelMode.entries.map { CtSegment(it, stringResource(
         if (it == AudioLevelMode.RMS) R.string.audio_level_rms else R.string.audio_level_peak)) }, draft.audioLevelMode,
         { change(draft.copy(audioLevelMode = it)) }, stringResource(R.string.audio_level), enabled = enabled, fill = true)
-    SettingVernier(stringResource(R.string.eq_decay), draft.audioLevelDecayMillis, 0..MaxSpectrumDecayMillis, enabled,
+    SettingVernier(stringResource(R.string.level_decay), draft.audioLevelDecayMillis, 0..MaxSpectrumDecayMillis, enabled,
         default = DefaultSpectrumDecayMillis, unit = "ms", step = 50, icon = CockpitIcon.Time) {
         change(draft.copy(audioLevelDecayMillis = it))
     }

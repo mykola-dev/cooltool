@@ -238,8 +238,9 @@
     <string name="screen_sharing_explanation">Android попросить дозволу на показ екрана. CoolTool захоплює лише звук.</string>
     <string name="audio_unavailable">Звук недоступний</string>
     <string name="fft_size">Розмір FFT</string>
-    <string name="equalizer_fft_size">Розмір FFT еквалайзера</string>
-    <string name="eq_decay">Згасання</string>
+    <string name="label_and_gauge">Напис і шкала</string>
+    <string name="level_decay">Згасання рівня</string>
+    <string name="spectrum_decay">Згасання спектра</string>
     <string name="eq_slope">Нахил</string>
     <string name="eq_minimum_frequency">Мінімальна частота</string>
     <string name="eq_maximum_frequency">Максимальна частота</string>
