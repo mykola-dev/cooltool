@@ -96,11 +96,17 @@ class PanelRefinementTest {
         assertThrows(IllegalArgumentException::class.java) { original.copy(textBlockVerticalPaddingDp = 25) }
     }
 
-    @Test fun addingColorsStoresValuesOnceAndEmptyPalettePreservesProfiles() {
-        val first = original.withInitialSensorColor(a, 0x80336699L)
+    @Test fun placingASensorKeepsItsColor() {
+        val unplaced = PanelAppearance(visibleMetrics = setOf(b))
+        listOf(unplaced, unplaced.withSensorColor(a, SensorColorChannel.Color, 0x80336699L)).forEach { style ->
+            listOf(style.withVisibility(a, true), style.withGauge(a, true), style.withChartAdded(a.chartSource()))
+                .forEach { assertEquals(style.palette, it.palette) }
+        }
+    }
+
+    @Test fun sensorColorsSurviveExport() {
+        val first = original.withSensorColor(a, SensorColorChannel.Color, 0x80336699L)
         assertEquals(0x80336699L, first.staticArgb(a))
-        assertEquals(first, first.withInitialSensorColor(a, 0L))
-        assertEquals(original, original.withInitialSensorColor(a, null))
         val profile = PanelProfile("colors", "Colors", content = ProfileContent(appearance = first))
         assertEquals(first, ProfileCodec.decode(ProfileCodec.export(profile)).content.appearance)
     }

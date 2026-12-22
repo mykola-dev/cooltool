@@ -36,7 +36,7 @@ private enum class Placement { Label, Gauge, Chart }
 @Composable
 internal fun SensorPlacement(
     draft: PanelAppearance, metric: PanelMetric, plot: Boolean, enabled: Boolean,
-    change: (next: PanelAppearance, included: Boolean) -> Unit,
+    change: (PanelAppearance) -> Unit,
 ) {
     val source = metric.chartSource()
     val index = draft.charts.indexOfFirst { it.source == source }
@@ -57,10 +57,10 @@ internal fun SensorPlacement(
     CtSubheader(title)
     CtMultiSegmented(options, shown, { place, include ->
         when (place) {
-            Placement.Label -> change(draft.withVisibility(metric, include), include)
-            Placement.Gauge -> change(draft.withGauge(metric, include), include)
-            Placement.Chart -> if (!include) change(draft.withChartRemoved(index), false) else {
-                change(draft.withChartAdded(source), false)
+            Placement.Label -> change(draft.withVisibility(metric, include))
+            Placement.Gauge -> change(draft.withGauge(metric, include))
+            Placement.Chart -> if (!include) change(draft.withChartRemoved(index)) else {
+                change(draft.withChartAdded(source))
                 access?.requestFor?.invoke(metric)
             }
         }

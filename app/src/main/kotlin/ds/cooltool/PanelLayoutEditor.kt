@@ -26,7 +26,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -139,18 +138,11 @@ private fun LayoutMetricStrip(
         fontWeight = if (draft.font == PanelFont.System) MaterialTheme.typography.labelMedium.fontWeight
             else androidx.compose.ui.text.font.FontWeight.Normal,
         letterSpacing = with(density) { (letterSpacing.toPx() * columnScale.ratio).toSp() }).withPanelFace(draft)
-    val context = LocalContext.current
     val access = LocalAccess.current
     fun toggle(metric: PanelMetric, include: Boolean) {
         if (!enabled) return
-        var next = if (gauge) draft.withGauge(metric, include)
-            else draft.withVisibility(metric, include)
-        // Re-enabling a remembered card must preserve inheritance as well as explicit colors.
-        if (include && metric !in draft.visibleMetrics && metric !in draft.gauges) {
-            next = next.withInitialSensorColor(metric,
-                SwatchPalette.load(context).filter { it shr 24 == 0xFFL }.randomOrNull())
-        }
-        change(next)
+        // Placement never touches colors: a default color stays default.
+        change(if (gauge) draft.withGauge(metric, include) else draft.withVisibility(metric, include))
         // Adding a sensor to the panel asks for what it needs, like switching it on.
         if (include) access?.requestFor?.invoke(metric)
     }

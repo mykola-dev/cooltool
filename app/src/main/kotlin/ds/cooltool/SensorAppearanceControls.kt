@@ -6,7 +6,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
-import androidx.compose.ui.platform.LocalContext
 import ds.cooltool.cockpit.component.CtIconButton
 import ds.cooltool.cockpit.component.CtIconDropdown
 import ds.cooltool.cockpit.component.CtSegment
@@ -51,12 +50,6 @@ internal fun SensorAppearanceControls(
 ) {
     val draft = state.draft ?: return
     if (metric !in draft.registry) return
-    val context = LocalContext.current
-    fun initialColor(next: PanelAppearance, included: Boolean): PanelAppearance {
-        val remembered = metric in draft.gauges || metric in draft.visibleMetrics
-        if (!included || remembered) return next
-        return next.withInitialSensorColor(metric, SwatchPalette.load(context).filter { it shr 24 == 0xFFL }.randomOrNull())
-    }
     val editable = enabled && state.error != AppearanceError.Conflict && (!state.saving || editor.liveSave)
     val on = metric !in draft.disabledMetrics
     val plot = supportsPlot(metric, draft.registry)
@@ -81,7 +74,7 @@ internal fun SensorAppearanceControls(
         editor.change(draft.withSensorEnabled(metric, it))
         onEnabledChange(it)
     }
-    SensorPlacement(draft, metric, plot, editable) { next, included -> editor.change(initialColor(next, included)) }
+    SensorPlacement(draft, metric, plot, editable, editor::change)
     SettingsSectionDivider()
     source()
     if (hasAmountChoice(metric)) {

@@ -106,12 +106,6 @@ fun PanelAppearance.withSensorPalette(metric: PanelMetric, colors: SensorPalette
     return copy(palette = palette.copy(sensors = updated))
 }
 
-/** Choose once, not on render/restart. A missing palette never invents a reference. */
-fun PanelAppearance.withInitialSensorColor(metric: PanelMetric, color: Long?): PanelAppearance {
-    if (color == null || sensorColorOverride(metric, SensorColorChannel.Color) != null) return this
-    return withSensorColor(metric, SensorColorChannel.Color, color)
-}
-
 fun parseArgb(text: String): Long? {
     val hex = text.removePrefix("#")
     if (hex.length !in listOf(6, 8) || hex.any { it !in "0123456789abcdefABCDEF" }) return null
