@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -39,6 +40,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -144,6 +146,7 @@ internal fun ChartLaneCards(
     val moveLater = stringResource(R.string.move_later)
     val removeLabel = stringResource(R.string.action_delete)
     val selectLabel = stringResource(R.string.chart_select)
+    val sensorOff = stringResource(R.string.card_sensor_off)
     val sensorSettingsLabel = stringResource(R.string.tv_sensor_settings)
     val openSensor = LocalOpenSensorSettings.current
     val rule = Cockpit.colors.accent
@@ -225,10 +228,11 @@ internal fun ChartLaneCards(
                                         // A tap selects; a second tap on the selected sensor lane opens its settings.
                                         .clickable(enabled, onClickLabel = if (index == selected)
                                             sensorSettingsLabel else selectLabel, role = Role.Button) {
-                                            if (index == selected) openSensor(lane.metric ?: PanelMetric.Audio, SensorDetailPage.Appearance) else select(index)
+                                            if (index == selected) openSensor(lane.sensor, SensorDetailPage.Appearance) else select(index)
                                         }
                                         .semantics {
                                             this.selected = index == selected
+                                            if (lane.sensor in draft.disabledMetrics) stateDescription = sensorOff
                                             customActions = buildList {
                                                 if (index > 0) add(CustomAccessibilityAction(moveEarlier) {
                                                     change(draft.withChartMoved(index, index - 1)); select(index - 1); true
@@ -321,7 +325,10 @@ private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, sel
         draft.ranges[metric]?.let { it.minimum < 0 && it.maximum > 0 } ?: (metric == PanelMetric.BatteryCurrent)
     } == true
     val bars = remember(lane.source, signed) { SampleChart(lane.source, signed) }
-    Box(modifier.constructorCard().clipToBounds()) {
+    // An off sensor dims its lane like its label and gauge cards; the selection ring stays bright.
+    val off = lane.sensor in draft.disabledMetrics
+    Box(modifier) {
+        Box(Modifier.matchParentSize().alpha(if (off) .4f else 1f).constructorCard().clipToBounds()) {
         Canvas(Modifier.fillMaxSize().padding(SettingsGeometry.cardPadding)) {
             val width = draft.chartBarWidth(lane.source).dp.toPx().coerceAtLeast(1f)
             val step = width + 1f
@@ -338,6 +345,7 @@ private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, sel
         }
         BouncingOverflowText(title, c.fg, Cockpit.type.label.style.copy(fontSize = 12.sp, lineHeight = 16.sp),
             Modifier.align(Alignment.TopStart).padding(horizontal = 6.dp, vertical = 3.dp))
+        }
         if (selected) Box(Modifier.matchParentSize().drawWithContent {
             val s = 2.dp.toPx()
             drawRoundRect(c.accent, Offset(s / 2, s / 2), Size(size.width - s, size.height - s),

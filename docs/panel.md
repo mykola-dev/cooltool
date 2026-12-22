@@ -109,7 +109,8 @@ side by side from left to right; each draws its own source in its own color.
   alone shows approximate visible duration using the running panel's measured
   width, lane weights, pixel gap and bar width; unknown geometry is omitted.
   A sensor that leaves the chart releases
-  its history; switching a sensor off removes its lane.
+  its history; switching a sensor off keeps its lane in place,
+  empty on the panel and dimmed in Layout, like its label and gauge.
 
 ### Equalizer
 
@@ -138,18 +139,19 @@ Bass is on the left.
 - Nothing is recorded: only the latest spectrum is kept.
 
 Audio is also a sensor entry. **Sensor** owns source/access settings, the
-Show on panel Label / Gauge / Chart, units (% or dBFS) and the scale;
+Show on panel Label / Gauge / Chart, units (dBFS or %) and the scale;
 **Advanced › Measurement** holds the update interval (capture cadence for text,
 gauge and spectrum alike) and selects RMS or Peak with a separate linear release
-time (immediate attack); **Advanced › Chart** holds the spectrum settings. PCM backends use
+time (immediate attack); **Advanced › Equalizer FFT size** holds the spectrum settings. PCM backends use
 unwindowed samples; Playback uses Android's optional
 [peak/RMS measurements](https://developer.android.com/reference/android/media/audiofx/Visualizer#MEASUREMENT_MODE_PEAK_RMS).
-Levels are percent of digital full-scale amplitude, not acoustic dB SPL.
-dBFS text is 20·log10 of that share (100% = 0 dBFS; silence reads −∞). The gauge
-fills by decibels in either unit, over a scale of −60 to 0 dBFS by default
-(minimum −90 to −20, maximum −40 to +6 dBFS). The output mix may exceed 100%;
-the gauge clips while text keeps the measured value. Unsupported measurements
-remain unavailable. Label, gauge and spectrum share one capture.
+Levels are dBFS (decibels relative to digital full scale), not acoustic dB SPL;
+digital silence reads as the 16-bit floor, −96 dBFS. The scale is always set in
+dBFS: −60 to 0 by default, minimum −90 to −20, maximum −40 to +6. As for other
+sensors, % is the position in that scale, exactly what the gauge shows; new
+profiles use it. A lower maximum makes the meter more sensitive. The output mix
+may exceed 0 dBFS; the gauge and % clip while dBFS text keeps the measured
+value. Unsupported measurements remain unavailable. Label, gauge and spectrum share one capture.
 
 ## Position
 

@@ -12,8 +12,8 @@ class SensorEnablementTest {
         palette = PanelPalette(sensors = mapOf(metric to SensorPalette(text = 0L, alert = 0x80443322L))),
     )
 
-    @Test fun masterSwitchRetainsLabelAndGaugeButClearsChartAndCanDisableLastSensor() {
-        val original = configured().copy(charts = emptyList())
+    @Test fun masterSwitchRetainsLabelGaugeAndChartAndCanDisableLastSensor() {
+        val original = configured()
         val disabled = original.withSensorEnabled(metric, false)
         assertEquals(original, disabled.copy(disabledMetrics = emptySet()))
         assertTrue(disabled.requestedMetrics.isEmpty())
@@ -24,7 +24,12 @@ class SensorEnablementTest {
         assertEquals(listOf(listOf(metric)), disabled.rows(false))
         assertEquals(listOf(listOf(metric)), disabled.rows(true))
         assertEquals(original, disabled.withSensorEnabled(metric, true))
-        assertTrue(configured().withSensorEnabled(metric, false).charts.isEmpty())
+        assertEquals(original.charts, disabled.charts)
+        val spectrum = original.withChartAdded(ChartSource.Equalizer)
+        val silent = spectrum.withSensorEnabled(PanelMetric.Audio, false)
+        assertEquals(spectrum.charts, silent.charts)
+        assertFalse(silent.hasEqualizer || silent.hasAudio)
+        assertEquals(spectrum, silent.withSensorEnabled(PanelMetric.Audio, true))
     }
 
     @Test fun layoutSelectionRestoresOtherPresentationWithoutOverwritingColorsOrOrder() {
@@ -65,7 +70,7 @@ class SensorEnablementTest {
             val original = configured().copy(registry = SensorRegistry(listOf(custom)),
                 order = PanelMetric.entries + custom.id,
                 visibleMetrics = setOf(id), gauges = setOf(id), charts = listOf(ChartLane(ChartSource.History(id))))
-            val selected = original.withSensorEnabled(id, false).withChartAdded(ChartSource.History(id))
+            val selected = original.withChartRemoved(0).withSensorEnabled(id, false).withChartAdded(ChartSource.History(id))
             assertFalse(id in selected.disabledMetrics)
             assertEquals(id, selected.historyMetrics.firstOrNull())
             for (chartOnly in listOf(

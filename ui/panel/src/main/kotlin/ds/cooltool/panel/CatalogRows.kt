@@ -68,6 +68,7 @@ fun formatMetricValue(
             MetricUnit.KiBPerSecond -> "$number KiB/s"
             MetricUnit.MHz -> "$number MHz"
             MetricUnit.Dbm -> "$number dBm"
+            MetricUnit.Dbfs -> "$number dBFS"
             MetricUnit.Bars -> "$number/4"
             MetricUnit.Tasks -> words.tasks(number, value.value)
             else -> number
@@ -264,10 +265,10 @@ fun formatReadingText(
 fun spokenLabel(metric: PanelMetric, reading: MetricSample, appearance: PanelAppearance, words: ReadingWords): String =
     "${words.title(metric, appearance.registry)}: ${formatReadingText(metric, reading, appearance, words, compact = true)}"
 
-/** Panel text precision: whole MiB, dBm and bars; centivolts; otherwise one decimal. */
+/** Panel text precision: whole MiB, dBm, dBFS and bars; centivolts; otherwise one decimal. */
 private fun defaultDecimals(unit: MetricUnit) = when (unit) {
     MetricUnit.Volts -> 2
-    MetricUnit.Dbm, MetricUnit.Bars, MetricUnit.MiB -> 0
+    MetricUnit.Dbm, MetricUnit.Dbfs, MetricUnit.Bars, MetricUnit.MiB -> 0
     else -> 1
 }
 
@@ -354,7 +355,5 @@ private fun convertedParts(
         DisplayUnit.MiBPerSecond -> format(value / 1024, 1) to unit.label
         DisplayUnit.Percent -> (percentRange ?: sample.capacity?.takeIf { it > 0 }?.let { PlotRange(0.0, it) })
             ?.let { format(100 * it.fraction(value), 0) to unit.label } ?: ("—" to "")
-        // Silence has no finite level: minus infinity, never a made-up floor.
-        DisplayUnit.Dbfs -> (if (value > 0) format(percentDbfs(value), 1) else "−∞") to unit.label
     }
 }

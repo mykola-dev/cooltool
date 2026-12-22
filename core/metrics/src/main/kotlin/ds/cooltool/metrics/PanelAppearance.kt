@@ -226,6 +226,7 @@ data class PanelAppearance(
             equalizerDecayMillis = DefaultSpectrumDecayMillis, fontBold = true, amounts = mapOf(
                 PanelMetric.MemoryAvailable to AmountShown.Used, PanelMetric.StorageAvailable to AmountShown.Used,
             ),
+            displayUnits = mapOf(PanelMetric.Audio to DisplayUnit.Percent),
             gaugeWidthDp = 10f, cornerRadiusDp = 2f, textSpacingDp = 0, textOutlineDp = .6f, colorGaugeCaptions = true,
         ).withTextPadding(horizontal = 4, vertical = 0)
     }
@@ -249,10 +250,10 @@ data class PanelAppearance(
         return copy(disabledMetrics = listedSensors.filterNot { it in placed }.toSet())
     }
 
+    /** Off keeps the sensor's label, gauge and chart lane in place, inactive, until it is on again. */
     fun withSensorEnabled(metric: PanelMetric, enabled: Boolean): PanelAppearance {
         require(metric in registry)
-        return copy(disabledMetrics = if (enabled) disabledMetrics - metric else disabledMetrics + metric,
-            charts = if (enabled) charts else charts.filter { it.source != metric.chartSource() })
+        return copy(disabledMetrics = if (enabled) disabledMetrics - metric else disabledMetrics + metric)
     }
 
     fun withGauge(metric: PanelMetric, included: Boolean): PanelAppearance = copy(

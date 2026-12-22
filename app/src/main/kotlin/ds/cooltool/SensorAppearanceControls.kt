@@ -59,9 +59,6 @@ internal fun SensorAppearanceControls(
     }
     val editable = enabled && state.error != AppearanceError.Conflict && (!state.saving || editor.liveSave)
     val on = metric !in draft.disabledMetrics
-    // Availability describes the last attempt, including Disabled. Enabling must allow a fresh attempt.
-    val onlyChart = draft.charts.size == 1 && draft.charts.single().source == metric.chartSource() &&
-        draft.visibleMetrics.isEmpty() && draft.gauges.isEmpty()
     val plot = supportsPlot(metric, draft.registry)
     val pages = SensorDetailPage.entries
     var page by rememberSaveable(metric) { mutableStateOf(initialPage) }
@@ -80,7 +77,7 @@ internal fun SensorAppearanceControls(
     val tabState = rememberSaveableStateHolder()
     tabState.SaveableStateProvider(page.name) {
     if (page == SensorDetailPage.Sensor) {
-    AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable && (!on || !onlyChart)) {
+    AppearanceToggle(stringResource(R.string.sensor_enabled), on, editable) {
         editor.change(draft.withSensorEnabled(metric, it))
         onEnabledChange(it)
     }
@@ -149,7 +146,8 @@ internal fun SensorAppearanceControls(
     }
     if (plot) {
         SettingsSectionDivider()
-        SettingsSectionHeader(stringResource(R.string.page_chart))
+        SettingsSectionHeader(stringResource(
+            if (metric == PanelMetric.Audio) R.string.equalizer_fft_size else R.string.page_chart))
         SensorChartTiming(draft, metric, editable, editor::change)
     }
     sourceDetails?.let {

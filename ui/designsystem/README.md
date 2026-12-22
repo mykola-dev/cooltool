@@ -58,7 +58,7 @@ component only when a screen needs one, and record it in the index below.
 | `Selection.kt` | `CtSegmented` + `CtSegment` (liquid sliding ink; `selected = null` drains it; optional label style and spoken name for glyph labels), `CtMultiSegmented` (same track, independent per-option ink for several choices at once; optional disabled options and help), `CtTabs` (pager-linked ink). |
 | `vernier/` | `Vernier` + `VernierRange`, `VernierPhysics` (ruler slider replacing all Material sliders; formatter, steps, commit on settle). |
 | `Lists.kt` | `CtListRow`, `CtTileIcon` (40 dp default, `size` for heroes). |
-| `SettingsColumn.kt` | `CtSettingsColumn`, `Modifier.ctFullWidthContent`, `LocalRowContentPadding`: page insets inside full-width list-row interactions. |
+| `SettingsColumn.kt` | `CtSettingsColumn`, `Modifier.ctFullWidthContent`, `Modifier.ctSectionBreak` (a divider drawn only between visible rows), `LocalRowContentPadding`: page insets inside full-width list-row interactions. |
 | `Chip.kt` | `CtChip` (`CtChipTone` Neutral/Accent/Positive/Critical; display-only status tag). |
 | `StateBox.kt` | `CtStateBox` (`CtStateTone`, optional click + chevron), `CtErrorBox` (retry), `CtLoading`. |
 | `Swatches.kt` | `CtSwatch` (48 dp slot, 4 dp inset circle), `CtPaletteSwatch` (same inset and raised surface, optional content and selection ring), `CtColorRow`. Shared rim and highlight follow the visible sample brightness, including transparency over the checkerboard. |

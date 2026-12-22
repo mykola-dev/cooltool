@@ -18,7 +18,7 @@ object ProfileCodec {
     private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 43
+    const val CurrentVersion = 44
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
@@ -28,7 +28,43 @@ object ProfileCodec {
 
     /** Older schemas, upgraded step by step before normal strict decoding. */
     private fun upgrade(root: JsonObject): JsonObject =
-        upgradePanelOpacity(upgradeChartOpacity(upgradeChartSettings(upgradeCharts(upgradePresentation(root)))))
+        upgradeAudioLevel(upgradePanelOpacity(upgradeChartOpacity(upgradeChartSettings(upgradeCharts(upgradePresentation(root))))))
+
+    /**
+     * Schema 43 stored Audio's scale and alerts in percent of full-scale amplitude, its default text
+     * unit. They are now dBFS, the native unit; Percent text is the position in that scale.
+     */
+    private fun upgradeAudioLevel(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 43L) return root
+        fun JsonObject.decibels(key: String): Double? = if (key !in this) null else amplitudeDbfs(finite(key) / 100).let {
+            // Wheel detents were whole decibels; undo the conversion's rounding noise.
+            if (kotlin.math.abs(it - Math.rint(it)) < 1e-6) Math.rint(it) else it
+        }
+        fun audio(row: JsonObject): JsonObject = JsonObject(buildMap {
+            putAll(row - setOf("unit", "range", "alert"))
+            if (row["unit"]?.jsonPrimitive?.content != "dbfs") put("unit", JsonPrimitive(DisplayUnit.Percent.key))
+            (row["range"] as? JsonObject)?.let { range ->
+                val minimum = range.decibels("min")
+                val maximum = range.decibels("max")
+                if (minimum != null && maximum != null && minimum < maximum)
+                    put("range", JsonObject(mapOf("min" to JsonPrimitive(minimum), "max" to JsonPrimitive(maximum))))
+            }
+            (row["alert"] as? JsonObject)?.let { alert ->
+                put("alert", JsonObject(listOf("below", "above").mapNotNull { key ->
+                    alert.decibels(key)?.let { key to JsonPrimitive(it) }
+                }.toMap()))
+            }
+        })
+        fun profile(profile: JsonObject) = JsonObject(profile + ("metrics" to JsonArray(profile.array("metrics").map {
+            val row = it.jsonObject
+            if (row.text("id") == PanelMetric.Audio.storageKey) audio(row) else row
+        })))
+        return JsonObject(root.toMutableMap().also {
+            it["schemaVersion"] = JsonPrimitive(44)
+            if ("profile" in root) it["profile"] = profile(root.obj("profile"))
+            if ("profiles" in root) it["profiles"] = JsonArray(root.array("profiles").map { row -> profile(row.jsonObject) })
+        })
+    }
 
     /** Schema 42 had a whole-panel opacity; panels are now always drawn fully opaque. */
     private fun upgradePanelOpacity(root: JsonObject): JsonObject {

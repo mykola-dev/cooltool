@@ -85,10 +85,10 @@ internal fun AlertSection(
     val stops = alertStops(metric, range, draft.registry[metric].unit)
     SettingsSectionHeader(stringResource(R.string.alert))
     ScaleVernier(stringResource(R.string.alert_below), metric, alert.below, stops.filter { stop -> alert.above.let { it == null || stop < it } },
-        autoValue = null, default = default.below, off = OffDetent.Start, enabled = enabled, unit = draft.displayUnits[metric],
+        autoValue = null, default = default.below, off = OffDetent.Start, enabled = enabled,
         icon = ds.cooltool.cockpit.icon.CockpitIcon.AlignBottom) { change(draft.withAlert(metric, alert.copy(below = it))) }
     ScaleVernier(stringResource(R.string.alert_above), metric, alert.above, stops.filter { stop -> alert.below.let { it == null || stop > it } },
-        autoValue = null, default = default.above, off = OffDetent.End, enabled = enabled, unit = draft.displayUnits[metric],
+        autoValue = null, default = default.above, off = OffDetent.End, enabled = enabled,
         icon = ds.cooltool.cockpit.icon.CockpitIcon.AlignTop) { change(draft.withAlert(metric, alert.copy(above = it))) }
 }
 
@@ -126,7 +126,7 @@ internal fun ScaleControls(
     if (policy.fixedMinimum == null) {
         ScaleVernier(stringResource(R.string.minimum), metric, if (custom == null && auto != null) null else shown.minimum,
             policy.minimumStops.filter { it < shown.maximum }, autoValue = auto?.minimum,
-            default = policy.suggested.minimum.takeIf { auto == null }, enabled = enabled, unit = draft.displayUnits[metric],
+            default = policy.suggested.minimum.takeIf { auto == null }, enabled = enabled,
             icon = ds.cooltool.cockpit.icon.CockpitIcon.AlignBottom) { minimum ->
             val value = minimum ?: auto?.minimum ?: return@ScaleVernier
             policy.withMinimum(shown, value)?.let(::store)
@@ -134,7 +134,7 @@ internal fun ScaleControls(
     }
     ScaleVernier(stringResource(R.string.maximum), metric, if (custom == null && auto != null) null else shown.maximum,
         policy.maximumStops.filter { it > (policy.fixedMinimum ?: shown.minimum) }, autoValue = auto?.maximum,
-        default = policy.suggested.maximum.takeIf { auto == null }, enabled = enabled, unit = draft.displayUnits[metric],
+        default = policy.suggested.maximum.takeIf { auto == null }, enabled = enabled,
         icon = ds.cooltool.cockpit.icon.CockpitIcon.AlignTop) { maximum ->
         val value = maximum ?: auto?.maximum ?: return@ScaleVernier
         policy.withMaximum(shown, value)?.let(::store)
@@ -167,7 +167,7 @@ private fun CpuLoadScale(draft: PanelAppearance, method: CpuMethod?, enabled: Bo
 @Composable
 private fun ScaleVernier(
     title: String, metric: PanelMetric, value: Double?, detents: List<Double>, autoValue: Double?, default: Double?,
-    enabled: Boolean, unit: DisplayUnit? = null, format: (Double) -> String = { formatScale(metric, it, unit) }, off: OffDetent? = null,
+    enabled: Boolean, format: (Double) -> String = { formatScale(metric, it) }, off: OffDetent? = null,
     icon: ds.cooltool.cockpit.icon.CockpitIcon? = null, select: (Double?) -> Unit,
 ) {
     val auto = autoValue != null
@@ -201,11 +201,10 @@ private fun ScaleVernier(
  * Scale values in the most readable unit. Rates stay in KiB/s below 10 000 KiB/s, then whole
  * MiB/s (19 MiB/s, not 19.53), matching the wheel's detents.
  */
-internal fun formatScale(metric: PanelMetric, value: Double, unit: DisplayUnit? = null): String {
+internal fun formatScale(metric: PanelMetric, value: Double): String {
     fun number(v: Double, decimals: Int) = NumberFormat.getNumberInstance()
         .apply { maximumFractionDigits = decimals }.format(if (v == 0.0) 0.0 else v)
-    if (value == 0.0) return "0"
-    if (unit == DisplayUnit.Dbfs) return "${number(percentDbfs(value), 0)} dBFS"
+    if (value == 0.0 && metric != PanelMetric.Audio) return "0"
     return when (if (metric.isCustom) MetricUnit.Scalar else MetricCatalog[metric].unit) {
         MetricUnit.Bytes -> formatBytes(value, java.util.Locale.getDefault())
         MetricUnit.MiB -> if (abs(value) >= 1024) "${number(value / 1024, 2)} GiB" else "${number(value, 0)} MiB"
@@ -215,9 +214,8 @@ internal fun formatScale(metric: PanelMetric, value: Double, unit: DisplayUnit? 
         MetricUnit.Milliamps -> "${number(value, 0)} mA"
         MetricUnit.MHz -> "${number(value, 0)} MHz"
         MetricUnit.Dbm -> "${number(value, 0)} dBm"
-        // Audio detents fall well below 1%: keep two significant digits there.
-        MetricUnit.Percent -> "${number(value, if (abs(value) >= 10) 0 else
-            maxOf(1, 1 - kotlin.math.floor(kotlin.math.log10(abs(value))).toInt()))}%"
+        MetricUnit.Dbfs -> "${number(value, 0)} dBFS"
+        MetricUnit.Percent -> "${number(value, 0)}%"
         MetricUnit.Bars -> "${number(value, 0)}/4"
         else -> number(value, 1)
     }

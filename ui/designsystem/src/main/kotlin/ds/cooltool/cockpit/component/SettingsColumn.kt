@@ -21,6 +21,16 @@ private object FullWidthContent : ParentDataModifier {
 /** Keeps a page row's hit area full width; its content owns the horizontal inset. */
 fun Modifier.ctFullWidthContent(): Modifier = then(FullWidthContent)
 
+private object SectionBreak : ParentDataModifier {
+    override fun Density.modifyParentData(parentData: Any?): Any = SectionBreak
+}
+
+/**
+ * Marks a divider between sections: [CtSettingsColumn] shows it only between two visible rows, so an
+ * optional section that turns out empty leaves no double, leading or trailing divider.
+ */
+fun Modifier.ctSectionBreak(): Modifier = then(SectionBreak)
+
 /** Page spacing without putting horizontal padding outside clickable list rows. */
 @Composable
 fun CtSettingsColumn(
@@ -51,13 +61,29 @@ fun CtSettingsColumn(
             val top = verticalPadding.roundToPx()
             val gap = spacing.roundToPx()
             val width = constraints.maxWidth
-            val children = measurables.map { measurable ->
+            val measured = measurables.map { measurable ->
                 val x = if (measurable.parentData === FullWidthContent) 0 else inset
                 val child = measurable.measure(constraints.copy(
                     minWidth = 0, maxWidth = (width - x * 2).coerceAtLeast(0),
                     minHeight = 0,
                 ))
-                child to x
+                Triple(child, x, measurable.parentData === SectionBreak)
+            }
+            // A break waits for the next visible row, and only counts after one.
+            val children = buildList {
+                var pending: Pair<androidx.compose.ui.layout.Placeable, Int>? = null
+                var content = false
+                measured.forEach { (child, x, section) ->
+                    if (section) { if (content && pending == null) pending = child to x }
+                    else {
+                        if (child.height > 0) {
+                            pending?.let(::add)
+                            pending = null
+                            content = true
+                        }
+                        add(child to x)
+                    }
+                }
             }
             val height = top * 2 + children.sumOf { it.first.height } + gap * (children.size - 1).coerceAtLeast(0)
             layout(width, constraints.constrainHeight(height)) {

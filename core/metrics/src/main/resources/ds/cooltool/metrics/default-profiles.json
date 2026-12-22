@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 43,
+    "schemaVersion": 44,
     "activeId": "cooltool",
     "customSensors": [
         {
@@ -812,7 +812,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -1347,7 +1348,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -1873,7 +1875,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -2398,7 +2401,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": true,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -2919,7 +2923,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -3444,7 +3449,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -3993,7 +3999,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         },
@@ -4646,7 +4653,8 @@
                     "label": false,
                     "gauge": false,
                     "enabled": false,
-                    "refresh": null
+                    "refresh": null,
+                    "unit": "percent"
                 }
             ]
         }

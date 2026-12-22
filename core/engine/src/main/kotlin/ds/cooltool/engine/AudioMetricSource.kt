@@ -26,8 +26,8 @@ class AudioMetricSource(private val frames: StateFlow<EqualizerFrame>, private v
                 frame.state != EqualizerState.Ready -> frame.problem?.let { MetricSample.unavailable(it, Brief.Unsupported) }
                     ?: MetricSample.unavailable("Audio capture unavailable", Brief.Unsupported)
                 level == null -> MetricSample.unavailable("This backend does not expose level measurements", Brief.Unsupported)
-                else -> MetricSample.number(100.0 * decay.update(
-                    if (settings.second == AudioLevelMode.RMS) level.rms else level.peak, now, settings.third), now)
+                else -> MetricSample.number(amplitudeDbfs(decay.update(
+                    if (settings.second == AudioLevelMode.RMS) level.rms else level.peak, now, settings.third).toDouble()), now)
             }
             if (sample.state != SampleState.Ready) decay.reset()
             mapOf(PanelMetric.Audio to sample)

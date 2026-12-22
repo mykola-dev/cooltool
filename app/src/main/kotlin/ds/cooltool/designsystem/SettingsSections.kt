@@ -9,6 +9,7 @@ import ds.cooltool.cockpit.component.CtHelp
 import ds.cooltool.cockpit.component.CtIconButton
 import ds.cooltool.cockpit.component.CtSectionHeader
 import ds.cooltool.cockpit.component.CtSubheader
+import ds.cooltool.cockpit.component.ctSectionBreak
 import ds.cooltool.cockpit.icon.CockpitIcon
 
 /** Shared geometry for settings sections and the layout constructor. */
@@ -42,7 +43,7 @@ fun SettingsSectionHeader(
 
 /** Full-bleed groove divider through the page inset. */
 @Composable
-fun SettingsSectionDivider() = CtDivider(bleed = SettingsGeometry.pagePadding)
+fun SettingsSectionDivider() = CtDivider(Modifier.ctSectionBreak(), bleed = SettingsGeometry.pagePadding)
 
 @Composable
 fun AddSectionAction(description: String, enabled: Boolean, onClick: () -> Unit) =

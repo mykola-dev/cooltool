@@ -9,6 +9,8 @@ enum class MetricUnit(val symbol: String) {
     Dbm("dBm"), Bars("/4"), Clock(""), Satellites(""), Text(""), Tasks(" tasks"), Scalar(""),
     /** A byte count (a total, not a rate); text picks B, KiB, MiB or GiB by size, see [byteParts]. */
     Bytes("B"),
+    /** Digital level relative to full scale. */
+    Dbfs("dBFS"),
 }
 
 data class MetricDescriptor(
@@ -66,7 +68,7 @@ object MetricCatalog {
         MetricDescriptor(PanelMetric.GnssSatellites, "GNSS satellites", "G", MetricUnit.Satellites, "android.gnss.status", "Used in fix / visible; no coordinates stored", minimumMillis = 1_000, eventDriven = true),
         MetricDescriptor(PanelMetric.CpuProcess, "CoolTool CPU", "CP", MetricUnit.Percent, "android.process.cpu_time", "This app only, share of all online cores", 1_000),
         MetricDescriptor(PanelMetric.Notifications, "Notifications", "NT", MetricUnit.Scalar, "android.notification.listener (Notification access)", "Active notifications of other apps that pass the sensor's filters", eventDriven = true),
-        MetricDescriptor(PanelMetric.Audio, "Audio", "A", MetricUnit.Percent, "Shared audio capture", "Digital level as percent of full scale; no acoustic calibration", eventDriven = true),
+        MetricDescriptor(PanelMetric.Audio, "Audio", "A", MetricUnit.Dbfs, "Shared audio capture", "Digital level relative to full scale; no acoustic calibration", eventDriven = true),
     )
     init {
         require(descriptors.map { it.metric }.toSet() == PanelMetric.entries.toSet())

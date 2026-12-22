@@ -60,9 +60,10 @@ fun PanelAppearance.alerting(metric: PanelMetric, sample: MetricSample?): Boolea
 /**
  * An alert at zero on a scale through zero fills the gauge from zero (by magnitude),
  * so it reads as a signed magnitude; every other gauge fills from the scale's minimum.
+ * 0 dBFS is a loudness, not a zero, so Audio always fills from the minimum.
  */
 fun PanelAppearance.fillsFromZero(metric: PanelMetric, range: PlotRange): Boolean =
-    range.minimum < 0 && range.maximum > 0 && alert(metric).let { it.below == 0.0 || it.above == 0.0 }
+    metric != PanelMetric.Audio && range.minimum < 0 && range.maximum > 0 && alert(metric).let { it.below == 0.0 || it.above == 0.0 }
 
 /** The sensor's single static color; never null so labels, icons and gauges always agree. */
 fun PanelAppearance.staticArgb(metric: PanelMetric): Long =

@@ -10,9 +10,7 @@ import kotlin.math.roundToLong
  * the display range (minimum → 0%, maximum → 100%).
  */
 enum class DisplayUnit(val key: String, val label: String) {
-    MiB("mib", "MiB"), GiB("gib", "GiB"), MiBPerSecond("mibps", "MiB/s"), Percent("percent", "%"),
-    /** Audio level in decibels relative to digital full scale (100% = 0 dBFS). */
-    Dbfs("dbfs", "dBFS");
+    MiB("mib", "MiB"), GiB("gib", "GiB"), MiBPerSecond("mibps", "MiB/s"), Percent("percent", "%");
 
     companion object {
         fun fromKey(key: String) = entries.first { it.key == key }
@@ -36,8 +34,7 @@ private fun builtInUnitOptions(metric: PanelMetric): List<DisplayUnit?> = when (
     PanelMetric.DataUsage -> listOf(null, DisplayUnit.MiB, DisplayUnit.GiB, DisplayUnit.Percent)
     PanelMetric.BatteryTemperature, PanelMetric.AmbientTemperature, PanelMetric.CpuTemperature,
     PanelMetric.GpuTemperature, PanelMetric.SkinTemperature, PanelMetric.WifiSignal, PanelMetric.CellSignal,
-    PanelMetric.BatteryVoltage, PanelMetric.CpuFrequency -> listOf(null, DisplayUnit.Percent)
-    PanelMetric.Audio -> listOf(null, DisplayUnit.Dbfs)
+    PanelMetric.BatteryVoltage, PanelMetric.CpuFrequency, PanelMetric.Audio -> listOf(null, DisplayUnit.Percent)
     else -> emptyList()
 }
 
@@ -62,8 +59,6 @@ data class ScalePolicy(
     val minimumStops: List<Double> = emptyList(),
     val logarithmic: Boolean = false,
     val adjustable: Boolean = true,
-    /** The gauge fills by the logarithm of the value (decibels), so quiet and loud both read. */
-    val logarithmicGauge: Boolean = false,
 ) {
     init {
         require(!adjustable || maximumStops.size >= 2 && (fixedMinimum != null || minimumStops.size >= 2))
@@ -84,6 +79,9 @@ val LithiumIonVoltage = PlotRange(3.0, 4.45)
 
 /** Typical usable Wi-Fi RSSI: −100 dBm (no link) to −30 dBm (next to the router). */
 val WifiRssiRange = PlotRange(-100.0, -30.0)
+
+/** −60 to 0 dBFS: a quiet room to digital clipping. */
+val AudioLevelRange = PlotRange(-60.0, 0.0)
 
 /** 1–1.5–2–3–5–7.5 per decade, so a log-scaled slider has even, readable detents. */
 fun logStops(from: Double, to: Double): List<Double> {
@@ -160,27 +158,13 @@ fun scalePolicy(metric: PanelMetric): ScalePolicy? = when (metric) {
     // Fast chargers (100–240 W into dual-cell packs) push well over 10 A into the battery.
     PanelMetric.BatteryCurrent -> ScalePolicy(false, PlotRange(-2000.0, 2000.0), BatteryCurrentStops,
         fixedMinimum = null, minimumStops = BatteryCurrentStops.map { -it }.reversed().plus(0.0))
+    // A mixed playback session may exceed 0 dBFS.
+    PanelMetric.Audio -> ScalePolicy(false, AudioLevelRange, linearStops(-40.0, 6.0, 1.0),
+        fixedMinimum = null, minimumStops = linearStops(-90.0, -20.0, 1.0))
     PanelMetric.GnssSatellites -> ScalePolicy(false, PlotRange(0.0, 10.0), linearStops(4.0, 64.0, 1.0))
     PanelMetric.Notifications -> ScalePolicy(false, PlotRange(0.0, 10.0), linearStops(1.0, 100.0, 1.0))
-    // Stored in percent of full scale; detents are whole decibels. The output mix may exceed 0 dBFS.
-    PanelMetric.Audio -> ScalePolicy(false, AudioLevelRange, AudioMaximumStops, fixedMinimum = null,
-        minimumStops = AudioMinimumStops, logarithmic = true, logarithmicGauge = true)
     else -> null
 }
-
-/** Percent of digital full scale at [decibels] dBFS. */
-fun dbfsPercent(decibels: Double): Double = 100.0 * 10.0.pow(decibels / 20)
-
-/** dBFS of a level in percent of full scale; minus infinity for silence. */
-fun percentDbfs(percent: Double): Double =
-    if (percent <= 0) Double.NEGATIVE_INFINITY else 20 * kotlin.math.log10(percent / 100)
-
-private fun dbfsStops(from: Int, to: Int): List<Double> = (from..to).map { dbfsPercent(it.toDouble()) }
-private val AudioMinimumStops = dbfsStops(-90, -20)
-private val AudioMaximumStops = dbfsStops(-40, 6)
-
-/** −60 to 0 dBFS: a quiet room to digital clipping. */
-val AudioLevelRange = PlotRange(dbfsPercent(-60.0), dbfsPercent(0.0))
 
 /**
  * Detents of the Alert at wheel inside [range]: the sensor's own scale detents where it has

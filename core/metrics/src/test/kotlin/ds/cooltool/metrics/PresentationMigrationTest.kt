@@ -10,7 +10,9 @@ class PresentationMigrationTest {
     private val content = ProfileContent().saveCustomSensor(sensor, true, true, false,
         PlotRange(-10.0, 10.0), "Prefix {value}").let {
         it.copy(appearance = it.appearance.copy(sensorIcons = mapOf(sensor.id to "battery"),
-            shortLabels = mapOf(sensor.id to "Lcl"), displayUnits = mapOf(sensor.id to DisplayUnit.Percent),
+            shortLabels = mapOf(sensor.id to "Lcl"), displayUnits = mapOf(sensor.id to DisplayUnit.Percent,
+                // Older documents showed Audio in percent.
+                PanelMetric.Audio to DisplayUnit.Percent),
             alerts = mapOf(sensor.id to SensorAlert(below = -5.0, above = 5.0))))
     }
     private val collection = ProfileCollection("two", listOf(

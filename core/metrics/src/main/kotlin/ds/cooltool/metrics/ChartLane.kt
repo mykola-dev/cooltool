@@ -32,6 +32,9 @@ const val MaxChartGapDp = 32f
 /** The global chart opacity of a new profile. */
 const val DefaultChartOpacityPercent = 60
 
+/** The sensor a lane belongs to; the spectrum is Audio's. */
+val ChartLane.sensor: PanelMetric get() = metric ?: PanelMetric.Audio
+
 /** Sensors drawn as history, in lane order. */
 val PanelAppearance.historyMetrics: List<PanelMetric> get() = charts.mapNotNull { it.metric }
 

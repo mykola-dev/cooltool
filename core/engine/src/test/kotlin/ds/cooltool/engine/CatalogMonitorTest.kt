@@ -199,7 +199,8 @@ class CatalogMonitorTest {
         appearance.value = appearance.value.withGauge(metric, true)
         runCurrent()
         assertEquals(2, starts)
-        assertNull(snapshots.last().histories.keys.singleOrNull())
+        // The lane stayed in place while off, so its history starts afresh.
+        assertEquals(metric, snapshots.last().histories.keys.singleOrNull())
         assertEquals(MetricValue.Number(50.0), snapshots.last().readings[metric]?.value)
     }
 

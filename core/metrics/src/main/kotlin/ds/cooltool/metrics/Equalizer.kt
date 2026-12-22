@@ -74,6 +74,13 @@ class AudioLevelDecay {
     }
 }
 
+/** The quietest level shown: the 16-bit noise floor. Digital silence reads as this. */
+const val AudioSilenceDbfs = -96.0
+
+/** dBFS of a linear [amplitude] (1 = full scale). */
+fun amplitudeDbfs(amplitude: Double): Double =
+    if (amplitude <= 0) AudioSilenceDbfs else maxOf(AudioSilenceDbfs, 20 * kotlin.math.log10(amplitude))
+
 /** Android Visualizer's packed signed 8-bit complex FFT, including DC/Nyquist. */
 fun visualizerPower(fft: ByteArray): List<Float> {
     require(fft.size >= 2 && fft.size.countOneBits() == 1)

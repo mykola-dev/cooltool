@@ -145,7 +145,8 @@ internal fun BackgroundChart(
             val color = Color(appearance.chartArgb(lane.source))
             val laneModifier = Modifier.weight(lane.weight.toFloat()).fillMaxHeight().clipToBounds()
             when (val source = lane.source) {
-                ChartSource.Equalizer -> EqualizerChart(spectrum.value,
+                // Off keeps the lane's place, empty, like a history lane without samples.
+                ChartSource.Equalizer -> EqualizerChart(if (appearance.hasEqualizer) spectrum.value else EqualizerFrame(),
                     appearance.copy(chartBarWidthDp = appearance.chartBarWidth(source)), color, laneModifier)
                 is ChartSource.History -> HistoryChart(snapshot,
                     appearance.copy(chartBarWidthDp = appearance.chartBarWidth(source)), source.metric, color, laneModifier)
@@ -265,8 +266,7 @@ fun PanelGauge(
             val color = sensorColor
             val magnitude = range != null && appearance.fillsFromZero(metric, range)
             val fillColor = color
-            val fill = if (value != null && range != null) gaugeFillFraction(value, range, magnitude,
-                logarithmic = !metric.isCustom && scalePolicy(metric)?.logarithmicGauge == true) else null
+            val fill = if (value != null && range != null) gaugeFillFraction(value, range, magnitude) else null
             // Dots mean "no data", whatever the state says: they appear only once the bar has had
             // nothing to show for [MissingGaugeGraceMillis]. Sources briefly report Waiting or
             // Unavailable while they start (Wi-Fi before its network callback, mobile before its

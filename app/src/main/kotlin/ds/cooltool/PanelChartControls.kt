@@ -169,7 +169,6 @@ internal fun EqualizerControls(draft: PanelAppearance, enabled: Boolean, change:
     val pcm = draft.equalizerSource != EqualizerSource.Playback
     val playbackSize = remember { playbackFftSize() }
     val fftSizes = if (pcm) EqualizerFftSizes else listOfNotNull(playbackSize)
-    SettingsSectionHeader(stringResource(R.string.fft_size))
     CtSegmented(if (fftSizes.isEmpty()) listOf(CtSegment(0, stringResource(R.string.value_unavailable))) else
         fftSizes.map { CtSegment(it, if (it % 1024 == 0) "${it / 1024}K" else "$it") },
         if (alt) draft.equalizerPlaybackFftSize else if (pcm) draft.equalizerFftSize else playbackSize ?: 0,
