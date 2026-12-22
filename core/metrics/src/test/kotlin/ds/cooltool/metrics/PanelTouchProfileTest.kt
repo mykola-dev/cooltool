@@ -23,7 +23,7 @@ class PanelTouchProfileTest {
     @Test fun schema42PanelOpacityIsDroppedFromLocalPortableAndBackup() {
         // Older documents showed Audio in percent; the later dBFS upgrade keeps that choice.
         val profile = PanelProfile("one", "One", content = ProfileContent(PanelAppearance(bypassTouches = false,
-            displayUnits = mapOf(PanelMetric.Audio to DisplayUnit.Percent))))
+            displayUnits = mapOf(PanelMetric.Audio to DisplayUnit.Percent)).withInitialSensorColors()))
         val collection = ProfileCollection("one", listOf(profile))
         fun old(text: String): String {
             val root = kotlinx.serialization.json.Json.parseToJsonElement(text).jsonObject

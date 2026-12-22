@@ -27,7 +27,7 @@ fun PanelAppearance.customLibrary(): CustomLibrary = CustomLibrary(registry.cust
 
 /**
  * This content with [library] as its custom sensors: sensors no longer in it are deleted with every
- * reference, new ones are added hidden at the end of the order, changed ones are replaced (a switch
+ * reference, new ones are added hidden at the end of the order with their starting color, changed ones are replaced (a switch
  * to text retires their plots here too). Each profile keeps its own presentation settings.
  */
 fun ProfileContent.withCustomLibrary(library: CustomLibrary): ProfileContent {
@@ -50,7 +50,7 @@ fun ProfileContent.withCustomLibrary(library: CustomLibrary): ProfileContent {
     return content.copy(appearance = style.copy(
         // The library's order; every profile then lists the same custom sensors.
         registry = target, order = if (added.isEmpty()) style.order else style.order + added,
-    ))
+    ).withInitialSensorColors(added))
 }
 
 /** The library all profiles of this collection share (they hold equal copies). */

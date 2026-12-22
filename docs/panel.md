@@ -169,6 +169,9 @@ The shared color chooser is a full-screen editor: hue/saturation wheel,
 brightness, optional opacity, editable HEX (`#RRGGBB` or `#AARRGGBB`) and Reset
 to default, with an explicit **Save**; Back cancels.
 
+- Every sensor starts with its own fixed palette color, the same on every
+  install, stored when the sensor joins a profile (`SensorColors.kt`). Showing
+  it on the panel never changes the color.
 - Reset removes a per-sensor override so the color keeps following the global
   default; resetting a global default restores the theme fallback.
 - The palette (up to 64 exact ARGB swatches) is an app-wide convenience stored

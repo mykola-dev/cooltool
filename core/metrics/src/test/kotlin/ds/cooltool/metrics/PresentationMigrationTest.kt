@@ -13,7 +13,9 @@ class PresentationMigrationTest {
             shortLabels = mapOf(sensor.id to "Lcl"), displayUnits = mapOf(sensor.id to DisplayUnit.Percent,
                 // Older documents showed Audio in percent.
                 PanelMetric.Audio to DisplayUnit.Percent),
-            alerts = mapOf(sensor.id to SensorAlert(below = -5.0, above = 5.0))))
+            alerts = mapOf(sensor.id to SensorAlert(below = -5.0, above = 5.0)))
+            // The upgrade colors unplaced sensors; here every sensor already has its color.
+            .withInitialSensorColors())
     }
     private val collection = ProfileCollection("two", listOf(
         PanelProfile("one", "One", 3, content), PanelProfile("two", "Two", 7, content)))

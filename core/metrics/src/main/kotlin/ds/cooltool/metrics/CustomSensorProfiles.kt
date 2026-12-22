@@ -59,13 +59,14 @@ fun ProfileContent.deleteCustomSensor(id: PanelMetric): ProfileContent = copy(
 /** Editable display bounds for a newly created number without source-provided bounds. */
 val DefaultCustomPlotRange = PlotRange(0.0, 100.0)
 
-/** Appends a new definition at the end of the order. Hidden: no label, gauge or chart until chosen. */
+/** Appends a new definition at the end of the order, with its starting color. Hidden: no label, gauge or chart until chosen. */
 fun PanelAppearance.withCustomSensorAdded(sensor: CustomSensor): PanelAppearance {
     require(sensor.id !in registry)
     return copy(registry = SensorRegistry(registry.customSensors + sensor), order = order + sensor.id,
         ranges = if (sensor.unit == MetricUnit.Text) ranges else ranges + (sensor.id to
             (CustomPresets.of(sensor.preset)?.range ?:
                 if (sensor.recipe?.binary == true) PlotRange(0.0, 1.0) else DefaultCustomPlotRange)))
+        .withInitialSensorColors(listOf(sensor.id))
 }
 
 /**

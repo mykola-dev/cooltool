@@ -9,7 +9,7 @@ class ProfileDocumentException(val problem: Problem) : IllegalArgumentException(
 /**
  * The JSON form of profiles: the local document (every profile and the custom sensor library) and
  * the portable export (one profile and the library). Writes use [CurrentVersion]; schemas 38
- * through 42 are upgraded without changing profile identities or presentation. Exports carry custom source
+ * through 44 are upgraded without changing profile identities or presentation. Exports carry custom source
  * bindings (a backup for the user's own devices); secrets kept outside profiles, such as the Home
  * Assistant token, never reach a document.
  */
@@ -18,7 +18,7 @@ object ProfileCodec {
     private const val EqualizerChartKey = "equalizer"
     const val MaxBytes = 256 * 1024
     /** The schema this build reads and writes. */
-    const val CurrentVersion = 44
+    const val CurrentVersion = 45
     /** A whole-app backup: every profile, the library and the app settings. */
     const val BackupMaxBytes = 4 * 1024 * 1024
     const val ProfileFormat = "cooltool.profile"
@@ -28,7 +28,43 @@ object ProfileCodec {
 
     /** Older schemas, upgraded step by step before normal strict decoding. */
     private fun upgrade(root: JsonObject): JsonObject =
-        upgradeAudioLevel(upgradePanelOpacity(upgradeChartOpacity(upgradeChartSettings(upgradeCharts(upgradePresentation(root))))))
+        upgradeSensorColors(upgradeAudioLevel(upgradePanelOpacity(upgradeChartOpacity(upgradeChartSettings(
+            upgradeCharts(upgradePresentation(root)))))))
+
+    /**
+     * Until schema 44 a sensor got a random color when first placed. Sensors off the panel without
+     * a color of their own now store their fixed starting color; placed ones keep their look.
+     */
+    private fun upgradeSensorColors(root: JsonObject): JsonObject {
+        if (root.number("schemaVersion") != 44L) return root
+        val presets = root.array("customSensors").associate {
+            val sensor = it.jsonObject
+            PanelMetric.fromStorageKey(sensor.text("id")) to (sensor["preset"] as? JsonPrimitive)?.contentOrNull
+        }
+        fun profile(profile: JsonObject): JsonObject {
+            val visual = profile.obj("appearance")
+            val placed = profile.array("metrics").map { it.jsonObject }
+                .filter { it.bool("label") || it.bool("gauge") }.map { it.text("id") }.toSet() +
+                visual.array("charts").map { lane ->
+                    lane.jsonObject.text("source").let { if (it == EqualizerChartKey) PanelMetric.Audio.storageKey else it }
+                }
+            val palette = visual["palette"]?.jsonObject ?: JsonObject(emptyMap())
+            val colors = palette["sensors"]?.jsonObject.orEmpty()
+            val added = (PanelMetric.entries + presets.keys).filter {
+                it.storageKey !in placed && colors[it.storageKey]?.jsonObject?.containsKey("text") != true
+            }.associate {
+                it.storageKey to JsonObject(colors[it.storageKey]?.jsonObject.orEmpty() +
+                    ("text" to JsonPrimitive(initialSensorArgb(it, presets[it]))))
+            }
+            return JsonObject(profile + ("appearance" to JsonObject(visual +
+                ("palette" to JsonObject(palette + ("sensors" to JsonObject(colors + added)))))))
+        }
+        return JsonObject(root.toMutableMap().also {
+            it["schemaVersion"] = JsonPrimitive(45)
+            if ("profile" in root) it["profile"] = profile(root.obj("profile"))
+            if ("profiles" in root) it["profiles"] = JsonArray(root.array("profiles").map { row -> profile(row.jsonObject) })
+        })
+    }
 
     /**
      * Schema 43 stored Audio's scale and alerts in percent of full-scale amplitude, its default text

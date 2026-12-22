@@ -23,13 +23,8 @@ data class ProfilesState(
 enum class ProfilesMessage { Imported, Exported }
 
 /** Main-confined actions. No operation here grants access, starts services, or restores runtime state. */
-/**
- * [swatches] supplies the app palette spread over every sensor of a newly created profile;
- * an empty palette leaves sensor colors unassigned.
- */
 class ProfilesController(
     private val store: ProfileStore, private val scope: CoroutineScope,
-    private val swatches: () -> List<Long> = { emptyList() },
 ) {
     private val mutable = MutableStateFlow(ProfilesState())
     val state = mutable.asStateFlow()
@@ -49,10 +44,10 @@ class ProfilesController(
         }
     }
 
-    /** A fresh profile that lists the shared custom sensors, off until the user places them. */
+    /** A fresh profile with every sensor in its starting color, listing the shared custom sensors, off until placed. */
     fun create(name: String) = commit {
         val content = ProfileContent(PanelAppearance.fresh()).withCustomLibrary(it.customLibrary)
-        it.add(name, content.copy(appearance = content.appearance.withDistributedColors(swatches()).withUnplacedSensorsDisabled()))
+        it.add(name, content.copy(appearance = content.appearance.withInitialSensorColors().withUnplacedSensorsDisabled()))
     }
     /** The copy shows the same shared custom sensors as its original. */
     fun duplicate(id: String, name: String) = commit { current ->

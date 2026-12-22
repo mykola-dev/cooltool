@@ -8,6 +8,12 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SwatchPaletteTest {
+    @Test fun everySensorStartsWithAPaletteColor() {
+        val colors = PanelMetric.entries.map { initialSensorArgb(it) } +
+            CustomPresets.all.map { initialSensorArgb(PanelMetric.newCustom(), it.key) }
+        colors.forEach { assertTrue(it.toString(16), it in SwatchPalette.seeds) }
+    }
+
     @Test fun defaultPaletteHasFourteenHuesInTwoSaturationsPlusNeutrals() {
         val tinted = SwatchPalette.seeds.take(28).map(HsvColor::from)
         assertEquals(28, SwatchPalette.seeds.take(28).distinct().size)

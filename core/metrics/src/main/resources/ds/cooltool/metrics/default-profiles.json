@@ -1,5 +1,5 @@
 {
-    "schemaVersion": 44,
+    "schemaVersion": 45,
     "activeId": "cooltool",
     "customSensors": [
         {
@@ -269,7 +269,7 @@
                             "alert": 4287405311
                         },
                         "battery_voltage": {
-                            "text": 4279828479
+                            "text": 4293787430
                         },
                         "cell_signal": {
                             "text": 4290214399
@@ -281,7 +281,7 @@
                             "text": 4294934699
                         },
                         "gnss_satellites": {
-                            "text": 4290554532
+                            "text": 4292927712
                         },
                         "network_tx": {
                             "text": 4294911689
@@ -293,22 +293,22 @@
                             "text": 4285434879
                         },
                         "disk_read": {
-                            "text": 4286755327
+                            "text": 4287430645
                         },
                         "disk_write": {
-                            "text": 4294929984
+                            "text": 4294937826
                         },
                         "battery_temperature": {
-                            "text": 4278249078
+                            "text": 4294951564
                         },
                         "battery_plugged": {
-                            "text": 4294962943
+                            "text": 4289789734
                         },
                         "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
                             "text": 4294967040
                         },
                         "skin_temperature": {
-                            "text": 4294929984
+                            "text": 4294937779
                         },
                         "cpu_process": {
                             "text": 4287423231
@@ -323,7 +323,7 @@
                             "text": 4294945600
                         },
                         "cpu_headroom": {
-                            "text": 4287430601
+                            "text": 4287415039
                         },
                         "notifications": {
                             "alert": 4294911599
@@ -342,6 +342,42 @@
                         },
                         "custom_8b4d588335d74319abe2a69517501774": {
                             "text": 4291611852
+                        },
+                        "cpu_frequency": {
+                            "text": 4280716287
+                        },
+                        "memory_total": {
+                            "text": 4291398911
+                        },
+                        "storage_total": {
+                            "text": 4287405311
+                        },
+                        "battery_status": {
+                            "text": 4287430550
+                        },
+                        "ambient_temperature": {
+                            "text": 4294962316
+                        },
+                        "audio": {
+                            "text": 4294911599
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4287430550
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4287430601
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4289789734
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
+                            "text": 4294951564
+                        },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4287415039
+                        },
+                        "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
+                            "text": 4291398911
                         }
                     }
                 },
@@ -835,28 +871,28 @@
                             "text": 4280409649
                         },
                         "memory_total": {
-                            "text": 4280716287
+                            "text": 4291398911
                         },
                         "battery_current": {
-                            "text": 4294937740
+                            "text": 4294957862
                         },
                         "battery_voltage": {
-                            "text": 4280745882
+                            "text": 4293787430
                         },
                         "battery_temperature": {
-                            "text": 4280697855
-                        },
-                        "battery_plugged": {
                             "text": 4294951564
                         },
+                        "battery_plugged": {
+                            "text": 4289789734
+                        },
                         "battery_status": {
-                            "text": 4280745965
+                            "text": 4287430550
                         },
                         "wifi_signal": {
-                            "text": 4288292607
+                            "text": 4280745882
                         },
                         "cell_signal": {
-                            "text": 4294962316
+                            "text": 4292214668
                         },
                         "network_rx": {
                             "text": 4278190080
@@ -868,76 +904,82 @@
                             "text": 4294311820
                         },
                         "network_transport": {
-                            "text": 4294967295
-                        },
-                        "storage_available": {
-                            "text": 4294911599
-                        },
-                        "storage_total": {
-                            "text": 4292214668
-                        },
-                        "clock": {
-                            "text": 4287423231
-                        },
-                        "cpu_temperature": {
-                            "text": 4294911526
-                        },
-                        "gpu_temperature": {
-                            "text": 4287430550
-                        },
-                        "skin_temperature": {
-                            "text": 4287415039
-                        },
-                        "ambient_temperature": {
-                            "text": 4294937382
-                        },
-                        "disk_read": {
                             "text": 4287430601
                         },
-                        "disk_write": {
+                        "storage_available": {
+                            "text": 4280697855
+                        },
+                        "storage_total": {
                             "text": 4287405311
                         },
-                        "cpu_frequency": {
-                            "text": 4294957862
+                        "clock": {
+                            "text": 4294967295
                         },
-                        "cpu_headroom": {
-                            "text": 4287430645
+                        "cpu_temperature": {
+                            "text": 4294937382
                         },
-                        "gnss_satellites": {
-                            "text": 4291398911
+                        "gpu_temperature": {
+                            "text": 4294937740
                         },
-                        "cpu_process": {
-                            "text": 4293787430
-                        },
-                        "notifications": {
-                            "text": 4292927712
-                        },
-                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
-                            "text": 4294937826
-                        },
-                        "custom_2211439454d24060b2e669d9332bb728": {
-                            "text": 4289789734
-                        },
-                        "custom_0a5af1998086434194ac7242bf451134": {
-                            "text": 4280732159
-                        },
-                        "custom_8b4d588335d74319abe2a69517501774": {
+                        "skin_temperature": {
                             "text": 4294937779
                         },
-                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
-                            "text": 4280745784
+                        "ambient_temperature": {
+                            "text": 4294962316
                         },
-                        "custom_60a876b90e714165ab20b1883136834a": {
+                        "disk_read": {
+                            "text": 4287430645
+                        },
+                        "disk_write": {
+                            "text": 4294937826
+                        },
+                        "cpu_frequency": {
                             "text": 4280716287
                         },
-                        "custom_de7912f4dac74d4dae49699d1f12a727": {
-                            "text": 4280745882
+                        "cpu_headroom": {
+                            "text": 4287415039
                         },
-                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                        "gnss_satellites": {
+                            "text": 4292927712
+                        },
+                        "cpu_process": {
+                            "text": 4287423231
+                        },
+                        "notifications": {
+                            "text": 4294962316
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4287423231
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4287430550
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4294962316
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4287405311
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4287430601
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4289789734
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
                             "text": 4294951564
                         },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4287415039
+                        },
                         "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
-                            "text": 4288292607
+                            "text": 4291398911
+                        },
+                        "audio": {
+                            "text": 4294911599
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294937382
                         }
                     }
                 },
@@ -1361,7 +1403,7 @@
                 "palette": {
                     "sensors": {
                         "memory": {
-                            "text": 4280732159
+                            "text": 4288292607
                         },
                         "battery": {
                             "text": 4294937779
@@ -1370,31 +1412,31 @@
                             "text": 4280745784
                         },
                         "memory_total": {
-                            "text": 4280716287
+                            "text": 4291398911
                         },
                         "battery_current": {
-                            "text": 4294937740
+                            "text": 4294957862
                         },
                         "battery_voltage": {
-                            "text": 4280745882
+                            "text": 4293787430
                         },
                         "battery_temperature": {
-                            "text": 4280697855
-                        },
-                        "battery_plugged": {
                             "text": 4294951564
                         },
+                        "battery_plugged": {
+                            "text": 4289789734
+                        },
                         "battery_status": {
-                            "text": 4280745965
+                            "text": 4287430550
                         },
                         "wifi_signal": {
-                            "text": 4288292607
+                            "text": 4280745882
                         },
                         "cell_signal": {
-                            "text": 4294962316
+                            "text": 4292214668
                         },
                         "network_rx": {
-                            "text": 4278190080
+                            "text": 4280745965
                         },
                         "network_tx": {
                             "text": 4294911689
@@ -1403,76 +1445,82 @@
                             "text": 4294311820
                         },
                         "network_transport": {
-                            "text": 4294967295
-                        },
-                        "storage_available": {
-                            "text": 4294911599
-                        },
-                        "storage_total": {
-                            "text": 4292214668
-                        },
-                        "clock": {
-                            "text": 4287423231
-                        },
-                        "cpu_temperature": {
-                            "text": 4294911526
-                        },
-                        "gpu_temperature": {
-                            "text": 4287430550
-                        },
-                        "skin_temperature": {
-                            "text": 4287415039
-                        },
-                        "ambient_temperature": {
-                            "text": 4294937382
-                        },
-                        "disk_read": {
                             "text": 4287430601
                         },
-                        "disk_write": {
+                        "storage_available": {
+                            "text": 4280697855
+                        },
+                        "storage_total": {
                             "text": 4287405311
                         },
-                        "cpu_frequency": {
-                            "text": 4294957862
+                        "clock": {
+                            "text": 4294967295
                         },
-                        "cpu_headroom": {
+                        "cpu_temperature": {
+                            "text": 4294937382
+                        },
+                        "gpu_temperature": {
+                            "text": 4294937740
+                        },
+                        "skin_temperature": {
+                            "text": 4294937779
+                        },
+                        "ambient_temperature": {
+                            "text": 4294962316
+                        },
+                        "disk_read": {
                             "text": 4287430645
                         },
+                        "disk_write": {
+                            "text": 4294937826
+                        },
+                        "cpu_frequency": {
+                            "text": 4280716287
+                        },
+                        "cpu_headroom": {
+                            "text": 4287415039
+                        },
                         "gnss_satellites": {
-                            "text": 4291398911
+                            "text": 4292927712
                         },
                         "cpu_process": {
-                            "text": 4293787430
+                            "text": 4287423231
                         },
                         "notifications": {
                             "text": 4292927712
                         },
                         "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
-                            "text": 4294937826
+                            "text": 4287423231
                         },
                         "custom_2211439454d24060b2e669d9332bb728": {
-                            "text": 4289789734
+                            "text": 4287430550
                         },
                         "custom_0a5af1998086434194ac7242bf451134": {
-                            "text": 4280732159
+                            "text": 4294962316
                         },
                         "custom_8b4d588335d74319abe2a69517501774": {
-                            "text": 4294937779
+                            "text": 4287405311
                         },
                         "custom_2c1d3d1363fc43cea56c21360c74c01a": {
-                            "text": 4280745784
+                            "text": 4287430601
                         },
                         "custom_60a876b90e714165ab20b1883136834a": {
-                            "text": 4280716287
+                            "text": 4289789734
                         },
                         "custom_de7912f4dac74d4dae49699d1f12a727": {
-                            "text": 4280745882
-                        },
-                        "custom_375472a001cb4a4cbe46d5f182138f38": {
                             "text": 4294951564
                         },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4287415039
+                        },
                         "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
-                            "text": 4288292607
+                            "text": 4291398911
+                        },
+                        "audio": {
+                            "text": 4294911599
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294937382
                         }
                     }
                 },
@@ -1889,40 +1937,40 @@
                     "background": 1275068416,
                     "sensors": {
                         "memory": {
-                            "text": 4280732159
-                        },
-                        "battery": {
-                            "text": 4294937779
-                        },
-                        "cpu_system": {
-                            "text": 4280745784
-                        },
-                        "memory_total": {
-                            "text": 4280716287
-                        },
-                        "battery_current": {
-                            "text": 4294937740
-                        },
-                        "battery_voltage": {
-                            "text": 4280745882
-                        },
-                        "battery_temperature": {
-                            "text": 4280697855
-                        },
-                        "battery_plugged": {
-                            "text": 4294951564
-                        },
-                        "battery_status": {
-                            "text": 4280745965
-                        },
-                        "wifi_signal": {
                             "text": 4288292607
                         },
+                        "battery": {
+                            "text": 4280745784
+                        },
+                        "cpu_system": {
+                            "text": 4280732159
+                        },
+                        "memory_total": {
+                            "text": 4291398911
+                        },
+                        "battery_current": {
+                            "text": 4294957862
+                        },
+                        "battery_voltage": {
+                            "text": 4293787430
+                        },
+                        "battery_temperature": {
+                            "text": 4294951564
+                        },
+                        "battery_plugged": {
+                            "text": 4289789734
+                        },
+                        "battery_status": {
+                            "text": 4287430550
+                        },
+                        "wifi_signal": {
+                            "text": 4280745882
+                        },
                         "cell_signal": {
-                            "text": 4294962316
+                            "text": 4292214668
                         },
                         "network_rx": {
-                            "text": 4278190080
+                            "text": 4280745965
                         },
                         "network_tx": {
                             "text": 4294911689
@@ -1931,76 +1979,79 @@
                             "text": 4294311820
                         },
                         "network_transport": {
-                            "text": 4294967295
-                        },
-                        "storage_available": {
-                            "text": 4294911599
-                        },
-                        "storage_total": {
-                            "text": 4292214668
-                        },
-                        "clock": {
-                            "text": 4287423231
-                        },
-                        "cpu_temperature": {
-                            "text": 4294911526
-                        },
-                        "gpu_temperature": {
-                            "text": 4287430550
-                        },
-                        "skin_temperature": {
-                            "text": 4287415039
-                        },
-                        "ambient_temperature": {
-                            "text": 4294937382
-                        },
-                        "disk_read": {
                             "text": 4287430601
                         },
-                        "disk_write": {
+                        "storage_available": {
+                            "text": 4280697855
+                        },
+                        "storage_total": {
                             "text": 4287405311
                         },
-                        "cpu_frequency": {
-                            "text": 4294957862
+                        "clock": {
+                            "text": 4294967295
                         },
-                        "cpu_headroom": {
-                            "text": 4287430645
+                        "cpu_temperature": {
+                            "text": 4294937382
                         },
-                        "gnss_satellites": {
-                            "text": 4291398911
+                        "gpu_temperature": {
+                            "text": 4294937740
                         },
-                        "cpu_process": {
-                            "text": 4293787430
-                        },
-                        "notifications": {
-                            "text": 4292927712
-                        },
-                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
-                            "text": 4294937826
-                        },
-                        "custom_2211439454d24060b2e669d9332bb728": {
-                            "text": 4289789734
-                        },
-                        "custom_0a5af1998086434194ac7242bf451134": {
-                            "text": 4280732159
-                        },
-                        "custom_8b4d588335d74319abe2a69517501774": {
+                        "skin_temperature": {
                             "text": 4294937779
                         },
-                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
-                            "text": 4280745784
+                        "ambient_temperature": {
+                            "text": 4294962316
                         },
-                        "custom_60a876b90e714165ab20b1883136834a": {
+                        "disk_read": {
+                            "text": 4287430645
+                        },
+                        "disk_write": {
+                            "text": 4294937826
+                        },
+                        "cpu_frequency": {
                             "text": 4280716287
                         },
-                        "custom_de7912f4dac74d4dae49699d1f12a727": {
-                            "text": 4280745882
+                        "cpu_headroom": {
+                            "text": 4287415039
                         },
-                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                        "gnss_satellites": {
+                            "text": 4292927712
+                        },
+                        "cpu_process": {
+                            "text": 4287423231
+                        },
+                        "notifications": {
+                            "text": 4294962316
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4287423231
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4287430550
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4294962316
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4287405311
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4287430601
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4289789734
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
                             "text": 4294951564
                         },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4287415039
+                        },
                         "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
-                            "text": 4288292607
+                            "text": 4291398911
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294937382
                         }
                     }
                 },
@@ -2423,22 +2474,22 @@
                             "text": 4280745784
                         },
                         "memory_total": {
-                            "text": 4280716287
+                            "text": 4291398911
                         },
                         "battery_current": {
-                            "text": 4294937740
+                            "text": 4294957862
                         },
                         "battery_voltage": {
-                            "text": 4280745882
+                            "text": 4293787430
                         },
                         "battery_temperature": {
                             "text": 4280697855
                         },
                         "battery_plugged": {
-                            "text": 4294951564
+                            "text": 4289789734
                         },
                         "battery_status": {
-                            "text": 4280745965
+                            "text": 4287430550
                         },
                         "wifi_signal": {
                             "text": 4288292607
@@ -2456,16 +2507,16 @@
                             "text": 4294311820
                         },
                         "network_transport": {
-                            "text": 4294967295
+                            "text": 4287430601
                         },
                         "storage_available": {
-                            "text": 4294911599
+                            "text": 4280697855
                         },
                         "storage_total": {
-                            "text": 4292214668
+                            "text": 4287405311
                         },
                         "clock": {
-                            "text": 4287423231
+                            "text": 4294967295
                         },
                         "cpu_temperature": {
                             "text": 4294911526
@@ -2474,58 +2525,64 @@
                             "text": 4287430550
                         },
                         "skin_temperature": {
-                            "text": 4287415039
+                            "text": 4294937779
                         },
                         "ambient_temperature": {
-                            "text": 4294937382
+                            "text": 4294962316
                         },
                         "disk_read": {
-                            "text": 4287430601
-                        },
-                        "disk_write": {
-                            "text": 4287405311
-                        },
-                        "cpu_frequency": {
-                            "text": 4294957862
-                        },
-                        "cpu_headroom": {
                             "text": 4287430645
                         },
+                        "disk_write": {
+                            "text": 4294937826
+                        },
+                        "cpu_frequency": {
+                            "text": 4280716287
+                        },
+                        "cpu_headroom": {
+                            "text": 4287415039
+                        },
                         "gnss_satellites": {
-                            "text": 4291398911
+                            "text": 4292927712
                         },
                         "cpu_process": {
-                            "text": 4293787430
+                            "text": 4287423231
                         },
                         "notifications": {
                             "text": 4292927712
                         },
                         "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
-                            "text": 4294937826
+                            "text": 4287423231
                         },
                         "custom_2211439454d24060b2e669d9332bb728": {
-                            "text": 4289789734
+                            "text": 4287430550
                         },
                         "custom_0a5af1998086434194ac7242bf451134": {
-                            "text": 4280732159
+                            "text": 4294962316
                         },
                         "custom_8b4d588335d74319abe2a69517501774": {
-                            "text": 4294937779
+                            "text": 4287405311
                         },
                         "custom_2c1d3d1363fc43cea56c21360c74c01a": {
-                            "text": 4280745784
+                            "text": 4287430601
                         },
                         "custom_60a876b90e714165ab20b1883136834a": {
-                            "text": 4280716287
+                            "text": 4289789734
                         },
                         "custom_de7912f4dac74d4dae49699d1f12a727": {
-                            "text": 4280745882
-                        },
-                        "custom_375472a001cb4a4cbe46d5f182138f38": {
                             "text": 4294951564
                         },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4287415039
+                        },
                         "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
-                            "text": 4288292607
+                            "text": 4291398911
+                        },
+                        "audio": {
+                            "text": 4294911599
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294937382
                         }
                     }
                 },
@@ -2937,40 +2994,40 @@
                     "background": 0,
                     "sensors": {
                         "memory": {
-                            "text": 4280732159
-                        },
-                        "battery": {
-                            "text": 4294937779
-                        },
-                        "cpu_system": {
-                            "text": 4280745784
-                        },
-                        "memory_total": {
-                            "text": 4280716287
-                        },
-                        "battery_current": {
-                            "text": 4294937740
-                        },
-                        "battery_voltage": {
-                            "text": 4280745882
-                        },
-                        "battery_temperature": {
-                            "text": 4280697855
-                        },
-                        "battery_plugged": {
-                            "text": 4294951564
-                        },
-                        "battery_status": {
-                            "text": 4280745965
-                        },
-                        "wifi_signal": {
                             "text": 4288292607
                         },
+                        "battery": {
+                            "text": 4280745784
+                        },
+                        "cpu_system": {
+                            "text": 4280732159
+                        },
+                        "memory_total": {
+                            "text": 4291398911
+                        },
+                        "battery_current": {
+                            "text": 4294957862
+                        },
+                        "battery_voltage": {
+                            "text": 4293787430
+                        },
+                        "battery_temperature": {
+                            "text": 4294951564
+                        },
+                        "battery_plugged": {
+                            "text": 4289789734
+                        },
+                        "battery_status": {
+                            "text": 4287430550
+                        },
+                        "wifi_signal": {
+                            "text": 4280745882
+                        },
                         "cell_signal": {
-                            "text": 4294962316
+                            "text": 4292214668
                         },
                         "network_rx": {
-                            "text": 4278190080
+                            "text": 4280745965
                         },
                         "network_tx": {
                             "text": 4294911689
@@ -2979,79 +3036,82 @@
                             "text": 4294311820
                         },
                         "network_transport": {
-                            "text": 4294967295
-                        },
-                        "storage_available": {
-                            "text": 4294911599
-                        },
-                        "storage_total": {
-                            "text": 4292214668
-                        },
-                        "clock": {
-                            "text": 4287423231
-                        },
-                        "cpu_temperature": {
-                            "text": 4294911526
-                        },
-                        "gpu_temperature": {
-                            "text": 4287430550
-                        },
-                        "skin_temperature": {
-                            "text": 4287415039
-                        },
-                        "ambient_temperature": {
-                            "text": 4294937382
-                        },
-                        "disk_read": {
                             "text": 4287430601
                         },
-                        "disk_write": {
+                        "storage_available": {
+                            "text": 4280697855
+                        },
+                        "storage_total": {
                             "text": 4287405311
                         },
-                        "cpu_frequency": {
-                            "text": 4294957862
+                        "clock": {
+                            "text": 4294967295
                         },
-                        "cpu_headroom": {
-                            "text": 4287430645
+                        "cpu_temperature": {
+                            "text": 4294937382
                         },
-                        "gnss_satellites": {
-                            "text": 4291398911
+                        "gpu_temperature": {
+                            "text": 4294937740
                         },
-                        "cpu_process": {
-                            "text": 4293787430
-                        },
-                        "notifications": {
-                            "text": 4292927712
-                        },
-                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
-                            "text": 4294937826
-                        },
-                        "custom_2211439454d24060b2e669d9332bb728": {
-                            "text": 4289789734
-                        },
-                        "custom_0a5af1998086434194ac7242bf451134": {
-                            "text": 4280732159
-                        },
-                        "custom_8b4d588335d74319abe2a69517501774": {
+                        "skin_temperature": {
                             "text": 4294937779
                         },
-                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
-                            "text": 4280745784
+                        "ambient_temperature": {
+                            "text": 4294962316
                         },
-                        "custom_60a876b90e714165ab20b1883136834a": {
+                        "disk_read": {
+                            "text": 4287430645
+                        },
+                        "disk_write": {
+                            "text": 4294937826
+                        },
+                        "cpu_frequency": {
                             "text": 4280716287
                         },
-                        "custom_de7912f4dac74d4dae49699d1f12a727": {
-                            "text": 4280745882
+                        "cpu_headroom": {
+                            "text": 4287415039
                         },
-                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                        "gnss_satellites": {
+                            "text": 4292927712
+                        },
+                        "cpu_process": {
+                            "text": 4287423231
+                        },
+                        "notifications": {
+                            "text": 4294962316
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4287423231
+                        },
+                        "custom_2211439454d24060b2e669d9332bb728": {
+                            "text": 4287430550
+                        },
+                        "custom_0a5af1998086434194ac7242bf451134": {
+                            "text": 4294962316
+                        },
+                        "custom_8b4d588335d74319abe2a69517501774": {
+                            "text": 4287405311
+                        },
+                        "custom_2c1d3d1363fc43cea56c21360c74c01a": {
+                            "text": 4287430601
+                        },
+                        "custom_60a876b90e714165ab20b1883136834a": {
+                            "text": 4289789734
+                        },
+                        "custom_de7912f4dac74d4dae49699d1f12a727": {
                             "text": 4294951564
                         },
+                        "custom_375472a001cb4a4cbe46d5f182138f38": {
+                            "text": 4287415039
+                        },
                         "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
-                            "text": 4288292607
+                            "text": 4291398911
                         },
                         "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
                             "text": 4294962316
+                        },
+                        "audio": {
+                            "text": 4294911599
                         }
                     }
                 },
@@ -3463,40 +3523,40 @@
                     "background": 4278190080,
                     "sensors": {
                         "memory": {
-                            "text": 4280732159
+                            "text": 4288292607
                         },
                         "battery": {
-                            "text": 4294937779
-                        },
-                        "cpu_system": {
                             "text": 4280745784
                         },
+                        "cpu_system": {
+                            "text": 4280732159
+                        },
                         "memory_total": {
-                            "text": 4280716287
+                            "text": 4291398911
                         },
                         "battery_current": {
-                            "text": 4294937740
+                            "text": 4294957862
                         },
                         "battery_voltage": {
-                            "text": 4280745882
+                            "text": 4293787430
                         },
                         "battery_temperature": {
                             "text": 4280697855
                         },
                         "battery_plugged": {
-                            "text": 4294951564
+                            "text": 4289789734
                         },
                         "battery_status": {
-                            "text": 4280745965
+                            "text": 4287430550
                         },
                         "wifi_signal": {
-                            "text": 4288292607
+                            "text": 4280745882
                         },
                         "cell_signal": {
-                            "text": 4294962316
+                            "text": 4292214668
                         },
                         "network_rx": {
-                            "text": 4278190080
+                            "text": 4280745965
                         },
                         "network_tx": {
                             "text": 4294911689
@@ -3505,16 +3565,16 @@
                             "text": 4294311820
                         },
                         "network_transport": {
-                            "text": 4294967295
+                            "text": 4287430601
                         },
                         "storage_available": {
-                            "text": 4294911599
+                            "text": 4280697855
                         },
                         "storage_total": {
-                            "text": 4292214668
+                            "text": 4287405311
                         },
                         "clock": {
-                            "text": 4287423231
+                            "text": 4294967295
                         },
                         "cpu_temperature": {
                             "text": 4294911526
@@ -3529,52 +3589,58 @@
                             "text": 4294937382
                         },
                         "disk_read": {
-                            "text": 4287430601
-                        },
-                        "disk_write": {
-                            "text": 4287405311
-                        },
-                        "cpu_frequency": {
-                            "text": 4294957862
-                        },
-                        "cpu_headroom": {
                             "text": 4287430645
                         },
-                        "gnss_satellites": {
-                            "text": 4291398911
-                        },
-                        "cpu_process": {
-                            "text": 4293787430
-                        },
-                        "notifications": {
-                            "text": 4292927712
-                        },
-                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                        "disk_write": {
                             "text": 4294937826
                         },
+                        "cpu_frequency": {
+                            "text": 4280716287
+                        },
+                        "cpu_headroom": {
+                            "text": 4287415039
+                        },
+                        "gnss_satellites": {
+                            "text": 4292927712
+                        },
+                        "cpu_process": {
+                            "text": 4287423231
+                        },
+                        "notifications": {
+                            "text": 4294962316
+                        },
+                        "custom_8d1a4a0a2d5d4046b4d8cb8df461d368": {
+                            "text": 4287423231
+                        },
                         "custom_2211439454d24060b2e669d9332bb728": {
-                            "text": 4289789734
+                            "text": 4287430550
                         },
                         "custom_0a5af1998086434194ac7242bf451134": {
                             "text": 4280732159
                         },
                         "custom_8b4d588335d74319abe2a69517501774": {
-                            "text": 4294937779
+                            "text": 4287405311
                         },
                         "custom_2c1d3d1363fc43cea56c21360c74c01a": {
-                            "text": 4280745784
+                            "text": 4287430601
                         },
                         "custom_60a876b90e714165ab20b1883136834a": {
-                            "text": 4280716287
+                            "text": 4289789734
                         },
                         "custom_de7912f4dac74d4dae49699d1f12a727": {
                             "text": 4280745882
                         },
                         "custom_375472a001cb4a4cbe46d5f182138f38": {
-                            "text": 4280697855
+                            "text": 4287415039
                         },
                         "custom_6dfc06fbea0b4b0fa4fc44a8abfb2abd": {
-                            "text": 4294951564
+                            "text": 4291398911
+                        },
+                        "audio": {
+                            "text": 4294911599
+                        },
+                        "custom_d79baa523c0e4ffc879ee9b7f5c43f83": {
+                            "text": 4294937382
                         }
                     }
                 },
@@ -4015,7 +4081,7 @@
                     "background": 3120562176,
                     "sensors": {
                         "memory_total": {
-                            "text": 4279150576
+                            "text": 4291398911
                         },
                         "battery_current": {
                             "text": 4285988611
@@ -4042,7 +4108,7 @@
                             "text": 4285329496
                         },
                         "storage_total": {
-                            "text": 4283251440
+                            "text": 4287405311
                         },
                         "clock": {
                             "text": 4293945293
@@ -4127,6 +4193,9 @@
                         },
                         "battery": {
                             "text": 4288405853
+                        },
+                        "audio": {
+                            "text": 4294911599
                         }
                     }
                 },

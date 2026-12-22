@@ -111,16 +111,15 @@ class ProfilesControllerTest {
         assertEquals(listOf("first", "third"), store.profiles.value.profiles.map { it.id })
     }
 
-    @Test fun newProfilesSpreadTheAppPaletteOverEverySensor() = runTest {
+    @Test fun newProfilesGiveEverySensorItsFixedColor() = runTest {
         val store = Store()
-        val swatches = listOf(0xFFFF0000L, 0xFF00FF00L, 0xFF0000FFL)
-        val controller = ProfilesController(store, backgroundScope) { swatches }
+        val controller = ProfilesController(store, backgroundScope)
         runCurrent()
         controller.create("Colored")
         runCurrent()
         val style = store.profiles.value.profiles.last().content.appearance
         style.order.forEach { metric ->
-            assertTrue(style.sensorColorOverride(metric, SensorColorChannel.Color) in swatches)
+            assertEquals(initialSensorArgb(metric), style.sensorColorOverride(metric, SensorColorChannel.Color))
         }
     }
 
