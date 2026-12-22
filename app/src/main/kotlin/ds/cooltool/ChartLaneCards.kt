@@ -16,11 +16,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -38,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
@@ -69,13 +66,13 @@ private const val MinLaneShare = .1f
 
 /**
  * The chart lanes as constructor cards in one full-width row, each as wide as its weight. A tap
- * selects a lane; a second tap opens its sensor's settings. A long press lifts a lane to reorder
- * or drop on the trash; a long press on the gap between two lanes moves width between them.
+ * opens the lane's sensor settings. A long press lifts a lane to reorder or drop on the trash;
+ * a long press on the gap between two lanes moves width between them.
  */
 @Composable
 internal fun ChartLaneCards(
-    draft: PanelAppearance, selected: Int, enabled: Boolean, canRemove: Boolean,
-    select: (Int) -> Unit, change: (PanelAppearance) -> Unit,
+    draft: PanelAppearance, enabled: Boolean, canRemove: Boolean,
+    change: (PanelAppearance) -> Unit,
     header: @Composable (LaneRowHeader) -> Unit,
 ) {
     val lanes = draft.charts
@@ -92,7 +89,6 @@ internal fun ChartLaneCards(
     val latestLanes by rememberUpdatedState(lanes)
     val latestDraft by rememberUpdatedState(draft)
     val latestChange by rememberUpdatedState(change)
-    val latestSelect by rememberUpdatedState(select)
     val latestCanRemove by rememberUpdatedState(canRemove)
     val latestEnabled by rememberUpdatedState(enabled)
     val trashPadding = with(density) { CardTrashHitPadding.toPx() }
@@ -109,14 +105,10 @@ internal fun ChartLaneCards(
         if (latestEnabled && current.charts == pending.active.original) {
             val from = current.charts.indexOfFirst { it.source == pending.active.source }
             if (pending.removing) {
-                if (latestCanRemove) {
-                    latestChange(current.withChartRemoved(from))
-                    latestSelect((from - 1).coerceAtLeast(0))
-                }
+                if (latestCanRemove) latestChange(current.withChartRemoved(from))
             } else {
                 val to = pending.active.preview.indexOfFirst { it.source == pending.active.source }
                 if (to != from) latestChange(current.withChartMoved(from, to))
-                latestSelect(to)
             }
         }
         landing = null
@@ -145,7 +137,6 @@ internal fun ChartLaneCards(
     val moveEarlier = stringResource(R.string.move_earlier)
     val moveLater = stringResource(R.string.move_later)
     val removeLabel = stringResource(R.string.action_delete)
-    val selectLabel = stringResource(R.string.chart_select)
     val sensorOff = stringResource(R.string.card_sensor_off)
     val sensorSettingsLabel = stringResource(R.string.tv_sensor_settings)
     val openSensor = LocalOpenSensorSettings.current
@@ -174,7 +165,6 @@ internal fun ChartLaneCards(
                 val origin = hit.value.positionInRoot()
                 val size = Size(hit.value.size.width.toFloat(), hit.value.size.height.toFloat())
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                latestSelect(latestLanes.indexOfFirst { it.source == hit.key })
                 drag = LaneDrag(hit.key, pointer, pointer - origin, size, latestLanes, latestLanes)
                 var completed = false
                 try {
@@ -223,25 +213,22 @@ internal fun ChartLaneCards(
                                 .onGloballyPositioned { laneBounds[lane.source] = it }, animate = resizing == null) {
                                 if (held) with(density) {
                                     CardGhost(laneWidthPx(lane).toDp(), SettingsGeometry.labelHeight)
-                                } else LaneCard(draft, lane, title(lane), selected = index == selected && drag == null,
+                                } else LaneCard(draft, lane, title(lane),
                                     Modifier.fillMaxSize()
-                                        // A tap selects; a second tap on the selected sensor lane opens its settings.
-                                        .clickable(enabled, onClickLabel = if (index == selected)
-                                            sensorSettingsLabel else selectLabel, role = Role.Button) {
-                                            if (index == selected) openSensor(lane.sensor, SensorDetailPage.Appearance) else select(index)
+                                        .clickable(enabled, onClickLabel = sensorSettingsLabel, role = Role.Button) {
+                                            openSensor(lane.sensor, SensorDetailPage.Appearance)
                                         }
                                         .semantics {
-                                            this.selected = index == selected
                                             if (lane.sensor in draft.disabledMetrics) stateDescription = sensorOff
                                             customActions = buildList {
                                                 if (index > 0) add(CustomAccessibilityAction(moveEarlier) {
-                                                    change(draft.withChartMoved(index, index - 1)); select(index - 1); true
+                                                    change(draft.withChartMoved(index, index - 1)); true
                                                 })
                                                 if (index < lanes.lastIndex) add(CustomAccessibilityAction(moveLater) {
-                                                    change(draft.withChartMoved(index, index + 1)); select(index + 1); true
+                                                    change(draft.withChartMoved(index, index + 1)); true
                                                 })
                                                 if (canRemove) add(CustomAccessibilityAction(removeLabel) {
-                                                    change(draft.withChartRemoved(index)); select((index - 1).coerceAtLeast(0)); true
+                                                    change(draft.withChartRemoved(index)); true
                                                 })
                                             }
                                         })
@@ -306,7 +293,7 @@ internal fun ChartLaneCards(
             }.zIndex(1f)) {
                 CompositionLocalProvider(LocalCardLift provides if (removing) CardLift.Removing else CardLift.Lifted) {
                     with(density) {
-                        LaneCard(draft, lane, title(lane), selected = false,
+                        LaneCard(draft, lane, title(lane),
                             Modifier.size(active.size.width.toDp(), active.size.height.toDp()))
                     }
                 }
@@ -318,14 +305,14 @@ internal fun ChartLaneCards(
 
 /** One lane's card: a still sample of its chart in the lane's color, and its source's name. */
 @Composable
-private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, selected: Boolean, modifier: Modifier) {
+private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, modifier: Modifier) {
     val c = Cockpit.colors
     val color = Color(draft.chartArgb(lane.source))
     val signed = lane.metric?.let { metric ->
         draft.ranges[metric]?.let { it.minimum < 0 && it.maximum > 0 } ?: (metric == PanelMetric.BatteryCurrent)
     } == true
     val bars = remember(lane.source, signed) { SampleChart(lane.source, signed) }
-    // An off sensor dims its lane like its label and gauge cards; the selection ring stays bright.
+    // An off sensor dims its lane like its label and gauge cards.
     val off = lane.sensor in draft.disabledMetrics
     Box(modifier) {
         Box(Modifier.matchParentSize().alpha(if (off) .4f else 1f).constructorCard().clipToBounds()) {
@@ -346,10 +333,5 @@ private fun LaneCard(draft: PanelAppearance, lane: ChartLane, title: String, sel
         BouncingOverflowText(title, c.fg, Cockpit.type.label.style.copy(fontSize = 12.sp, lineHeight = 16.sp),
             Modifier.align(Alignment.TopStart).padding(horizontal = 6.dp, vertical = 3.dp))
         }
-        if (selected) Box(Modifier.matchParentSize().drawWithContent {
-            val s = 2.dp.toPx()
-            drawRoundRect(c.accent, Offset(s / 2, s / 2), Size(size.width - s, size.height - s),
-                CornerRadius(4.dp.toPx()), style = Stroke(s))
-        })
     }
 }

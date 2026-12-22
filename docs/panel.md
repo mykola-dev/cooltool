@@ -78,9 +78,8 @@ side by side from left to right; each draws its own source in its own color.
   sources (every plottable sensor, with **Audio** drawing the spectrum), each source at most once;
   while a lane is held, + becomes the trash. With no lanes there is no chart.
   The last lane cannot be removed while the panel has no labels or gauges.
-- Lane cards fill the editor's width; long titles scroll. A tap selects a lane;
-  a second tap on any selected lane opens
-  its sensor's **Appearance** tab, including Audio. Sources change through the + checklist.
+- Lane cards fill the editor's width; long titles scroll. A tap opens
+  the sensor's **Appearance** tab, including Audio. Sources change through the + checklist.
   At five lanes, unchecked sources in the checklist and a sensor's **Chart**
   placement are disabled; the sensor says the maximum is reached. A long press
   lifts a lane to reorder it or drop it on the trash.

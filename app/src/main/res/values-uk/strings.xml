@@ -222,7 +222,6 @@
     <string name="chart_resize">Змінити ширину графіка %1$d</string>
     <string name="chart_widen">Розширити графік</string>
     <string name="chart_narrow">Звузити графік</string>
-    <string name="chart_select">Вибрати</string>
     <string name="chart_equalizer">Еквалайзер</string>
     <string name="chart_redraw">Перемальовування</string>
     <string name="chart_update_interval">Інтервал оновлення графіка</string>

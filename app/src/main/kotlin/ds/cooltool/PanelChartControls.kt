@@ -6,7 +6,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.*
@@ -55,8 +54,6 @@ internal val LocalEqualizerRequestPending = staticCompositionLocalOf { false }
 internal fun PanelChartControls(
     draft: PanelAppearance, enabled: Boolean, change: (PanelAppearance) -> Unit,
 ) {
-    var selected by rememberSaveable { mutableIntStateOf(0) }
-    val index = selected.coerceIn(0, (draft.charts.size - 1).coerceAtLeast(0))
     var choosing by rememberSaveable { mutableStateOf(false) }
     val access = LocalAccess.current
     // The panel never ends up empty: the last lane stays while there are no labels or gauges.
@@ -65,7 +62,7 @@ internal fun PanelChartControls(
     // Placing a sensor on the panel asks for what it needs, like switching it on.
     fun requestFor(source: ChartSource) { (source as? ChartSource.History)?.let { access?.requestFor?.invoke(it.metric) } }
     val chooseCharts = stringResource(R.string.choose_charts)
-    ChartLaneCards(draft, index, enabled, canRemove, select = { selected = it }, change = change) { slots ->
+    ChartLaneCards(draft, enabled, canRemove, change) { slots ->
         SettingsSectionHeader(stringResource(R.string.charts), count = draft.charts.size) {
             // One fixed slot: the add action becomes the trash while a lane is held.
             Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
@@ -75,14 +72,14 @@ internal fun PanelChartControls(
         }
     }
     if (choosing) ChartChooser(draft, enabled, othersShown, dismiss = { choosing = false }, change = change,
-        added = { source, slot -> requestFor(source); selected = slot })
+        added = ::requestFor)
 }
 
 /** Checklist of every chart source, like the label and gauge choosers: checked sources have a lane. */
 @Composable
 private fun ChartChooser(
     draft: PanelAppearance, enabled: Boolean, othersShown: Boolean,
-    dismiss: () -> Unit, change: (PanelAppearance) -> Unit, added: (ChartSource, Int) -> Unit,
+    dismiss: () -> Unit, change: (PanelAppearance) -> Unit, added: (ChartSource) -> Unit,
 ) {
     // Clear all turns into Undo until the chooser closes or another box is toggled.
     var beforeClear by remember { mutableStateOf<PanelAppearance?>(null) }
@@ -112,7 +109,7 @@ private fun ChartChooser(
                 CtCheckboxRow(title, checked, { include ->
                     beforeClear = null
                     if (include && !checked && draft.charts.size < MaxChartLanes) {
-                        change(draft.withChartAdded(source)); added(source, draft.charts.size)
+                        change(draft.withChartAdded(source)); added(source)
                     } else if (!include && checked) change(draft.withChartRemoved(at))
                 }, enabled = enabled && if (checked) draft.charts.size > 1 || othersShown else draft.charts.size < MaxChartLanes)
             }

@@ -229,7 +229,6 @@
     <string name="chart_resize">Resize chart %1$d</string>
     <string name="chart_widen">Widen chart</string>
     <string name="chart_narrow">Narrow chart</string>
-    <string name="chart_select">Select</string>
     <string name="chart_equalizer">Equalizer</string>
     <string name="chart_redraw">Redraw</string>
     <string name="chart_update_interval">Chart update interval</string>
