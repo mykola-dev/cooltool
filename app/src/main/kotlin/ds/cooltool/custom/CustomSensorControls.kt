@@ -133,7 +133,11 @@ internal fun CustomSensorControls(
     } else if (fields.kind == CustomSourceKind.Derived) {
         // Any built-in sensor; its reading reaches Extraction as plain text.
         val words = ds.cooltool.panel.readingWords()
-        val sources = remember(words) { MetricCatalog.descriptors.filter { it.listed }.map { CtOption(it.metric, words.title(it.metric, SensorRegistry.BuiltIn)) } }
+        val order = ds.cooltool.LocalSensorOrder.current
+        val sources = remember(words, order) {
+            MetricCatalog.descriptors.filter { it.listed }.map { it.metric }.arrangedBy(order)
+                .map { CtOption(it, words.title(it, SensorRegistry.BuiltIn)) }
+        }
         CtDropdown(stringResource(R.string.source_sensor), fields.source, sources,
             { next -> if (next != fields.source) update(fields.copy(source = next)) }, enabled = editable)
     } else if (fields.kind == CustomSourceKind.Attribute) {

@@ -384,7 +384,7 @@ class MainActivity : ComponentActivity() {
             ds.cooltool.cockpit.theme.CockpitTheme {
             ds.cooltool.update.UpdateDialog(update, graph.updater::update, graph.updater::skip, graph.updater::dismiss)
             CompositionLocalProvider(LocalAccess provides accessUi, LocalDataUsage provides dataUsage,
-                LocalChartPanelSpace provides space,
+                LocalChartPanelSpace provides space, LocalSensorOrder provides builtInOrder,
                 ds.cooltool.custom.LocalCustomEdits provides customEdits,
                 ds.cooltool.homeassistant.LocalHomeAssistant provides homeAssistantUi) {
                 // Profile errors are toasts, never a banner above the tabs; a load failure offers Retry.

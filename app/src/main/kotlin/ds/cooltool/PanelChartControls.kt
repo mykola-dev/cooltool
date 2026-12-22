@@ -102,7 +102,8 @@ private fun ChartChooser(
             CtButton(stringResource(R.string.action_done), dismiss, style = CtButtonStyle.Accent, shape = CtButtonShape.Pill)
         },
     ) {
-        val sources = remember(draft.registry) { draft.chartSources() }
+        val order = LocalSensorOrder.current
+        val sources = remember(draft.registry, order) { draft.chartSources(order) }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
             items(sources, key = { (it as? ChartSource.History)?.metric?.storageKey ?: "equalizer" }) { source ->
                 val at = draft.charts.indexOfFirst { it.source == source }

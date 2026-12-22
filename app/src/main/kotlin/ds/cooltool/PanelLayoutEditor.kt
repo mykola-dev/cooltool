@@ -236,8 +236,9 @@ private fun LayoutMetricStrip(
         },
     ) {
         val words = ds.cooltool.panel.readingWords()
-        val eligible = remember(draft.registry, gauge) {
-            draft.listedSensors.filter { !gauge || supportsPlot(it, draft.registry) }
+        val order = LocalSensorOrder.current
+        val eligible = remember(draft.registry, gauge, order) {
+            draft.listedSensors.arrangedBy(order).filter { !gauge || supportsPlot(it, draft.registry) }
         }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
             items(eligible, key = { it.storageKey }) { metric ->

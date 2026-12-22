@@ -13,6 +13,18 @@ class SensorListOrderTest {
         assertEquals(listOf(1, 2, 3), listOf(1, 2, 3).moved(0, 5))
     }
 
+    @Test fun pickersFollowTheStoredOrderAndKeepCustomSensorsLast() {
+        val custom = CustomPresets.SwapFree.sensor()
+        val style = PanelAppearance.fresh().withCustomSensorAdded(custom)
+        val order = listOf(PanelMetric.CpuSystem, PanelMetric.Audio, PanelMetric.BatteryLevel)
+        val keys = order.map { it.storageKey }
+        val listed = style.listedSensors.arrangedBy(keys)
+        assertEquals(order, listed.take(3))
+        assertEquals(custom.id, listed.last())
+        assertEquals(listed.filter { supportsPlot(it, style.registry) }.map { it.chartSource() }, style.chartSources(keys))
+        assertEquals(style.chartSources().toSet(), style.chartSources(keys).toSet())
+    }
+
     @Test fun aDuplicateCopiesDefinitionStyleAndCadenceButIsOffAndNotOnThePanel() {
         val original = CustomPresets.SwapFree.sensor()
         val other = CustomPresets.LoadAverage.sensor()

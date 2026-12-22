@@ -125,9 +125,9 @@ fun PanelAppearance.withEqualChartWeights(): PanelAppearance =
 
 val PanelAppearance.chartWeightsEqual: Boolean get() = charts.map { it.weight }.distinct().size <= 1
 
-/** Plottable sensors in catalog order; Audio uses the spectrum instead of a history. */
-fun PanelAppearance.chartSources(): List<ChartSource> =
-    listedSensors.filter { supportsPlot(it, registry) }.map { it.chartSource() }
+/** Plottable sensors in the Sensors list [order]; Audio uses the spectrum instead of a history. */
+fun PanelAppearance.chartSources(order: List<String> = emptyList()): List<ChartSource> =
+    listedSensors.arrangedBy(order).filter { supportsPlot(it, registry) }.map { it.chartSource() }
 
 /** Whether lane [index] (null: a new lane) may switch to [source]; every source appears once. */
 fun PanelAppearance.chartSourceFree(source: ChartSource, index: Int?): Boolean =

@@ -1,9 +1,13 @@
 package ds.cooltool
 
 import android.content.Context
+import androidx.compose.runtime.compositionLocalOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+
+/** [SensorListOrder.builtIn] for pickers, so they list sensors like the Sensors tab does. */
+internal val LocalSensorOrder = compositionLocalOf<List<String>> { emptyList() }
 
 /**
  * The user's order of predefined sensors in the Sensors list, shared by every profile (storage keys;

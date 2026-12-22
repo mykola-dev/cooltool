@@ -358,7 +358,7 @@ data class PanelAppearance(
         )
     }
 
-    /** Sensors in the order every list and picker shows them: built-ins in catalog order, then custom. */
+    /** Built-ins in catalog order, then custom. Lists and pickers also apply the user's order ([arrangedBy]). */
     val listedSensors: List<PanelMetric> get() = registry.catalogSensors()
 
     val requestedMetrics: Set<PanelMetric> get() {

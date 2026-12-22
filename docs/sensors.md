@@ -30,7 +30,8 @@ switched on and says so.
 
 ## Catalog
 
-Listed in the Sensors tab in this order. Custom sensors follow in their own order.
+Listed in the Sensors tab in this order until rearranged there; sensor choosers use the same
+order. Custom sensors follow in their own order.
 
 | Sensor | Label | Source | Notes |
 | --- | --- | --- | --- |
