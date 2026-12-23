@@ -5,12 +5,7 @@
 - Redesigned sensor details: Sensor, Appearance and Advanced tabs.
 - Multi-chart: up to five chart lanes side by side.
 - Chart editor in Layout.
-- Charts use sensor colors with adjustable opacity.
-- Per-sensor chart interval, bar width and opacity.
 - Audio is now a sensor with a level label and RMS/Peak gauge.
-- Audio: dBFS units and a decibel gauge with adjustable scale.
-- Audio reads on the sensor screens without a running panel.
-- Percent charts always fill upward.
 - Minor UI improvements.
 
 ## 0.1.2
