@@ -452,7 +452,7 @@
     <string name="active_gnss_help">Працює незалежно від панелі.</string>
     <string name="action_stop">Зупинити</string>
     <string name="action_start">Запустити</string>
-    <string name="shell_link_intro">Shell Link дає CoolTool такий самий доступ до оболонки, як у комп’ютера, підключеного через ADB, — без root та інших застосунків. Він один раз підключається до ADB цього пристрою (порт 5555 або бездротове налагодження), а потім запускає у фоні невеликий помічник.</string>
+    <string name="shell_link_intro">Shell Link дає CoolTool такий самий доступ до оболонки, як у комп’ютера, підключеного через ADB, — без root та інших застосунків. Він один раз підключається до ADB цього пристрою (порт 5555 або бездротове налагодження), а потім запускає у фоні невеликий помічник. У разі бездротового налагодження він також тримає налагодження USB увімкненим, поки працює.</string>
     <string name="setup_header">Налаштування</string>
     <string name="developer_options">Параметри розробника</string>
     <string name="state_on">Увімкнено</string>

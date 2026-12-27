@@ -454,7 +454,7 @@
     <string name="active_gnss_help">Runs independently of the panel.</string>
     <string name="action_stop">Stop</string>
     <string name="action_start">Start</string>
-    <string name="shell_link_intro">Shell Link gives CoolTool the same shell access as a computer connected over ADB, without root or another app. It connects once to this device\'s ADB (port 5555 or Wireless debugging), then runs a small helper in the background.</string>
+    <string name="shell_link_intro">Shell Link gives CoolTool the same shell access as a computer connected over ADB, without root or another app. It connects once to this device\'s ADB (port 5555 or Wireless debugging), then runs a small helper in the background. With Wireless debugging, it also keeps USB debugging on while it runs.</string>
     <string name="setup_header">Set up</string>
     <string name="developer_options">Developer options</string>
     <string name="state_on">On</string>

@@ -16,6 +16,7 @@ import io.github.muntashirakon.adb.AdbAuthenticationFailedException
 import io.github.muntashirakon.adb.AdbPairingRequiredException
 import androidx.core.app.NotificationManagerCompat
 import java.io.IOException
+import java.net.ConnectException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.security.SecureRandom
@@ -105,6 +106,39 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
     private fun setWirelessDebugging(on: Boolean) = try {
         Settings.Global.putInt(app.contentResolver, AdbWifiEnabled, if (on) 1 else 0)
     } catch (_: SecurityException) { false }
+
+    private fun usbDebugging() = Settings.Global.getInt(app.contentResolver, Settings.Global.ADB_ENABLED, 0) == 1
+
+    /**
+     * With USB and Wireless debugging both off Android stops adbd, and the helper dies with it
+     * (it cannot leave adbd's cgroup). USB debugging does not depend on Wi-Fi, so it is what keeps
+     * the helper alive. True when this call turned it on; Stop and Forget turn it off again.
+     */
+    private suspend fun turnOnUsbDebugging(): Boolean {
+        if (usbDebugging() || !canWriteSecureSettings) return false
+        // Saved first: if this process dies in between, Stop still restores it.
+        prefs.edit { put(KeyUsbDebuggingOurs, true) }
+        val accepted = try {
+            Settings.Global.putInt(app.contentResolver, Settings.Global.ADB_ENABLED, 1)
+        } catch (_: SecurityException) { false }
+        // adbd may restart on a new port; connecting before it settles would lose the helper.
+        if (accepted) delay(UsbSettleMillis)
+        if (accepted && usbDebugging()) return true
+        Timber.w("Shell Link could not turn on USB debugging")
+        prefs.edit { remove(KeyUsbDebuggingOurs) }
+        return false
+    }
+
+    /** Turns USB debugging off again if Shell Link turned it on. */
+    private fun restoreUsbDebugging() {
+        if (!prefs.boolean(KeyUsbDebuggingOurs, false)) return
+        try {
+            Settings.Global.putInt(app.contentResolver, Settings.Global.ADB_ENABLED, 0)
+        } catch (_: SecurityException) {
+            Timber.w("Shell Link could not restore USB debugging")
+        }
+        prefs.edit { remove(KeyUsbDebuggingOurs) }
+    }
 
     /**
      * Re-reads system switches and whether a helper from an earlier app process still answers.
@@ -398,30 +432,64 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
         val wasOn = wirelessDebugging()
         val turnOff = !wasOn || offBeforePairing
         offBeforePairing = false
-        if (!wasOn && !(canWriteSecureSettings && setWirelessDebugging(true))) {
-            return app.getString(R.string.wireless_debugging_off)
-        }
+        var usbTurnedOn = turnOnUsbDebugging()
+        var started = false
         try {
-            val port = findAdbPort(app, AdbService.Connect, 30_000)
-                ?: return if (!wasOn && !wirelessDebugging()) {
-                    // Android keeps it off until the user allows this Wi-Fi network.
-                    app.getString(R.string.wireless_debugging_allow)
-                } else app.getString(R.string.wireless_debugging_unreachable)
-            val helper = ShellLinkAdb.load(app).use { adb ->
-                try {
-                    if (!adb.connect(ShellLinkAdb.Loopback, port)) return app.getString(R.string.wireless_debugging_refused)
-                } catch (_: AdbPairingRequiredException) {
-                    // Allowed on port 5555 only: still trusted there, so keep it.
-                    if (prefs.string(KeyTransport) != TransportTcp) prefs.edit { put(KeyPaired, false) }
-                    return app.getString(R.string.trust_lost)
-                }
-                prefs.edit { put(KeyTransport, TransportWireless) }
-                launchHelperWith(adb)
+            if (!wasOn && !(canWriteSecureSettings && setWirelessDebugging(true))) {
+                return app.getString(R.string.wireless_debugging_off)
             }
-            return awaitHelper(helper)
+            var launch = connectOverWireless(wasOn)
+            if (launch is WirelessLaunch.UsbDebuggingNeeded) {
+                // First start: the permission to change it was granted only over this connection.
+                usbTurnedOn = turnOnUsbDebugging()
+                launch = connectOverWireless(wasOn, launchAnyway = true)
+            }
+            val error = when (launch) {
+                is WirelessLaunch.Launched -> awaitHelper(launch.helper)
+                is WirelessLaunch.Failed -> launch.error
+                WirelessLaunch.UsbDebuggingNeeded -> app.getString(R.string.helper_silent)
+            }
+            started = error == null
+            return error
         } finally {
-            // Wireless debugging is only needed to start the helper; leave it as the user had it.
-            if (turnOff && canWriteSecureSettings) setWirelessDebugging(false)
+            // Wireless debugging is only needed to start the helper; leave it as the user had it,
+            // unless it is all that keeps adbd, and so the helper, alive.
+            if (turnOff && canWriteSecureSettings && (!started || usbDebugging())) setWirelessDebugging(false)
+            if (!started && usbTurnedOn) restoreUsbDebugging()
+        }
+    }
+
+    private sealed interface WirelessLaunch {
+        class Launched(val helper: ShellLinkClient) : WirelessLaunch
+        class Failed(val error: String) : WirelessLaunch
+        /** Connected and permitted, but USB debugging is off: turn it on, then connect again. */
+        data object UsbDebuggingNeeded : WirelessLaunch
+    }
+
+    private suspend fun connectOverWireless(wasOn: Boolean, launchAnyway: Boolean = false): WirelessLaunch {
+        val port = findAdbPort(app, AdbService.Connect, 30_000)
+            ?: return WirelessLaunch.Failed(if (!wasOn && !wirelessDebugging()) {
+                // Android keeps it off until the user allows this Wi-Fi network.
+                app.getString(R.string.wireless_debugging_allow)
+            } else app.getString(R.string.wireless_debugging_unreachable))
+        return ShellLinkAdb.load(app).use { adb ->
+            try {
+                if (!adb.connect(ShellLinkAdb.Loopback, port)) return WirelessLaunch.Failed(app.getString(R.string.wireless_debugging_refused))
+            } catch (_: AdbPairingRequiredException) {
+                // Allowed on port 5555 only: still trusted there, so keep it.
+                if (prefs.string(KeyTransport) != TransportTcp) prefs.edit { put(KeyPaired, false) }
+                return WirelessLaunch.Failed(app.getString(R.string.trust_lost))
+            }
+            prefs.edit { put(KeyTransport, TransportWireless) }
+            grantSecureSettings(adb)
+            if (!launchAnyway && !usbDebugging() && canWriteSecureSettings) WirelessLaunch.UsbDebuggingNeeded
+            else WirelessLaunch.Launched(launchHelperWith(adb))
+        }
+    }
+
+    private fun grantSecureSettings(adb: ShellLinkAdb) {
+        if (!canWriteSecureSettings) {
+            adb.shell("pm grant ${app.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")
         }
     }
 
@@ -434,9 +502,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
         // Saved before the launch: if this process dies before the helper answers (an update,
         // a force stop), the next start can still reach that helper instead of orphaning it.
         prefs.edit { put(KeyHelperPort, helperPort); put(KeyToken, token) }
-        if (!canWriteSecureSettings) {
-            adb.shell("pm grant ${app.packageName} ${Manifest.permission.WRITE_SECURE_SETTINGS}")
-        }
+        grantSecureSettings(adb)
         adb.shell(
             // A helper of this package that no saved token reaches (its starter died before
             // saving it) still holds the owner lock and would block the new one forever: end it.
@@ -481,6 +547,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
                     return@withLock
                 }
                 prefs.edit { remove(KeyToken); remove(KeyHelperPort); put(KeyStoppedByUser, true) }
+                restoreUsbDebugging()
                 mutableState.update { it.copy(phase = if (paired) ShellLinkPhase.Stopped else ShellLinkPhase.NotPaired, error = null) }
             }
         }
@@ -497,6 +564,7 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
                 ShellLinkAdb.forget(app)
                 prefs.edit { remove(KeyToken); remove(KeyHelperPort); put(KeyPaired, false) }
                 prefs.edit { remove(KeyTransport) }
+                restoreUsbDebugging()
                 mutableState.update { it.copy(phase = ShellLinkPhase.NotPaired, error = null) }
             }
         }
@@ -506,6 +574,13 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
         val current = client ?: return@withLock true
         try {
             current.request(ShellRequest.Stop, ShellLinkWire.ControlTimeoutMillis)
+            current.close()
+            client = null
+            true
+        } catch (_: ConnectException) {
+            // Nothing listens on its port: the helper is already gone. Only a hidden status bar
+            // still needs one, because the next helper restores it from the journal.
+            if (prefs.boolean(KeyHideStatusBar, false)) return@withLock false
             current.close()
             client = null
             true
@@ -546,6 +621,9 @@ class ShellLink(context: Context, internal val scope: CoroutineScope, private va
         private const val KeyAutostart = "autostart"
         private const val KeyHideStatusBar = "hide_status_bar"
         private const val KeyStoppedByUser = "stopped_by_user"
+        /** Shell Link turned USB debugging on, so Stop and Forget turn it off. */
+        private const val KeyUsbDebuggingOurs = "usb_debugging_ours"
+        private const val UsbSettleMillis = 2_000L
         private const val KeyToken = "token"
         private const val KeyHelperPort = "helper_port"
         /** How the last start reached adbd: decides whether the automatic start waits for Wi-Fi. */

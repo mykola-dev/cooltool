@@ -34,8 +34,14 @@ falls back to Wireless debugging.
    debugging; the user taps *Pair device with pairing code* and types the six
    digits into the notification. On Android 8–10 it reports that port 5555 is
    closed.
-4. CoolTool grants itself `WRITE_SECURE_SETTINGS`, starts the helper and turns
-   Wireless debugging off again if it was off before. Status becomes Running.
+4. CoolTool grants itself `WRITE_SECURE_SETTINGS`, turns USB debugging on if it
+   is off, starts the helper and turns Wireless debugging off again if it was
+   off before. Status becomes Running.
+
+The helper runs in `adbd`'s cgroup and dies with it, and Android stops `adbd`
+when USB and Wireless debugging are both off. USB debugging therefore stays on
+while the helper runs; Stop and Forget pairing turn it off again if CoolTool
+turned it on. If Android rejects the change, Wireless debugging stays on instead.
 
 The setup page carries a short computer recipe for devices without Wireless
 debugging (Android 8–10, many TVs): USB debugging and a cable (or
@@ -54,7 +60,9 @@ the helper and restoring the previous Wireless debugging state. The start job
 waits for Wi-Fi only when the last start used Wireless debugging. It also
 restarts a vanished helper on app resume and through a once-a-minute loopback
 ping. An explicit Stop holds until the next Start or
-reboot. **Forget pairing** deletes the ADB key pair.
+reboot. **Forget pairing** deletes the ADB key pair. It also works when the
+helper is already gone, except while Hide status bar is on: start the helper
+once so it can restore the status bar, or turn the option off first.
 
 ## What uses it
 
