@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Shell Link keeps running when USB debugging was off.
+- Forget pairing works when the helper is already gone.
+
 ## 0.2.0
 
 - Redesigned sensor details: Sensor, Appearance and Advanced tabs.
